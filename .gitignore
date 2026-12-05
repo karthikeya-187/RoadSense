@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Environment variables (never commit real secrets or local credentials)
+.env
+.env.*
+!.env.example
+.env.local
+.env*.local
+.env.database.local
+*.pem
+*.crt
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Coverage and test reports
+coverage/
+playwright-report/
+test-results/
+
+# Supabase CLI temporary local state
+supabase/.temp/
+
+# Machine learning datasets, virtual environments, caches, and checkpoints
+ml/.venv/
+ml/data/
+ml/datasets/
+ml/checkpoints/
+ml/outputs/
+ml/runs/
+ml/YOLOX/
+__pycache__/
+*.py[cod]
+*.pth
+
+# Version-matched ONNX Runtime WASM copies synced by npm scripts from node_modules
+public/ort/
+
+# Additional local caches, temporary directories, keys, and Python virtual environments
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.cache/
+tmp/
+*.key
+*.p12
+*.pfx
+*.jwk

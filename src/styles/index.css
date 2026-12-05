@@ -1,0 +1,189 @@
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/noto-sans-telugu/telugu-400.css";
+@import "@fontsource/noto-sans-telugu/telugu-500.css";
+@import "@fontsource/noto-sans-telugu/telugu-600.css";
+@import "@fontsource/noto-sans-telugu/telugu-700.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --rs-bg-page: #f8fafc;
+  --rs-bg-card: #ffffff;
+  --rs-bg-subtle: #f1f5f9;
+  --rs-text-primary: #0f172a;
+  --rs-text-secondary: #475569;
+  --rs-border: #e2e8f0;
+  --rs-border-strong: #cbd5e1;
+
+  --rs-brand-primary: #142e4c;
+  --rs-brand-primary-hover: #0f233b;
+  --rs-brand-primary-foreground: #ffffff;
+  --rs-destructive-bg: #dc2626;
+  --rs-destructive-hover: #b91c1c;
+  --rs-destructive-foreground: #ffffff;
+  --rs-interactive-accent: #142e4c;
+  --rs-focus-ring: #142e4c;
+
+  --rs-status-hazard-accent: #dc2626;
+  --rs-status-hazard-text: #b91c1c;
+  --rs-status-hazard-bg: #fef2f2;
+  --rs-status-hazard-border: #fecaca;
+
+  --rs-status-pending-accent: #d97706;
+  --rs-status-pending-text: #92400e;
+  --rs-status-pending-bg: #fffbeb;
+  --rs-status-pending-border: #fde68a;
+
+  --rs-status-verified-accent: #15803d;
+  --rs-status-verified-text: #166534;
+  --rs-status-verified-bg: #f0fdf4;
+  --rs-status-verified-border: #bbf7d0;
+
+  --rs-status-info-accent: #142e4c;
+  --rs-status-info-text: #142e4c;
+  --rs-status-info-bg: #eff6ff;
+  --rs-status-info-border: #bfdbfe;
+}
+
+.dark {
+  color-scheme: dark;
+  --rs-bg-page: #0b1220;
+  --rs-bg-card: #111c2d;
+  --rs-bg-subtle: #162338;
+  --rs-text-primary: #f1f5f9;
+  --rs-text-secondary: #94a3b8;
+  --rs-border: #263548;
+  --rs-border-strong: #334760;
+
+  --rs-brand-primary: #93b4de;
+  --rs-brand-primary-hover: #adc7e8;
+  --rs-brand-primary-foreground: #0b1220;
+  --rs-destructive-bg: #b91c1c;
+  --rs-destructive-hover: #dc2626;
+  --rs-destructive-foreground: #ffffff;
+  --rs-interactive-accent: #93b4de;
+  --rs-focus-ring: #93b4de;
+
+  --rs-status-hazard-accent: #f87171;
+  --rs-status-hazard-text: #fca5a5;
+  --rs-status-hazard-bg: #2a1215;
+  --rs-status-hazard-border: #7f1d1d;
+
+  --rs-status-pending-accent: #fbbf24;
+  --rs-status-pending-text: #fcd34d;
+  --rs-status-pending-bg: #271e0b;
+  --rs-status-pending-border: #78350f;
+
+  --rs-status-verified-accent: #4ade80;
+  --rs-status-verified-text: #86efac;
+  --rs-status-verified-bg: #0d2618;
+  --rs-status-verified-border: #14532d;
+
+  --rs-status-info-accent: #93b4de;
+  --rs-status-info-text: #bfdbfe;
+  --rs-status-info-bg: #16263d;
+  --rs-status-info-border: #2b456b;
+}
+
+@theme inline {
+  --font-sans:
+    "Inter", "Noto Sans Telugu", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  --color-page: var(--rs-bg-page);
+  --color-card: var(--rs-bg-card);
+  --color-subtle: var(--rs-bg-subtle);
+  --color-foreground: var(--rs-text-primary);
+  --color-muted: var(--rs-text-secondary);
+  --color-border: var(--rs-border);
+  --color-border-strong: var(--rs-border-strong);
+
+  --color-primary: var(--rs-brand-primary);
+  --color-primary-hover: var(--rs-brand-primary-hover);
+  --color-primary-foreground: var(--rs-brand-primary-foreground);
+  --color-destructive: var(--rs-destructive-bg);
+  --color-destructive-hover: var(--rs-destructive-hover);
+  --color-destructive-foreground: var(--rs-destructive-foreground);
+  --color-accent: var(--rs-interactive-accent);
+  --color-ring: var(--rs-focus-ring);
+
+  --color-hazard: var(--rs-status-hazard-accent);
+  --color-hazard-text: var(--rs-status-hazard-text);
+  --color-hazard-bg: var(--rs-status-hazard-bg);
+  --color-hazard-border: var(--rs-status-hazard-border);
+
+  --color-pending: var(--rs-status-pending-accent);
+  --color-pending-text: var(--rs-status-pending-text);
+  --color-pending-bg: var(--rs-status-pending-bg);
+  --color-pending-border: var(--rs-status-pending-border);
+
+  --color-verified: var(--rs-status-verified-accent);
+  --color-verified-text: var(--rs-status-verified-text);
+  --color-verified-bg: var(--rs-status-verified-bg);
+  --color-verified-border: var(--rs-status-verified-border);
+
+  --color-info: var(--rs-status-info-accent);
+  --color-info-text: var(--rs-status-info-text);
+  --color-info-bg: var(--rs-status-info-bg);
+  --color-info-border: var(--rs-status-info-border);
+}
+
+@layer base {
+  html {
+    background-color: var(--rs-bg-page);
+    color: var(--rs-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html:lang(te) {
+    font-family:
+      "Noto Sans Telugu",
+      "Inter",
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    line-height: 1.7;
+  }
+
+  html:lang(te) h1,
+  html:lang(te) h2,
+  html:lang(te) h3,
+  html:lang(te) h4 {
+    line-height: 1.42;
+    padding-block: 0.05em;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--rs-bg-page);
+    color: var(--rs-text-primary);
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--rs-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

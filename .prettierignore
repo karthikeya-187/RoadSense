@@ -1,0 +1,13 @@
+dist/
+coverage/
+node_modules/
+package-lock.json
+Reports/
+supabase/config.jsonc
+supabase/.temp/
+public/ort/
+ml/YOLOX/
+ml/.venv/
+ml/datasets/
+ml/outputs/
+ml/checkpoints/

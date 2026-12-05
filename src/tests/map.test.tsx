@@ -1,0 +1,409 @@
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppRoutes } from "@/app/router";
+import {
+  MAX_BBOX_SPAN_DEGREES,
+  NELLORE_CAMERA_CENTER,
+  OPENFREEMAP_STYLES,
+} from "@/features/map/config/mapConfig";
+import { useBrowserGeolocation } from "@/features/map/hooks/useBrowserGeolocation";
+import type {
+  HazardCategoryRow,
+  PilotCoverageMetadata,
+  PublishedHazardMapRecord,
+} from "@/features/map/types";
+import {
+  buildAccuracyCircleFeatureCollection,
+  buildHazardsFeatureCollection,
+  clampBoundsToSafeSpan,
+} from "@/features/map/utils/geo";
+import type {
+  fetchHazardCategories,
+  fetchHazardVerificationSummary,
+  fetchPilotCoverageMetadata,
+  fetchPublishedHazardDetail,
+  fetchPublishedHazardsInBbox,
+  submitHazardVerification,
+} from "@/features/map/services/mapService";
+import { ThemeProvider } from "@/features/theme/ThemeContext";
+import i18n from "@/i18n";
+
+const mockFetchHazardCategories = vi.fn<typeof fetchHazardCategories>();
+const mockFetchPilotCoverageMetadata = vi.fn<typeof fetchPilotCoverageMetadata>();
+const mockFetchPublishedHazardsInBbox = vi.fn<typeof fetchPublishedHazardsInBbox>();
+const mockFetchPublishedHazardDetail = vi.fn<typeof fetchPublishedHazardDetail>();
+const mockFetchHazardVerificationSummary = vi.fn<typeof fetchHazardVerificationSummary>();
+const mockSubmitHazardVerification = vi.fn<typeof submitHazardVerification>();
+
+vi.mock("@/features/map/services/mapService", () => ({
+  fetchHazardCategories: (...args: Parameters<typeof fetchHazardCategories>) =>
+    mockFetchHazardCategories(...args),
+  fetchPilotCoverageMetadata: (...args: Parameters<typeof fetchPilotCoverageMetadata>) =>
+    mockFetchPilotCoverageMetadata(...args),
+  fetchPublishedHazardsInBbox: (...args: Parameters<typeof fetchPublishedHazardsInBbox>) =>
+    mockFetchPublishedHazardsInBbox(...args),
+  fetchPublishedHazardDetail: (...args: Parameters<typeof fetchPublishedHazardDetail>) =>
+    mockFetchPublishedHazardDetail(...args),
+  fetchHazardVerificationSummary: (...args: Parameters<typeof fetchHazardVerificationSummary>) =>
+    mockFetchHazardVerificationSummary(...args),
+  submitHazardVerification: (...args: Parameters<typeof submitHazardVerification>) =>
+    mockSubmitHazardVerification(...args),
+}));
+
+const ISOLATED_TEST_CATEGORIES: HazardCategoryRow[] = [
+  {
+    id: "11111111-1111-1111-1111-111111111111",
+    code: "pothole",
+    translation_key: "hazards.categories.pothole",
+    name_en: "Pothole",
+    name_te: "రహదారి గుంత",
+    display_order: 1,
+    requires_baseline_evidence: false,
+    requires_manual_verification: false,
+  },
+  {
+    id: "22222222-2222-2222-2222-222222222222",
+    code: "road_crack",
+    translation_key: "hazards.categories.road_crack",
+    name_en: "Road crack",
+    name_te: "రహదారి పగులు",
+    display_order: 2,
+    requires_baseline_evidence: false,
+    requires_manual_verification: false,
+  },
+];
+
+const ISOLATED_PILOT_META: PilotCoverageMetadata = {
+  id: "33333333-3333-3333-3333-333333333333",
+  code: "nellore_ap_in",
+  nameEn: "Nellore",
+  nameTe: "నెల్లూరు",
+  isActive: true,
+  reportingEnabled: false,
+  boundaryEnforcementActive: false,
+  coverageMode: "radius",
+  coverageCenterLat: 14.4493717,
+  coverageCenterLng: 79.9873763,
+  coverageRadiusMeters: 10000,
+};
+
+const ISOLATED_HAZARD_FIXTURES: PublishedHazardMapRecord[] = [
+  {
+    id: "aaaa1111-1111-1111-1111-111111111111",
+    categoryId: ISOLATED_TEST_CATEGORIES[0]!.id,
+    categoryCode: "pothole",
+    categoryTranslationKey: "hazards.categories.pothole",
+    pilotAreaId: ISOLATED_PILOT_META.id,
+    latitude: 14.4494,
+    longitude: 79.9874,
+    locationAccuracyMeters: 6,
+    lifecycleStatus: "verified_active",
+    estimatedSeverity: 4,
+    severityUncertainty: "preliminary",
+    evidenceConfidence: 0.85,
+    confidenceStatus: "preliminary",
+    independentConfirmationCount: 3,
+    reportCount: 4,
+    firstObservedAt: "2026-12-01T08:00:00Z",
+    lastObservedAt: "2026-12-02T10:00:00Z",
+    updatedAt: "2026-12-02T10:00:00Z",
+  },
+  {
+    id: "bbbb2222-2222-2222-2222-222222222222",
+    categoryId: ISOLATED_TEST_CATEGORIES[1]!.id,
+    categoryCode: "road_crack",
+    categoryTranslationKey: "hazards.categories.road_crack",
+    pilotAreaId: ISOLATED_PILOT_META.id,
+    latitude: 14.451,
+    longitude: 79.989,
+    locationAccuracyMeters: null,
+    lifecycleStatus: "stale",
+    estimatedSeverity: null,
+    severityUncertainty: "unassessed",
+    evidenceConfidence: null,
+    confidenceStatus: "unassessed",
+    independentConfirmationCount: 0,
+    reportCount: 1,
+    firstObservedAt: "2026-11-15T06:00:00Z",
+    lastObservedAt: "2026-11-15T06:00:00Z",
+    updatedAt: "2026-11-16T06:00:00Z",
+  },
+  {
+    id: "cccc3333-3333-3333-3333-333333333333",
+    categoryId: ISOLATED_TEST_CATEGORIES[0]!.id,
+    categoryCode: "pothole",
+    categoryTranslationKey: "hazards.categories.pothole",
+    pilotAreaId: ISOLATED_PILOT_META.id,
+    latitude: 14.4525,
+    longitude: 79.991,
+    locationAccuracyMeters: 10,
+    lifecycleStatus: "repair_verified",
+    estimatedSeverity: 2,
+    severityUncertainty: "moderated",
+    evidenceConfidence: 0.92,
+    confidenceStatus: "verified",
+    independentConfirmationCount: 2,
+    reportCount: 2,
+    firstObservedAt: "2026-11-10T06:00:00Z",
+    lastObservedAt: "2026-12-01T06:00:00Z",
+    updatedAt: "2026-12-01T06:00:00Z",
+  },
+];
+
+function renderMapRoute() {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/map"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ThemeProvider>
+    </I18nextProvider>,
+  );
+}
+
+describe("Phase 5 Interactive Hazard Map", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    await i18n.changeLanguage("en");
+    mockFetchHazardCategories.mockResolvedValue({
+      ok: true,
+      categories: ISOLATED_TEST_CATEGORIES,
+      errorType: null,
+    });
+    mockFetchPilotCoverageMetadata.mockResolvedValue({
+      ok: true,
+      pilot: ISOLATED_PILOT_META,
+    });
+    mockFetchHazardVerificationSummary.mockResolvedValue({
+      ok: true,
+      errorCode: null,
+      summary: {
+        hazardId: "aaaa1111-1111-1111-1111-111111111111",
+        stillExistsCount: 1,
+        incorrectInfoCount: 0,
+        independentConfirmationCount: 3,
+        myStance: null,
+        myNote: null,
+        myUpdatedAt: null,
+        isOriginalReporter: false,
+        canVerify: false,
+        eligibilityReason: "sign_in_required",
+        hasOpenConflict: false,
+      },
+    });
+  });
+
+  it("enforces [longitude, latitude] ordering, safe bbox clamping, and GeoJSON fixture serialization", () => {
+    expect(NELLORE_CAMERA_CENTER[0]).toBeGreaterThan(79);
+    expect(NELLORE_CAMERA_CENTER[1]).toBeLessThan(15);
+    expect(OPENFREEMAP_STYLES.light).toBe("https://tiles.openfreemap.org/styles/liberty");
+    expect(OPENFREEMAP_STYLES.dark).toBe("https://tiles.openfreemap.org/styles/fiord");
+
+    const clamped = clampBoundsToSafeSpan({
+      minLng: 50,
+      minLat: -10,
+      maxLng: 110,
+      maxLat: 40,
+    });
+    expect(clamped.maxLng - clamped.minLng).toBeLessThanOrEqual(MAX_BBOX_SPAN_DEGREES + 0.01);
+    expect(clamped.maxLat - clamped.minLat).toBeLessThanOrEqual(MAX_BBOX_SPAN_DEGREES + 0.01);
+
+    const collection = buildHazardsFeatureCollection(ISOLATED_HAZARD_FIXTURES);
+    expect(collection.features).toHaveLength(3);
+    expect(collection.features[0]?.geometry.coordinates).toEqual([79.9874, 14.4494]);
+
+    const accuracyPoly = buildAccuracyCircleFeatureCollection({
+      longitude: 79.9874,
+      latitude: 14.4494,
+      accuracyMeters: 120,
+      capturedAt: "2026-12-03T07:00:00Z",
+      isLowAccuracy: false,
+      approximateDistanceFromNelloreKm: 0,
+      outsideReferenceRadius: false,
+    });
+    expect(accuracyPoly.features).toHaveLength(1);
+    expect(accuracyPoly.features[0]?.geometry.coordinates[0]?.length).toBeGreaterThan(10);
+  });
+
+  it("displays an honest empty map state when no published hazards exist in Nellore", async () => {
+    mockFetchPublishedHazardsInBbox.mockResolvedValue({
+      ok: true,
+      data: { hazards: [], totalMatching: 0, isTruncated: false },
+      errorType: null,
+    });
+
+    renderMapRoute();
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Hazard Map" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("No published hazards found in this area.")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(
+        "Unreported hazards may still exist. The absence of reports does not mean a road is safe.",
+      ).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText(
+        /Official Nellore municipal corporation boundary verification remains pending/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("displays an explicit error banner instead of 0 hazards when database retrieval fails", async () => {
+    mockFetchPublishedHazardsInBbox.mockResolvedValue({
+      ok: false,
+      data: null,
+      errorType: "database",
+    });
+
+    renderMapRoute();
+
+    expect(
+      await screen.findByText("Unable to retrieve published hazard records"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No published hazards found in this area.")).not.toBeInTheDocument();
+  });
+
+  it("renders isolated local fixtures, handles category/status filters, truncation notices, and detail selection cleanly", async () => {
+    const user = userEvent.setup();
+    mockFetchPublishedHazardsInBbox.mockImplementation((params) => {
+      const filtered = ISOLATED_HAZARD_FIXTURES.filter((item) => {
+        if (params.categoryId && item.categoryId !== params.categoryId) {
+          return false;
+        }
+        if (params.lifecycleStatus !== "all" && item.lifecycleStatus !== params.lifecycleStatus) {
+          return false;
+        }
+        return true;
+      });
+      return Promise.resolve({
+        ok: true,
+        data: {
+          hazards: filtered,
+          totalMatching:
+            params.categoryId === null && params.lifecycleStatus === "all" ? 510 : filtered.length,
+          isTruncated: params.categoryId === null && params.lifecycleStatus === "all",
+        },
+        errorType: null,
+      });
+    });
+
+    renderMapRoute();
+
+    expect(
+      await screen.findByText(/Result limit reached: displaying 3 of 510 matching records/i),
+    ).toBeInTheDocument();
+
+    // Select a stale fixture item and verify honest 'Unavailable' and stale disclaimer render cleanly
+    await user.click(screen.getByRole("button", { name: /Road crack/i }));
+    expect(
+      screen.getByText(
+        "Marked stale due to age or inactivity. Do not treat stale records as currently confirmed active hazards.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Unavailable").length).toBeGreaterThanOrEqual(2);
+
+    // Filter to Pothole category and repair_verified status
+    await user.selectOptions(
+      screen.getByLabelText("Hazard category"),
+      ISOLATED_TEST_CATEGORIES[0]!.id,
+    );
+    await user.selectOptions(screen.getByLabelText("Hazard lifecycle status"), "repair_verified");
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Showing 1 loaded reports in current map area (1 matching)."),
+      ).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText("Showing 3 loaded reports in current map area (510 matching)."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("requests browser location only on user action and handles permission denial, low accuracy, and privacy", () => {
+    window.localStorage.clear();
+    const getCurrentPosition = vi.fn<Geolocation["getCurrentPosition"]>();
+    Object.defineProperty(window.navigator, "geolocation", {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    const { result } = renderHook(() => useBrowserGeolocation());
+    expect(result.current.locationState.status).toBe("idle");
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+
+    // Test permission denial
+    getCurrentPosition.mockImplementationOnce((_success, err) => {
+      err?.({
+        code: 1,
+        message: "Permission denied",
+        PERMISSION_DENIED: 1,
+        POSITION_UNAVAILABLE: 2,
+        TIMEOUT: 3,
+      });
+    });
+    act(() => {
+      result.current.requestLocation();
+    });
+    expect(result.current.locationState).toEqual({
+      status: "error",
+      reason: "permission_denied",
+    });
+
+    // Test granted low-accuracy reading far from Nellore without persisting anything
+    getCurrentPosition.mockImplementationOnce((success) => {
+      success({
+        coords: {
+          latitude: 17.385,
+          longitude: 78.4867,
+          accuracy: 260,
+          altitude: null,
+          altitudeAccuracy: null,
+          heading: null,
+          speed: null,
+          toJSON: () => ({}),
+        },
+        timestamp: 1796280000000,
+        toJSON: () => ({}),
+      });
+    });
+    act(() => {
+      result.current.requestLocation();
+    });
+    expect(result.current.locationState.status).toBe("granted");
+    if (result.current.locationState.status === "granted") {
+      expect(result.current.locationState.reading.isLowAccuracy).toBe(true);
+      expect(result.current.locationState.reading.outsideReferenceRadius).toBe(true);
+    }
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it("switches smoothly between English and Telugu labels on /map", async () => {
+    const user = userEvent.setup();
+    mockFetchPublishedHazardsInBbox.mockResolvedValue({
+      ok: true,
+      data: { hazards: [], totalMatching: 0, isTruncated: false },
+      errorType: null,
+    });
+
+    renderMapRoute();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Hazard Map" }),
+    ).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Language"), "te");
+    expect(await screen.findByRole("heading", { level: 1, name: "ప్రమాదాల మ్యాప్" })).toBeInTheDocument();
+    expect(screen.getByText("ఈ ప్రాంతంలో ప్రచురించిన ప్రమాదాలు కనుగొనబడలేదు.")).toBeInTheDocument();
+  });
+});

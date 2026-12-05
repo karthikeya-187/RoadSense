@@ -1,0 +1,1623 @@
+{
+  "app": {
+    "brand": "RoadSense",
+    "pilotBadge": "Nellore Pilot",
+    "skipToContent": "Skip to main content",
+    "documentTitle": "RoadSense | Road Hazard Intelligence & Repair Verification"
+  },
+  "controls": {
+    "themeLabel": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "languageLabel": "Language",
+    "languageEnglish": "English",
+    "languageTelugu": "తెలుగు"
+  },
+  "nav": {
+    "sidebarAriaLabel": "Platform navigation sidebar",
+    "primaryAriaLabel": "Primary navigation",
+    "tabletAriaLabel": "Tablet navigation",
+    "mobileAriaLabel": "Mobile navigation",
+    "accountAriaLabel": "Account navigation",
+    "headerAccountAriaLabel": "Header account navigation",
+    "footerAriaLabel": "Footer navigation",
+    "menuButton": "Menu",
+    "openMenuAria": "Open navigation menu",
+    "closeMenuAria": "Close navigation menu",
+    "mobileDrawerDescription": "Navigate available RoadSense pages and inspect upcoming platform modules.",
+    "sections": {
+      "available": "Platform",
+      "upcoming": "Planned Modules",
+      "account": "Account"
+    },
+    "phaseBadge": "Phase {{phase}}",
+    "sidebarPilotTitle": "Nellore Pilot Scope",
+    "sidebarPilotNote": "Independent civic technology platform. Contributor authentication, the Nellore hazard map, access-gated reporting, evidence verification, and repair lifecycle tracking are active."
+  },
+  "routes": {
+    "home": {
+      "label": "Overview",
+      "title": "RoadSense | Report road hazards. Track verified repairs.",
+      "description": "Public overview of the RoadSense civic platform and Nellore pilot."
+    },
+    "about": {
+      "label": "About RoadSense",
+      "title": "About RoadSense | RoadSense",
+      "description": "Background on the road hazard reporting problem, independent verification, and platform limitations."
+    },
+    "guide": {
+      "label": "Reporting Guide",
+      "title": "Reporting Guide | RoadSense",
+      "description": "Safety precautions, evidence guidelines, and privacy rules for citizen road hazard reporting."
+    },
+    "map": {
+      "label": "Hazard Map",
+      "title": "Hazard Map | RoadSense",
+      "description": "Public interactive map of reported road hazards and repair status in Nellore."
+    },
+    "report": {
+      "label": "Report Hazard",
+      "title": "Report Hazard | RoadSense",
+      "description": "Authenticated hazard submission workflow with photo compression and Nellore coverage checks."
+    },
+    "hazardDetail": {
+      "label": "Hazard Details",
+      "title": "Hazard Details | RoadSense",
+      "description": "Individual road hazard record, evidence history, confirmations, and verification summary."
+    },
+    "repairs": {
+      "label": "Repair Tracking",
+      "title": "Repair Tracking | RoadSense",
+      "description": "Post-repair photographic claims, independent verification, and reopened damage records."
+    },
+    "repairHazard": {
+      "label": "Report Repair",
+      "title": "Submit Repair Evidence | RoadSense",
+      "description": "Submit a post-repair photograph for independent community verification."
+    },
+    "analytics": {
+      "label": "Analytics",
+      "title": "Analytics | RoadSense",
+      "description": "Public aggregates on reported damage categories, repair verification, and recurring hazards."
+    },
+    "myReports": {
+      "label": "My Reports",
+      "title": "My Reports | RoadSense",
+      "description": "Personal submission history and publication status for signed-in contributors."
+    },
+    "myReportDetail": {
+      "label": "Report Details",
+      "title": "Submitted Report Details | RoadSense",
+      "description": "Private details and uploaded evidence record for a submitted hazard report."
+    },
+    "login": {
+      "label": "Sign In",
+      "title": "Sign In | RoadSense",
+      "description": "Sign in to RoadSense with email and password or Google."
+    },
+    "register": {
+      "label": "Create Account",
+      "title": "Create Account | RoadSense",
+      "description": "Create a contributor account for RoadSense."
+    },
+    "verifyEmail": {
+      "label": "Verify Email",
+      "title": "Verify Email | RoadSense",
+      "description": "Confirm your email address to activate your RoadSense account."
+    },
+    "authCallback": {
+      "label": "Completing Sign In",
+      "title": "Authentication Callback | RoadSense",
+      "description": "Completing secure authentication verification."
+    },
+    "forgotPassword": {
+      "label": "Forgot Password",
+      "title": "Forgot Password | RoadSense",
+      "description": "Request a password reset email for your RoadSense account."
+    },
+    "resetPassword": {
+      "label": "Reset Password",
+      "title": "Reset Password | RoadSense",
+      "description": "Set a new password for your RoadSense account."
+    },
+    "account": {
+      "label": "Account",
+      "title": "Account | RoadSense",
+      "description": "Manage your RoadSense profile, language preference, and session."
+    },
+    "privacy": {
+      "label": "Privacy Policy",
+      "title": "Privacy Policy | RoadSense",
+      "description": "Privacy Policy explaining RoadSense personal data handling, private photo boundaries, retention, and Indian DPDP rights."
+    },
+    "terms": {
+      "label": "Terms and Conditions",
+      "title": "Terms and Conditions | RoadSense",
+      "description": "Terms and Conditions governing citizen reporting, community consensus, and independent platform boundaries."
+    },
+    "communityGuidelines": {
+      "label": "Community Guidelines",
+      "title": "Community Guidelines | RoadSense",
+      "description": "Citizen safety rules, photo privacy etiquette, verification standards, and prohibited conduct on RoadSense."
+    },
+    "notFound": {
+      "title": "Page not found | RoadSense"
+    }
+  },
+  "home": {
+    "developmentBadge": "Nellore Citizen Pilot (Pre-Launch)",
+    "headline": "Report road hazards. Track verified repairs.",
+    "description": "RoadSense is a crowdsourced road hazard reporting and repair verification platform that uses geospatial matching, image fingerprinting, community evidence, and rule-based verification to help identify and track road infrastructure problems.",
+    "pilotRegionLabel": "Initial pilot jurisdiction",
+    "pilotRegionValue": "Nellore, Andhra Pradesh, India",
+    "independentNotice": "Independent civic technology project (not an official government portal)",
+    "intro": {
+      "noticeBadge": "Civic Problem Addressed",
+      "problemStatement": "Road damage complaints are frequently scattered, duplicated for the same pothole, closed without verifiable evidence, or left untracked when temporary patches fail again. RoadSense is built to organize structured, location-linked road evidence and transparent repair verification."
+    },
+    "availability": {
+      "title": "Platform Availability",
+      "subtitle": "Navigation, contributor accounts, the public Nellore hazard map, analytics, offline drafts, and access-gated hazard reporting are active for pilot validation.",
+      "emptyTitle": "Explore the Nellore hazard map or review reporting tools",
+      "emptyDescription": "View street-level OpenFreeMap coverage for Nellore, filter published road hazard records, or use the signed-in reporting workflow when your account is enabled for pilot testing.",
+      "mapCta": "Open Hazard Map",
+      "reportCta": "Report Hazard",
+      "aboutCta": "About RoadSense",
+      "guideCta": "Read Reporting Guide"
+    },
+    "workflow": {
+      "title": "How RoadSense Works",
+      "plannedBadge": "Community Verification Flow",
+      "subtitle": "Four automated civic workflow stages:",
+      "steps": {
+        "one": "Report a road hazard with a photograph and location.",
+        "two": "Compare the report with existing hazards.",
+        "three": "Collect supporting evidence and confirmations.",
+        "four": "Track repair claims and independent verification."
+      }
+    },
+    "safety": {
+      "title": "Safety and Reliability Notices",
+      "subtitle": "Important limits that always apply to crowdsourced road data.",
+      "items": {
+        "incomplete": "Reports may be incomplete or outdated.",
+        "unverifiedSingleReport": "Single submitted reports are not proof of authenticity.",
+        "absenceNotSafe": "The absence of reports does not mean a road is safe.",
+        "noGovernmentGuarantee": "RoadSense does not guarantee government action.",
+        "notEmergency": "RoadSense is not an emergency response service."
+      }
+    },
+    "pilot": {
+      "title": "Nellore Pilot Coverage",
+      "subtitle": "Focused initial rollout before wider expansion.",
+      "description": "The initial pilot covers Nellore, Andhra Pradesh, India. Concentrating early testing in one municipal area allows accurate geospatial duplicate matching, bilingual English and Telugu validation, and repair verification workflows before adding new regions.",
+      "noCoverageDataNote": "Live counts, map markers, and analytics appear as pilot hazard reports are verified; open public reporting remains disabled pending final launch checks."
+    },
+    "lifecycleTitle": "Core Status Semantics",
+    "statuses": {
+      "hazard": {
+        "label": "Reported Hazard",
+        "detail": "Documented road damage awaiting maintenance action."
+      },
+      "pending": {
+        "label": "Pending Verification",
+        "detail": "Repair claim submitted and awaiting independent confirmation."
+      },
+      "verified": {
+        "label": "Verified Repair",
+        "detail": "Post-repair evidence reviewed and corroborated."
+      }
+    },
+    "principles": {
+      "evidenceDetail": "Submitted photographs undergo automated binary decoding, EXIF checks, and deterministic image fingerprinting before community consensus. Client metadata alone is never proof of authenticity."
+    }
+  },
+  "about": {
+    "badge": "Platform Overview",
+    "title": "About RoadSense",
+    "description": "Why RoadSense is being built, how evidence-backed road tracking works, and the platform's boundaries.",
+    "devNoticeBadge": "Citizen-Only Pre-Launch Pilot",
+    "devNoticeMessage": "RoadSense operates as a community-driven civic platform without application administrators or AI scoring. Open public submissions remain restricted until final pre-launch verification and deployment.",
+    "sections": {
+      "problem": {
+        "title": "The Road Hazard Reporting Problem",
+        "body": "Potholes, cracked pavement, broken dividers, and damaged signage create daily hazards for pedestrians, cyclists, and motorists. Informal complaints shared across disconnected channels rarely create an accessible, location-verified public record."
+      },
+      "duplicates": {
+        "title": "Why Duplicate Reports Are Difficult to Manage",
+        "body": "Dozens of commuters may report the same road defect from slightly different spots along a junction. Without geospatial proximity matching and visual comparison, duplicate submissions inflate complaint noise while fragmenting useful photos across separate tickets."
+      },
+      "verification": {
+        "title": "Purpose of Independent Evidence Verification",
+        "body": "Single unverified submissions can be mistaken, outdated, or staged. RoadSense is designed to pair photographic evidence with independent community confirmations, geospatial matching, image fingerprinting, and server-side rule-based checks rather than relying on any single uncorroborated claim."
+      },
+      "repairs": {
+        "title": "Why Repair Verification Matters",
+        "body": "Marking an issue closed does not confirm that a road was actually restored safely. RoadSense distinguishes unverified repair claims (pending verification) from repairs supported by before-and-after photographic evidence and independent corroboration."
+      },
+      "recurring": {
+        "title": "Tracking Recurring Road Damage",
+        "body": "Superficial patches often break down again under monsoon drainage issues or heavy traffic. Long-term spatial clustering across reopened repairs helps surface stretches that experience chronic road failure rather than isolated wear."
+      },
+      "pilot": {
+        "title": "The Initial Nellore Pilot",
+        "body": "Initial platform development and field design focus on Nellore, Andhra Pradesh, India, with full bilingual English and Telugu support from the outset."
+      },
+      "independence": {
+        "title": "Independent Civic Technology Platform",
+        "body": "RoadSense is an independent civic technology project. It is not operated by, endorsed by, affiliated with, or officially recognized by any municipal corporation, state road agency, or government department."
+      },
+      "limitations": {
+        "title": "Platform Limitations",
+        "body": "Crowdsourced reports can be incomplete, delayed, or inaccurate. Client-supplied metadata and duplicate-matching heuristics are never proof of authenticity. The absence of reports on any street never implies safe road conditions. RoadSense cannot compel or guarantee maintenance action and is not an emergency service."
+      },
+      "status": {
+        "title": "Current Platform Readiness",
+        "body": "Bilingual English and Telugu navigation, Light/Dark themes, authentication, interactive Nellore mapping, live PostgreSQL analytics, offline reporting drafts, privacy and legal pages, automated evidence verification, and community repair consensus workflows are implemented and verified ahead of final public deployment."
+      }
+    },
+    "actions": {
+      "guide": "Read Reporting Guide",
+      "home": "Return to Overview"
+    }
+  },
+  "guide": {
+    "badge": "Safety & Evidence Standards",
+    "title": "Reporting Guide",
+    "description": "How to document road hazards safely, accurately, and responsibly in the Nellore pilot.",
+    "devNoticeBadge": "Pilot Access & Automated Evidence Gate",
+    "devNoticeMessage": "All hazard submissions require a signed-in contributor account authorized for pilot testing and pass automated binary and integrity verification before becoming eligible as Unconfirmed public hazards.",
+    "safety": {
+      "title": "Mandatory Road Safety Rules",
+      "statusBadge": "Safety First",
+      "subtitle": "Never risk personal safety to document road damage.",
+      "rules": {
+        "stoppedOrPassenger": "Always remain safely stopped off the roadway (such as on a safe footpath) or capture photographs only while riding as a passenger.",
+        "noMovingTraffic": "Never enter moving traffic, stand in active vehicle lanes, or attempt physical measurements in traffic to photograph road damage.",
+        "noPhoneWhileDriving": "Never hold or operate a mobile phone while driving a car, riding a two-wheeler, or operating any vehicle.",
+        "nonEmergency": "RoadSense is not an emergency response service. Urgent obstructions, collapsed bridges, live electrical hazards, or active traffic emergencies require appropriate local emergency assistance rather than an online report."
+      }
+    },
+    "categories": {
+      "title": "Reportable Road Hazard Categories",
+      "subtitle": "Planned hazard categories supported when reporting launches:",
+      "items": {
+        "potholes": {
+          "title": "Potholes",
+          "detail": "Surface cavities, sunken asphalt patches, or deep depressions in carriageways and shoulders."
+        },
+        "cracks": {
+          "title": "Road Cracks",
+          "detail": "Severe longitudinal, transverse, or alligator cracking indicating structural pavement distress."
+        },
+        "dividers": {
+          "title": "Damaged Dividers",
+          "detail": "Broken medians, exposed reinforcement, displaced concrete barriers, or collapsed edge kerbs."
+        },
+        "signs": {
+          "title": "Damaged or Missing Road Signs",
+          "detail": "Bent, obscured, knocked-down, or suspected missing regulatory and warning signage."
+        }
+      }
+    },
+    "evidence": {
+      "title": "Capturing Useful Evidence Safely",
+      "captureBody": "When capturing a photograph from a safe roadside position, frame both the road defect and nearby stationary road context (curb, lane edge, or junction landmark) in clear daylight so reviewers can recognize the location without guesswork.",
+      "locationTitle": "Why Geographical Accuracy Matters",
+      "locationBody": "Accurate coordinates allow future duplicate matching to group overlapping reports along the same road segment and prevent repair teams or community verifiers from searching the wrong block."
+    },
+    "verification": {
+      "title": "Duplicates, Confirmations, and Repair Verification",
+      "duplicatesTitle": "Why Duplicate Reporting Should Be Avoided",
+      "duplicatesBody": "Creating multiple separate reports for the same pothole splits evidence across disconnected records. When an existing nearby hazard is already open, attaching an independent confirmation or fresh photo strengthens that single record.",
+      "confirmationsTitle": "How Independent Confirmations Work",
+      "confirmationsBody": "Once live, distinct verified contributors who pass along the same stretch can confirm that a hazard remains active, improving server-side evidence reliability without relying on single-user claims.",
+      "repairsTitle": "How Repair Verification Is Intended to Work",
+      "repairsBody": "When maintenance is completed, a post-repair claim keeps the record visible as Repair Reported until eligible independent contributors submit fresh time-separated photographs confirming Community Resolved."
+    },
+    "privacy": {
+      "title": "Privacy Considerations When Taking Photographs",
+      "body": "Frame photographs downward toward the road surface wherever feasible and avoid capturing recognizable pedestrian faces, vehicle number plates, or private residential interiors. Upload pipelines strip unnecessary personal EXIF metadata and keep all submitted photographs strictly private."
+    },
+    "actions": {
+      "report": "Report a Hazard",
+      "home": "Return to Overview",
+      "about": "About RoadSense"
+    }
+  },
+  "unavailable": {
+    "headerBadge": "Planned Module",
+    "subtitle": "This feature is part of the RoadSense roadmap and is not yet active.",
+    "plannedPhaseBadge": "Planned: Phase {{phase}}",
+    "explanation": "This planned module is not yet active in the current build. RoadSense builds database storage, geospatial reporting, and verification workflows sequentially across phases rather than simulating placeholder controls.",
+    "authNote": "When implemented, this area will also require an authenticated session protected by server-side access policies.",
+    "returnHome": "Return to Overview",
+    "readGuide": "Read Reporting Guide"
+  },
+  "footer": {
+    "summary": "RoadSense: Independent civic road hazard and repair verification initiative (Nellore Pilot).",
+    "statusNote": "Authentication, the Nellore hazard map, access-gated reporting, automated evidence verification, community consensus, and repair lifecycle tracking are active without application moderators."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested path does not match an available page in this build. Use the links below to return to active public pages.",
+    "action": "Return to Overview",
+    "aboutAction": "About RoadSense",
+    "guideAction": "Reporting Guide"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "auth": {
+    "common": {
+      "orDivider": "Or continue with email",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "whyAccountTitle": "Why an account is needed",
+      "whyAccountBody": "Public overview guides and future hazard viewing remain open without signing in. Contributor accounts enable future verified hazard submissions, independent confirmations, and abuse prevention enforced by database policies.",
+      "publicBrowsingNote": "You can continue browsing public pages such as Overview, About RoadSense, and Reporting Guide without registering.",
+      "preLaunchLegalTitle": "Legal Policies & Consent",
+      "preLaunchLegalBody": "Draft Privacy Policy, Terms and Conditions, and Community Guidelines reflect current RoadSense behavior and require formal legal review prior to public launch."
+    },
+    "fields": {
+      "displayNameOptionalLabel": "Display name (optional)",
+      "displayNameHint": "2 to 80 characters if provided. Leave blank to omit.",
+      "displayNamePlaceholder": "Enter a public display name",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "Enter at least 12 characters",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter your password"
+    },
+    "validation": {
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordRequired": "Please enter your password.",
+      "passwordTooShort": "Password must be at least 12 characters long.",
+      "passwordTooLong": "Password cannot exceed 128 characters.",
+      "passwordPolicyHint": "Minimum {{min}} characters. Password managers and pasted passwords are supported.",
+      "confirmPasswordRequired": "Please confirm your password.",
+      "passwordMismatch": "Passwords do not match.",
+      "displayNameTooShort": "Display name must be at least 2 characters when provided.",
+      "displayNameTooLong": "Display name cannot exceed 80 characters."
+    },
+    "errors": {
+      "configMissing": "Authentication service configuration is missing in this environment.",
+      "configInvalid": "Authentication service configuration is invalid in this environment.",
+      "invalidCredentials": "The email address or password is incorrect.",
+      "emailNotConfirmed": "Please confirm your email address before signing in.",
+      "rateLimited": "Too many authentication attempts. Please wait briefly before trying again.",
+      "samePassword": "Your new password must differ from your current password.",
+      "weakPassword": "The password does not meet minimum length or strength rules.",
+      "linkExpiredOrInvalid": "This verification or recovery link has expired or is invalid. Request a new link.",
+      "authUnavailable": "Email authentication is currently unavailable from the backend provider.",
+      "googleNotConfigured": "Google Sign-In is not configured for this environment yet.",
+      "googleCancelled": "Google Sign-In was cancelled or access was denied before completion.",
+      "emailDeliveryFailed": "The authentication service could not deliver the verification email right now. Please verify custom SMTP configuration or try again shortly.",
+      "serverError": "The authentication service returned a server error while processing your request. Check Supabase Auth logs or try again shortly.",
+      "networkError": "Unable to reach the authentication service. Check your network connection and retry.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "sessionCheckTitle": "Unable to verify session",
+      "accountLoadFailed": "Unable to load your profile record right now. Please try again.",
+      "profileUpdateFailed": "Unable to save profile changes right now. Please try again.",
+      "genericError": "Authentication request could not be completed. Please try again."
+    },
+    "roles": {
+      "citizen": "Citizen contributor",
+      "moderator": "Moderator",
+      "administrator": "Administrator"
+    },
+    "session": {
+      "initializing": "Checking authentication status..."
+    },
+    "google": {
+      "continueButton": "Continue with Google",
+      "redirecting": "Redirecting to Google...",
+      "unavailableNotice": "Google Sign-In is not configured on the authentication provider yet. You can still use email and password workflows."
+    },
+    "login": {
+      "badge": "Account Access",
+      "pageTitle": "Sign in to RoadSense",
+      "pageDescription": "Sign in using your registered email and password or Google account.",
+      "cardTitle": "Sign In",
+      "cardDescription": "Access your RoadSense contributor account.",
+      "forgotPasswordLink": "Forgot password?",
+      "submitButton": "Sign In",
+      "submitting": "Signing in...",
+      "noAccountPrompt": "New to RoadSense?",
+      "createAccountLink": "Create an account",
+      "goToVerifyEmail": "Resend verification email"
+    },
+    "register": {
+      "badge": "New Contributor",
+      "pageTitle": "Create a RoadSense Account",
+      "pageDescription": "Register with email verification or Google using minimal profile information.",
+      "cardTitle": "Create Account",
+      "cardDescription": "No phone numbers, addresses, or identity documents are collected.",
+      "submitButton": "Create Account",
+      "submitting": "Creating account...",
+      "hasAccountPrompt": "Already have an account?",
+      "signInLink": "Sign in instead"
+    },
+    "verifyEmail": {
+      "badge": "Email Verification",
+      "pageTitle": "Verify your email address",
+      "pageDescription": "Email confirmation is required before signing in with email and password.",
+      "cardTitle": "Check your inbox",
+      "cardDescription": "Follow the confirmation link sent by RoadSense to activate login access.",
+      "checkInboxWithEmail": "If {{email}} can receive registration mail, check your inbox and spam folder for the verification link.",
+      "checkInboxGeneric": "Check your email inbox and spam folder for the confirmation link, or request another below.",
+      "deliveryLimitsNote": "Email delivery is subject to server-side rate limits and free-tier daily quota constraints.",
+      "resendButton": "Resend verification email",
+      "resending": "Sending verification email...",
+      "cooldownButton": "Wait {{seconds}}s to resend",
+      "resendSuccess": "If the address is pending confirmation, a fresh verification email has been requested.",
+      "returnToLogin": "Return to Sign In"
+    },
+    "callback": {
+      "verifying": "Verifying authentication response...",
+      "errorTitle": "Authentication could not be completed",
+      "returnToLogin": "Return to Sign In",
+      "resendVerification": "Verify Email"
+    },
+    "forgotPassword": {
+      "badge": "Account Recovery",
+      "pageTitle": "Reset your password",
+      "pageDescription": "Request a password recovery email for your RoadSense account.",
+      "cardTitle": "Forgot Password",
+      "cardDescription": "Enter the email address associated with your account.",
+      "submitButton": "Send Reset Link",
+      "submitting": "Requesting reset link...",
+      "cooldownButton": "Wait {{seconds}}s to resend",
+      "confirmationSent": "If an account exists for that email address, a password reset link has been requested. Check your inbox and spam folder.",
+      "backToLogin": "Return to Sign In"
+    },
+    "resetPassword": {
+      "badge": "Password Recovery",
+      "pageTitle": "Choose a new password",
+      "pageDescription": "Complete password recovery using a valid verification link.",
+      "cardTitle": "Set New Password",
+      "cardDescription": "Enter a new password meeting the minimum 12-character policy.",
+      "validatingLink": "Validating password recovery link...",
+      "invalidLinkTitle": "Invalid or expired recovery link",
+      "recoveryRequiredTitle": "Password recovery verification required",
+      "recoveryRequiredDescription": "Open the password reset link sent to your email address or request a new reset link before choosing a new password.",
+      "requestNewLink": "Request Reset Link",
+      "submitButton": "Update Password",
+      "submitting": "Updating password...",
+      "successTitle": "Password updated",
+      "successDescription": "Your account password has been updated cleanly.",
+      "successBanner": "Your new password is saved and active.",
+      "continueToAccount": "Go to Account"
+    },
+    "account": {
+      "badge": "Verified Account",
+      "pageTitle": "Account & Preferences",
+      "pageDescription": "View verified identity status and manage permitted profile preferences.",
+      "loading": "Loading account details...",
+      "signOutButton": "Sign Out",
+      "signingOut": "Signing out...",
+      "profileTitle": "Profile Preferences",
+      "profileDescription": "Only display name and preferred language can be edited from your account.",
+      "preferredLanguageLabel": "Preferred language",
+      "preferredLanguageHint": "Controls your default interface language when signed in.",
+      "saveProfileButton": "Save Changes",
+      "savingProfile": "Saving changes...",
+      "profileSaved": "Profile preferences saved cleanly.",
+      "identityTitle": "Identity & Access",
+      "identityDescription": "Read-only session and database authorization details.",
+      "emailLabel": "Email address",
+      "verificationLabel": "Email verification",
+      "emailVerified": "Verified",
+      "emailUnverified": "Not verified",
+      "roleLabel": "Assigned role",
+      "roleServerControlledNote": "Roles are managed strictly server-side and cannot be modified by clients.",
+      "createdLabel": "Account created",
+      "unavailableValue": "Not available",
+      "privacyRightsTitle": "Account Deletion & Data Rights",
+      "privacyRightsBody": "Deleting your account removes your authentication login, clears local browser drafts on this device, deletes your uploaded photographs from private storage, and anonymizes historical civic hazard telemetry while preserving community map integrity.",
+      "sessionExpiryNote": "Signing out clears this RoadSense browser session without affecting external Google or corporate sessions. Existing JWT access tokens expire according to server policy."
+    }
+  },
+  "hazards": {
+    "categories": {
+      "pothole": "Pothole",
+      "road_crack": "Road crack",
+      "damaged_divider": "Damaged divider",
+      "damaged_road_sign": "Damaged road sign",
+      "suspected_missing_road_sign": "Suspected missing road sign",
+      "other_infrastructure_hazard": "Other road infrastructure hazard"
+    }
+  },
+  "map": {
+    "header": {
+      "badge": "Public Geospatial View",
+      "title": "Hazard Map",
+      "description": "Explore published road hazards and repair states across the initial Nellore map area using OpenStreetMap geography.",
+      "reportCta": "Report Hazard"
+    },
+    "canvas": {
+      "ariaLabel": "Interactive road hazard map centered on Nellore"
+    },
+    "sidebar": {
+      "ariaLabel": "Hazard details, list, and map legend"
+    },
+    "filters": {
+      "sectionAria": "Hazard map filters and view controls",
+      "categoryLabel": "Hazard category",
+      "allCategories": "All hazard categories",
+      "statusLabel": "Hazard lifecycle status",
+      "allStatuses": "All public statuses",
+      "clear": "Clear filters"
+    },
+    "controls": {
+      "locateMe": "Locate Me",
+      "locating": "Locating...",
+      "clearLocation": "Clear pin",
+      "clearLocationAria": "Clear browser location marker",
+      "returnToNellore": "Return to Nellore",
+      "refresh": "Refresh results",
+      "retryMap": "Reload map",
+      "retryQuery": "Retry hazard query",
+      "accessibleControlsAria": "Accessible map viewport controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetOrientation": "Reset orientation"
+    },
+    "statuses": {
+      "reported": "Unconfirmed",
+      "verified_active": "Community Confirmed",
+      "repair_reported": "Repair Reported",
+      "awaiting_verification": "Disputed",
+      "repair_verified": "Community Resolved",
+      "stale": "Stale",
+      "reopened": "Reopened"
+    },
+    "stats": {
+      "loadedInView": "Showing {{loaded}} loaded reports in current map area ({{total}} matching).",
+      "truncatedWarning": "Result limit reached: displaying {{loaded}} of {{total}} matching records in this view. Zoom in to inspect all."
+    },
+    "loading": {
+      "tiles": "Loading OpenFreeMap map tiles...",
+      "hazards": "Loading published hazards in view..."
+    },
+    "empty": {
+      "unfilteredTitle": "No published hazards found in this area.",
+      "unfilteredBody": "Unreported hazards may still exist. The absence of reports does not mean a road is safe.",
+      "filteredTitle": "No matching hazards in this map view.",
+      "filteredBody": "No loaded published records match the active category or lifecycle status filters."
+    },
+    "errors": {
+      "webglTitle": "Interactive WebGL map could not be initialized",
+      "webglBody": "This browser environment does not expose WebGL rendering. You can still filter and read loaded hazard records in the adjacent list.",
+      "tilesUnavailable": "Map tiles or style files failed to load cleanly. Check network connectivity or retry.",
+      "databaseTitle": "Unable to retrieve published hazard records",
+      "databaseBody": "The hazard database query did not succeed. Errors are never disguised as empty roads; retry when connectivity resumes.",
+      "configMissing": "Supabase client configuration is missing in this environment."
+    },
+    "location": {
+      "errors": {
+        "unsupported": "Browser location is not supported in this environment.",
+        "permission_denied": "Location permission was denied. Pan or zoom manually or return to Nellore.",
+        "position_unavailable": "Current position could not be determined cleanly by your device.",
+        "timeout": "Location request timed out. You can continue browsing Nellore without sharing location.",
+        "unknown": "Location could not be read due to an unexpected browser error."
+      },
+      "activeSummary": "One-time device location shown at {{coords}} (reported accuracy: {{accuracy}} m).",
+      "lowAccuracyWarning": "Low GPS/network accuracy reported (> 150 m). Use the dashed circle as an approximate zone only.",
+      "outsideReferenceWarning": "Device location is approximately {{distanceKm}} km from the Nellore center reference point. Authoritative pilot boundary verification remains pending.",
+      "privacyNote": "Location stays only inside this browser session and is never stored on the server."
+    },
+    "list": {
+      "title": "Hazards in current view",
+      "subtitle": "Select any loaded record to inspect sanitized public details.",
+      "confirmationsCount": "Confirmations: {{count}}"
+    },
+    "details": {
+      "title": "Selected hazard details",
+      "selectPrompt": "Select a hazard marker on the map or choose an item from the loaded list.",
+      "publicRecordSubtitle": "Sanitized public hazard record (no reporter identities or citizen photographs).",
+      "unknownCategory": "Road infrastructure hazard",
+      "unavailable": "Unavailable",
+      "staleNotice": "Marked stale due to age or inactivity. Do not treat stale records as currently confirmed active hazards.",
+      "repairedNotice": "Repair has been independently verified. Reopen history may exist if damage recurs.",
+      "coordinatesLabel": "Coordinates (lat, lng)",
+      "accuracyLabel": "Reported GPS accuracy",
+      "accuracyMeters": "~{{meters}} meters",
+      "firstObservedLabel": "First observed",
+      "lastObservedLabel": "Last observed",
+      "severityLabel": "Estimated severity",
+      "severityValue": "{{level}} / 5 ({{uncertainty}})",
+      "confidenceLabel": "Advisory evidence score",
+      "confidenceValue": "{{score}}% ({{status}})",
+      "confirmationsLabel": "Corroboration summary",
+      "confirmationsSummary": "Independent confirmations: {{confirmations}} | Linked reports: {{reports}}",
+      "openFullRecord": "Open full hazard record",
+      "repairFollowupNote": "Submitted photographs remain strictly private; community consensus tracks repair claims and reopening history on each hazard detail record."
+    },
+    "verification": {
+      "sectionTitle": "Community Verification",
+      "loading": "Loading community verification status...",
+      "unavailableSummary": "Community verification summary could not be loaded cleanly right now.",
+      "stillExistsLabel": "Still present",
+      "incorrectInfoLabel": "Flagged inaccurate",
+      "trustedCountLabel": "Eligible confirmations",
+      "supportingPhotoLabel": "Fresh supporting photograph (required to advance Unconfirmed hazards to Community Confirmed)",
+      "consensusRequirementHint": "Promoting a hazard to Community Confirmed requires {{count}} eligible independent contributors (verified email, 48+ hour account age, valid contribution history) with fresh time-separated photographs and no unresolved disputes.",
+      "conflictNotice": "Conflicting community observations were recorded. This hazard is marked Disputed and remains blocked from automatic resolution until reassessed.",
+      "signInPrompt": "Sign in to confirm whether this hazard is still present or needs reassessment.",
+      "noteLabel": "Optional observation note",
+      "notePlaceholder": "Add concise context such as current road condition or visibility details",
+      "currentStance": "Your recorded stance: {{stance}}",
+      "stances": {
+        "still_exists": "Confirmed still present",
+        "incorrect_info": "Flagged inaccurate or outdated"
+      },
+      "actions": {
+        "stillExists": "Still exists",
+        "incorrectInfo": "Incorrect info"
+      },
+      "savedCounted": "Feedback and fresh supporting evidence counted toward community confirmation.",
+      "savedUnweighted": "Feedback recorded. Consequential confirmation requires an eligible account (48+ hours, prior valid contribution) and a distinct fresh photo.",
+      "eligibilityReasons": {
+        "account_too_new_48h": "You can add informational notes now, while consequential consensus votes require an account age of at least 48 hours.",
+        "needs_valid_contribution_history": "Consequential consensus votes unlock automatically after at least 1 technically valid contribution without abuse flags.",
+        "original_reporter_note_only": "Original reporters cannot independently confirm their own submission.",
+        "account_restricted": "Verification privileges are temporarily restricted on this account.",
+        "account_unconfirmed": "Please confirm your email address before submitting verification feedback."
+      },
+      "blocked": {
+        "selfReporter": "You cannot verify a hazard associated with your own report submission.",
+        "pilotRestricted": "Community verification is currently restricted to approved pilot test accounts.",
+        "accountRestricted": "Community verification actions are temporarily restricted on this account.",
+        "hazardClosed": "This hazard record is no longer open for community verification."
+      },
+      "errors": {
+        "config": "Supabase client configuration is missing in this environment.",
+        "unauthenticated": "Please sign in to submit verification feedback.",
+        "pilot_restricted": "Verification actions are currently limited to approved pilot accounts.",
+        "account_restricted": "Verification actions are temporarily restricted or require 48-hour account maturity.",
+        "self_confirmation": "You cannot verify a hazard associated with your own submission.",
+        "cooldown": "Please wait briefly before updating your verification stance again.",
+        "edit_limit": "You have reached the maximum number of verification edits allowed in 24 hours.",
+        "rate_limit": "Hourly verification action limit reached. Please retry later.",
+        "unavailable": "This hazard is unavailable or closed for verification.",
+        "network": "Network error while saving verification feedback. Please retry.",
+        "unknown": "Could not record verification feedback right now."
+      },
+      "disclaimer": "Community consensus thresholds enforce conservative deterministic checks and do not certify photograph authenticity or guarantee road safety."
+    },
+    "legend": {
+      "title": "Map Legend & Notices",
+      "activeHazard": "Community confirmed or reopened hazard",
+      "pendingVerification": "Unconfirmed or disputed hazard",
+      "verifiedRepair": "Community resolved hazard",
+      "staleReport": "Stale hazard (no recent observations)",
+      "clusterCountNote": "Cluster number = grouped reports in view (not confirmations)",
+      "userLocation": "Your one-time browser position",
+      "pilotCoverageArea": "RoadSense pilot coverage area (10 km initial test radius; not an official municipal boundary)"
+    },
+    "notices": {
+      "absenceNotSafe": "Unreported hazards may still exist. The absence of reports does not mean a road is safe.",
+      "boundaryPending": "Official Nellore municipal corporation boundary verification remains pending. The dashed circle marks the temporary 10 km application-defined pilot test radius.",
+      "boundaryActive": "Pilot boundary dataset loaded cleanly alongside the application-defined Nellore coverage zone.",
+      "tileAttributionAndLanguage": "Base map vector data uses OpenFreeMap and OpenStreetMap contributors. Place labels follow upstream map data and are not fully translated into Telugu.",
+      "cameraReferenceOnly": "Initial camera centers on Nellore city reference coordinates, not an official municipal boundary."
+    }
+  },
+  "report": {
+    "loading": "Loading reporting form and pilot access status...",
+    "safetyNotice": "Safety First: Photograph road hazards only from a safe footpath or while seated as a passenger. Never enter moving traffic or use your device while driving or riding. RoadSense is not an emergency service.",
+    "header": {
+      "badge": "Citizen Evidence Submission",
+      "title": "Report Hazard",
+      "description": "Upload one compressed road photograph, place the pin inside the 10 km Nellore pilot radius, and submit for automated evidence verification.",
+      "myReportsCta": "My Reports"
+    },
+    "access": {
+      "restrictedTitle": "Pilot reporting access is currently restricted",
+      "restrictedBody": "Public reporting remains closed by default while verification checks are underway. Only approved pilot test accounts can submit reports to the hosted database at this stage.",
+      "restrictedError": "Your account is not currently enabled for pilot hazard reporting on this server.",
+      "eligibleNotice": "Pilot test account active for Nellore coverage submissions.",
+      "quotaSummary": "Hourly limit: {{hourly}}/{{maxHourly}} | Daily limit: {{daily}}/{{maxDaily}}"
+    },
+    "sections": {
+      "photoTitle": "1. Photograph",
+      "photoDescription": "Capture or select one clear daylight image showing the road defect and stationary road context.",
+      "locationTitle": "2. Hazard Location",
+      "locationDescription": "Place or fine-tune the marker inside the dashed 10 km RoadSense pilot coverage area in Nellore.",
+      "infoTitle": "3. Hazard Information",
+      "infoDescription": "Select the hazard category and add helpful location landmarks or physical damage notes.",
+      "reviewTitle": "4. Review and Submit",
+      "reviewDescription": "Verify the evidence summary before sending to the private review queue."
+    },
+    "photo": {
+      "takePhoto": "Take Photo",
+      "takePhotoAria": "Capture a new hazard photograph using camera",
+      "chooseFile": "Choose Existing Photo",
+      "chooseFileAria": "Choose an existing JPEG, PNG, or WebP photograph",
+      "remove": "Remove photo",
+      "formatHint": "Supported: JPEG, PNG, WebP (resized in your browser to max 1600 px and compressed under 1 MB before upload). One photo per report.",
+      "compressing": "Resizing and compressing photograph locally...",
+      "previewAlt": "Compressed hazard photograph preview",
+      "dimensionsLabel": "Prepared dimensions",
+      "compressedSizeLabel": "Prepared size",
+      "captureSourceLabel": "Capture method",
+      "sourceCamera": "Camera capture",
+      "sourceGallery": "Existing gallery file",
+      "privacyNotice": "Privacy rule: Aim the camera toward the pavement or damaged structure and avoid pedestrian faces or vehicle number plates whenever possible.",
+      "errors": {
+        "empty_file": "The selected file is empty and cannot be uploaded.",
+        "heic_unsupported": "HEIC/HEIF photos are not supported directly in this browser. Choose a JPEG, PNG, or WebP file instead.",
+        "unsupported_format": "Unsupported file type. Select a valid JPEG, PNG, or WebP image (SVG and non-image files are rejected).",
+        "raw_too_large": "Selected image exceeds the 20 MB browser preparation limit.",
+        "decode_failed": "Could not decode the selected image. Choose another JPEG, PNG, or WebP photograph.",
+        "compressed_too_large": "Even after compression, this image exceeds 1 MB. Select a smaller or clearer road photo."
+      }
+    },
+    "location": {
+      "useMyLocation": "Use My Location",
+      "centerNellore": "Center on Nellore",
+      "mapAria": "Interactive hazard pin placement map",
+      "webglFallbackNotice": "WebGL map rendering is unavailable in this environment. You can still use device GPS or enter Nellore coordinates manually.",
+      "manualLatLabel": "Latitude",
+      "manualLngLabel": "Longitude",
+      "applyCoordinates": "Set Coordinates",
+      "dragInstruction": "Click anywhere on the map or drag the marker to adjust the exact hazard spot.",
+      "insideCoverageBadge": "Inside Nellore pilot area (~{{km}} km from center)",
+      "outsideCoverageBadge": "Outside pilot area (~{{km}} km from center)",
+      "accuracySummary": "Reported browser GPS accuracy: ~{{meters}} meters.",
+      "lowAccuracyWarning": "Low device GPS accuracy (~{{meters}} m). Drag the pin directly onto the exact road spot before submitting.",
+      "outsideCoverageError": "Selected coordinates fall outside the {{radiusKm}} km RoadSense pilot coverage radius centered on Nellore.",
+      "unselectedPrompt": "Use device GPS or click/drag on the map to set the hazard pin location.",
+      "sources": {
+        "browser_gps": "Browser GPS",
+        "manual_pin": "Manual map pin",
+        "gps_adjusted": "Adjusted after GPS"
+      }
+    },
+    "fields": {
+      "categoryLabel": "Hazard category",
+      "missingSignGuidance": "Suspected missing road signs require baseline evidence or careful manual verification. Include a nearby junction or road name in the landmark field when known.",
+      "manualReviewGuidance": "Reports in this category remain private if required context, valid binary integrity, or duplicate separation signals fail automated checks.",
+      "landmarkLabel": "Nearest junction or landmark (optional)",
+      "landmarkHint": "Max 200 characters. Help reviewers recognize the road stretch without sharing personal addresses.",
+      "landmarkPlaceholder": "e.g., Near Children's Park road junction, south lane",
+      "descriptionLabel": "Condition description (optional)",
+      "descriptionHint": "{{count}} / {{max}} characters. Describe hazard depth, traffic exposure, or visibility.",
+      "descriptionPlaceholder": "Describe the physical defect clearly (no personal phone numbers or private information)."
+    },
+    "review": {
+      "category": "Category",
+      "photo": "Prepared photo",
+      "coordinates": "Coordinates (lat, lng)",
+      "initialState": "Initial submission state",
+      "pendingReviewQueue": "Queued for automated verification",
+      "notSet": "Not selected yet",
+      "publicationNote": "Submitted reports start privately under your account for automated binary checks; valid unflagged reports publish automatically as Unconfirmed structured hazards without exposing photos."
+    },
+    "stages": {
+      "idle": "Preparing...",
+      "creating_draft": "Creating report draft and checking quota...",
+      "uploading_photo": "Uploading compressed photograph to private storage...",
+      "finalizing": "Verifying checksum and finalizing submission...",
+      "submitted": "Submission complete."
+    },
+    "actions": {
+      "submit": "Submit Hazard Report",
+      "retrySubmission": "Retry Submission",
+      "discardDraft": "Discard Draft and Reset"
+    },
+    "validation": {
+      "photoRequired": "Please capture or select a compressed road photograph before submitting.",
+      "locationRequired": "Please place the hazard marker using GPS or by clicking on the map.",
+      "categoryRequired": "Please select a valid hazard category.",
+      "landmarkTooLong": "Landmark note cannot exceed 200 characters.",
+      "descriptionTooLong": "Description cannot exceed 1000 characters."
+    },
+    "errors": {
+      "loadTitle": "Unable to initialize hazard reporting form",
+      "loadFailed": "Failed to load categories or reporting eligibility from the backend.",
+      "submitFailed": "Could not submit your hazard report. Please try again.",
+      "recoveryAvailableNote": "Your unfinished draft is preserved safely with the same idempotency key. You can retry without creating duplicate reports.",
+      "codes": {
+        "config_missing": "Supabase client configuration is missing in this environment.",
+        "unauthenticated": "Your session expired. Sign in again to submit your report.",
+        "pilot_restricted": "Reporting is currently restricted to allowlisted pilot test accounts.",
+        "out_of_coverage": "Selected location lies outside the 10 km Nellore pilot coverage area.",
+        "rate_limit_hour": "Hourly submission limit reached (5 reports per hour). Wait before submitting another report.",
+        "rate_limit_day": "Daily submission limit reached (20 reports per 24 hours). Try again tomorrow.",
+        "draft_limit": "Too many unfinished drafts are in progress (max 3). Complete or wait for older drafts to expire.",
+        "image_too_large": "Uploaded photograph exceeds the 1 MB storage limit. Replace with a smaller photograph.",
+        "network": "Network error interrupted submission. Check connectivity and click Retry Submission."
+      }
+    }
+  },
+  "myReports": {
+    "loading": "Loading your submitted hazard reports...",
+    "summaryCount": "Total submitted reports: {{count}}",
+    "pageIndicator": "Page {{current}} of {{total}}",
+    "submittedAtLabel": "Submitted: {{date}}",
+    "landmarkPrefix": "Landmark",
+    "photoAlt": "Submitted road hazard photograph preview",
+    "linkedToPublicHazard": "Linked to public hazard record",
+    "privateQueueOnly": "Private review queue (not yet on public map)",
+    "header": {
+      "badge": "Personal Submission History",
+      "title": "My Reports",
+      "description": "Review hazard reports you submitted under your account, private upload details, and automated evidence status."
+    },
+    "actions": {
+      "reportHazard": "Report Hazard",
+      "openMap": "Open Hazard Map",
+      "viewPublicHazard": "Open on Public Hazard Map",
+      "loadPreview": "Load photo preview",
+      "loadingPreview": "Signing preview link...",
+      "refreshPreview": "Refresh preview link",
+      "viewDetails": "Inspect Report",
+      "backToList": "Back to My Reports",
+      "reportAnother": "Report Another Hazard",
+      "retryMatching": "Retry matching check",
+      "retryingMatching": "Retrying check..."
+    },
+    "empty": {
+      "title": "No hazard reports submitted yet",
+      "description": "Only finalized hazard submissions under your signed-in account appear here. Reports pass automated binary and integrity verification before becoming eligible as Unconfirmed hazards."
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "moderationStates": {
+      "pending_review": "Held Private",
+      "published": "Published",
+      "held": "Held Private",
+      "rejected": "Rejected"
+    },
+    "matchingStates": {
+      "pending_evaluation": "Initial check pending",
+      "candidate_created": "Queued as new private candidate",
+      "linked_existing": "Linked to existing record",
+      "pending_matching_review": "Queued for duplicate review",
+      "possible_recurrence": "Flagged for recurrence check",
+      "matching_failed": "Grouping check incomplete"
+    },
+    "processingStates": {
+      "pending": "Queued for server binary verification",
+      "processing": "Processing server verification",
+      "processed": "Server binary verified",
+      "failed": "Processing failed",
+      "rejected": "Binary validation rejected"
+    },
+    "assessmentStates": {
+      "pending_processing": "Server Check Pending",
+      "evidence_validated": "Evidence Validated",
+      "review_required": "Held for Verification Review",
+      "technically_invalid": "Technically Invalid File",
+      "processing_failed": "Verification Failed"
+    },
+    "assessmentDescriptions": {
+      "pending_processing": "Your compressed file is queued for automated server format decoding and fingerprint verification.",
+      "evidence_validated": "The uploaded photograph decoded cleanly on the server without integrity or reuse mismatches and becomes eligible as an Unconfirmed hazard.",
+      "review_required": "Automated binary or contextual checks flagged mismatch, metadata, or reuse signals, so this submission stays private.",
+      "technically_invalid": "The uploaded binary could not be safely decoded as a valid image within size and format constraints and remains private.",
+      "processing_failed": "Automated server verification did not complete after retries. You can inspect details below."
+    },
+    "assessmentReasons": {
+      "evidence_file_invalid": "Uploaded file failed binary signature, size, dimension, or pixel decode verification.",
+      "fingerprint_pending": "Server fingerprint calculation has not completed yet.",
+      "fingerprint_processing_failed": "Server evidence worker could not process the file after retries.",
+      "client_server_hash_mismatch": "Browser-submitted SHA-256 or perceptual fingerprint did not match server-decoded image bytes.",
+      "client_dimensions_mismatch": "Browser-reported image dimensions did not match the server-decoded photograph.",
+      "exif_metadata_present": "Embedded EXIF or XMP metadata was still detected in the stored image file.",
+      "exact_photo_reuse": "Exact image fingerprint matches an earlier report in the database.",
+      "geographically_inconsistent_reuse": "Identical or near-identical photograph appeared across inconsistent coordinates.",
+      "possible_duplicate": "Location and perceptual fingerprint indicate a potential duplicate hazard report.",
+      "insufficient_location_accuracy": "GPS horizontal accuracy exceeded 150 meters; location precision is approximate.",
+      "manual_location_selection": "Location was selected manually on the map without device GPS verification.",
+      "conflicting_community_feedback": "Published hazard has conflicting community confirmations awaiting reassessment."
+    },
+    "errors": {
+      "loadTitle": "Unable to load your reports",
+      "loadFailed": "Failed to retrieve your submitted reports from the database.",
+      "previewUnavailable": "Private photo preview could not be loaded cleanly.",
+      "retryMatchingFailed": "Could not re-run the duplicate grouping check right now. You can retry shortly."
+    },
+    "detail": {
+      "loading": "Loading submitted report record...",
+      "notFoundTitle": "Report not found or inaccessible",
+      "notFoundDescription": "This report identifier does not exist or belongs to a different account.",
+      "submittedBannerTitle": "Report saved privately for automated verification",
+      "submittedBannerBody": "Your report and compressed photograph were saved privately under pending checks. Clean validated submissions automatically publish as Unconfirmed structured hazards without exposing photos.",
+      "evidenceTitle": "Submitted Evidence Photograph",
+      "evidenceSubtitle": "Served strictly to you via short-lived owner-scoped signed storage URL.",
+      "fileSizeLabel": "Stored byte size",
+      "processingLabel": "Evidence pipeline",
+      "recordTitle": "Submission Record Metadata",
+      "referenceIdLabel": "Report ID",
+      "coordinatesLabel": "Coordinates (lat, lng)",
+      "locationSourceLabel": "Location source",
+      "matchingLabel": "Duplicate grouping check",
+      "matchingPrivacyNote": "Ambiguous or flagged candidates remain separate and private without merging automatically.",
+      "assessmentLabel": "Server evidence assessment",
+      "assessmentDisclaimer": "Automated checks verify technical file integrity and contextual signals only. They never certify photograph authenticity or prove road conditions.",
+      "publicMapStatusLabel": "Public map publication",
+      "notAutoPublished": "Private (flagged or pending verification)"
+    }
+  },
+  "hazardDetail": {
+    "loading": "Loading published hazard record...",
+    "notFoundTitle": "Hazard record not found",
+    "notFoundDescription": "This hazard identifier does not exist or is not published for public view.",
+    "headerBadge": "Published Hazard Record",
+    "recordTitle": "Hazard Telemetry & Corroboration",
+    "publicPhotos": {
+      "heading": "Evidence Privacy Protection",
+      "noneNotice": "Submitted photographs stay strictly private and are never delivered publicly. Only structured, public-safe hazard telemetry and community consensus states are shown here."
+    },
+    "actions": {
+      "backToMap": "Back to Hazard Map"
+    }
+  },
+  "repairs": {
+    "panel": {
+      "sectionTitle": "Repair Status & Lifecycle History",
+      "loading": "Loading repair verification status...",
+      "loadUnavailable": "Repair status summary could not be loaded right now.",
+      "episodeBadge": "Episode #{{count}}",
+      "reopenCountBadge": "Reopened {{count}}x",
+      "unverifiedDisclaimer": "A submitted repair claim is not yet verified. Active hazards stay visible until independent community evidence promotes the record to Community Resolved."
+    },
+    "claim": {
+      "activeHeading": "Repair Claim Status",
+      "submittedAt": "Submitted {{date}}",
+      "selfOwnerNotice": "You submitted this repair claim. Self-verification is blocked; you may withdraw while verification remains open.",
+      "noneActive": "No active repair claim has been submitted for the current episode of this hazard.",
+      "signInToReport": "Sign in with an approved pilot account to submit post-repair evidence."
+    },
+    "claimStates": {
+      "pending_verification": "Pending Community Consensus",
+      "under_review": "Evidence Check In Progress",
+      "verified": "Community Resolved",
+      "disputed": "Disputed Feedback",
+      "rejected": "Claim Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "outcomes": {
+      "confirmed_repaired": "Confirmed repaired",
+      "incomplete_repair": "Incomplete repair",
+      "still_damaged": "Still damaged",
+      "inconclusive": "Inconclusive"
+    },
+    "verification": {
+      "tallyHeading": "Independent Repair Verification",
+      "consensusHint": "Transitioning to Community Resolved requires {{count}} eligible independent contributors (48+ hour account age, excluding the claimant) with distinct time-separated supporting photographs and zero conflicting observations.",
+      "photoLabel": "Fresh supporting photograph (required for Confirmed repaired to count)",
+      "signInPrompt": "Sign in to submit independent feedback on whether this repair resolved the hazard.",
+      "yourVote": "Your recorded assessment: {{outcome}}",
+      "noteLabel": "Optional field observation",
+      "notePlaceholder": "Describe visible pavement condition, drainage, or remaining surface defects",
+      "savedNotice": "Your repair verification feedback has been saved."
+    },
+    "actions": {
+      "reportRepair": "Report a Repair",
+      "withdraw": "Withdraw claim",
+      "withdrawing": "Withdrawing...",
+      "submitClaim": "Submit repair evidence",
+      "requestReopen": "Submit reopening request",
+      "submittingReopen": "Submitting request..."
+    },
+    "reopen": {
+      "heading": "Damage Recurrence or Incorrect Resolution",
+      "pendingNotice": "A reopening request with fresh recurrence evidence is currently collecting community support for this hazard.",
+      "signInPrompt": "Sign in with an eligible account to request reopening if road damage has returned.",
+      "reasonLabel": "Reopening reason",
+      "notesLabel": "Observation details",
+      "notesPlaceholder": "Describe what damage returned or why the repair appears incomplete (minimum 5 characters)",
+      "notesMinError": "Please enter at least 5 characters explaining why this hazard should be reopened.",
+      "photoLabel": "Fresh post-resolution recurrence photograph (required)",
+      "photoRequiredError": "Please attach a fresh compressed photograph documenting the recurring damage.",
+      "reasons": {
+        "recurring_damage": "Road damage returned after repair",
+        "incomplete_repair_observed": "Incomplete or temporary repair observed",
+        "incorrectly_marked_resolved": "Marked resolved in error while hazard remained"
+      }
+    },
+    "reopenStates": {
+      "pending_review": "Pending Community Support",
+      "approved": "Approved & Reopened",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "timeline": {
+      "heading": "Hazard Lifecycle Timeline",
+      "empty": "No public lifecycle transitions recorded yet.",
+      "actorRole": "Actor role: {{role}}"
+    },
+    "eventTypes": {
+      "hazard_created": "Hazard record created",
+      "independent_confirmation": "Community confirmation recorded",
+      "hazard_verified": "Community Confirmed status reached",
+      "status_changed": "Lifecycle status updated",
+      "duplicate_merged": "Duplicate hazard merged",
+      "duplicate_split": "Report split into separate hazard",
+      "repair_claimed": "Post-repair claim submitted",
+      "repair_verified": "Community Resolved threshold reached",
+      "hazard_reopened": "Hazard Reopened with fresh evidence",
+      "recurring_damage": "Reopened due to recurring damage",
+      "moderation_decided": "Infrastructure safety intervention recorded"
+    },
+    "blockReasons": {
+      "unauthenticated": "Sign in to participate in repair reporting and verification.",
+      "account_unconfirmed": "Please confirm your email address before submitting repair claims or verifications.",
+      "account_restricted": "Repair actions are temporarily restricted on this account.",
+      "account_too_new_48h": "Consequential repair verification and reopening votes require an account age of at least 48 hours.",
+      "needs_valid_contribution_history": "Consequential votes require at least 1 prior technically valid distinct contribution.",
+      "not_on_pilot_allowlist": "Repair reporting and verification are currently limited to approved Nellore pilot test accounts.",
+      "already_repair_verified": "This hazard is already Community Resolved. Submit fresh recurrence evidence to request reopening.",
+      "open_repair_claim_exists": "An active repair claim is already open for this hazard. Verify the active claim instead of opening a duplicate.",
+      "no_open_repair_claim": "There is no open repair claim awaiting verification right now.",
+      "self_claimant": "Claimants cannot verify their own repair claims.",
+      "not_repair_verified": "Only hazards marked Community Resolved can be requested for reopening.",
+      "reopening_already_pending": "You already have a pending reopening request for this hazard."
+    },
+    "errors": {
+      "config_missing": "Supabase client configuration is missing in this environment.",
+      "unauthenticated": "Please sign in to perform this repair action.",
+      "pilot_restricted": "Repair actions are currently restricted to approved Nellore pilot accounts.",
+      "account_restricted": "Repair actions are temporarily restricted for this account.",
+      "eligibility_pending": "Consequential repair actions require 48+ hour account maturity and prior valid contribution history.",
+      "already_open_claim": "An active repair claim or reopening request is already open for this hazard.",
+      "too_far_from_hazard": "GPS coordinates are more than 250 meters from the hazard record.",
+      "self_verification": "You cannot verify your own repair claim.",
+      "cooldown": "Please wait briefly before updating your repair verification again.",
+      "edit_limit": "You have reached the maximum number of updates permitted for this repair verification.",
+      "rate_limit": "Hourly or daily repair action limit reached. Please try again later.",
+      "draft_limit": "Too many unsubmitted repair drafts are active. Please retry shortly or reload.",
+      "image_too_large": "Compressed repair photo exceeds the 1 MiB server upload limit.",
+      "unavailable": "This hazard or repair claim is no longer open for that action.",
+      "network": "Network error while saving repair updates. Please retry.",
+      "unknown": "Unable to complete the repair tracking action right now."
+    },
+    "submit": {
+      "badge": "Post-Repair Evidence Workflow",
+      "title": "Submit Repair Evidence",
+      "description": "Provide a clear compressed after-photo for the {{category}} hazard. Submitted claims never auto-resolve the hazard.",
+      "backToHazard": "Back to hazard record",
+      "submittedBadge": "Queued for Consensus",
+      "successTitle": "Repair claim submitted for community verification",
+      "successDescription": "Your compressed after-photo was stored privately and queued for server binary checks and independent community verification.",
+      "photoSectionTitle": "1. Post-repair photograph (after state)",
+      "photoSectionHint": "Photograph the repaired road surface clearly while staying safely off active traffic lanes. Files remain private and are compressed client-side under 1 MiB with EXIF removed.",
+      "locationSectionTitle": "2. Location confirmation",
+      "verifyWithGps": "Verify with current GPS",
+      "useHazardLocation": "Use hazard location",
+      "usingHazardPin": "Submitted using existing hazard record location ({{coords}}).",
+      "gpsMatchedCoords": "Matched GPS coordinates {{coords}} (~{{meters}} m from recorded hazard).",
+      "notesLabel": "Optional repair observations",
+      "notesPlaceholder": "Describe surface resurfacing, patching work, or remaining edge wear",
+      "noAutoResolveNote": "Unverified repair claims stay open as Repair Reported until independent time-separated photo evidence confirms Community Resolved.",
+      "stages": {
+        "idle": "Ready",
+        "creating_draft": "Creating draft claim...",
+        "uploading_photo": "Uploading compressed photo...",
+        "finalizing": "Finalizing repair claim...",
+        "submitted": "Submitted"
+      }
+    },
+    "directory": {
+      "badge": "Community Lifecycle Tracking",
+      "title": "Repair Tracking & Hazard Lifecycle",
+      "description": "Browse published hazards currently carrying repair claims, Disputed conflicts, Community Resolved records, or Reopened damage.",
+      "workflowTitle": "Non-Auto-Resolving Community Consensus",
+      "workflowDescription": "Pending repair claims keep active hazards visible as Repair Reported. Community Resolved requires validated after-evidence plus time-separated independent confirmations without unresolved disputes.",
+      "filterAria": "Filter repairs by lifecycle status",
+      "loading": "Loading published repair lifecycle records...",
+      "emptyTitle": "No published repair-stage hazards match this view",
+      "emptyDescription": "Unreported repairs or private held reports are not listed here. Open the Hazard Map to view active hazard reports.",
+      "lastUpdated": "Last updated {{date}}",
+      "filters": {
+        "all_repair": "All repair stages",
+        "repair_reported": "Repair Reported",
+        "awaiting_verification": "Disputed",
+        "repair_verified": "Community Resolved",
+        "reopened": "Reopened"
+      }
+    },
+    "myActivity": {
+      "sectionTitle": "My Repair Claims & Reopening Requests",
+      "sectionDescription": "Track your submitted post-repair photographs, server evidence verification results, and reopening requests.",
+      "loading": "Loading your repair claims and reopening history...",
+      "loadError": "Unable to load your repair claims right now.",
+      "emptyTitle": "No repair claims or reopening requests submitted",
+      "emptyDescription": "You can submit repair evidence or request reopening from any published hazard detail page.",
+      "decisionReasonLabel": "Resolution note",
+      "reopeningHeading": "Submitted Reopening Requests"
+    }
+  },
+  "analytics": {
+    "headerBadge": "Public Aggregate Telemetry",
+    "title": "Road Hazard & Repair Analytics",
+    "description": "Server-computed metrics across canonical published hazards, independent community confirmations, repair verification trends, and recurring post-resolution damage.",
+    "loading": "Loading published analytics and hotspot summaries...",
+    "disclaimers": {
+      "title": "Public aggregate scope and interpretation limits",
+      "body": "Counts cover canonical published hazards only (private, rejected, suspicious, and duplicate-merged child rows are excluded). Community resolution duration tracks time to citizen consensus and does not measure official government repair duration."
+    },
+    "filters": {
+      "dateRangeLabel": "Date range (hazard cohort)",
+      "categoryLabel": "Hazard category",
+      "allCategories": "All categories",
+      "dateFromLabel": "From date (IST)",
+      "dateToLabel": "To date (IST)",
+      "cohortNote": "Filters scope canonical published hazards by first-reported IST date without double-counting merged duplicate reports.",
+      "reset": "Reset filters",
+      "presets": {
+        "all": "All available history",
+        "days7": "Last 7 days",
+        "days30": "Last 30 days",
+        "days90": "Last 90 days",
+        "days365": "Last 365 days",
+        "custom": "Custom date range"
+      },
+      "errors": {
+        "invertedRange": "Start date cannot be later than end date.",
+        "spanExceeded": "Selected date range cannot exceed 3,650 days."
+      }
+    },
+    "metrics": {
+      "sectionTitle": "Key Civic Metrics",
+      "sectionSubtitle": "Computed server-side over distinct canonical published hazards",
+      "notEnoughData": "Not enough data",
+      "durationHours": "{{hours}} hrs",
+      "durationDaysHours": "{{days}}d {{hours}}h",
+      "totalPublished": {
+        "label": "Total Published Hazards",
+        "helper": "Derived from {{reports}} submitted published reports (merged duplicates deduplicated)"
+      },
+      "communityConfirmed": {
+        "label": "Community-Confirmed Hazards",
+        "helper": "Published hazards currently holding Community Confirmed status"
+      },
+      "activeAndDisputed": {
+        "label": "Active & Disputed Hazards",
+        "helper": "{{open}} active open (Unconfirmed/Confirmed/Reopened) plus {{disputed}} disputed"
+      },
+      "repairClaimsPending": {
+        "label": "Repair Claims Awaiting Verification",
+        "helper": "Submitted open claims across {{hazards}} hazards in Repair Reported state"
+      },
+      "communityResolved": {
+        "label": "Community-Resolved Hazards",
+        "helper": "Hazards verified as Community Resolved through independent citizen evidence"
+      },
+      "stale": {
+        "label": "Stale Hazards",
+        "helper": "Inactive hazards marked Stale after 60 days without recent observations"
+      },
+      "recurring": {
+        "label": "Recurring Hazards",
+        "helper": "Canonical hazards reopened after completing prior community resolution"
+      },
+      "medianResolution": {
+        "label": "Median Time to Community Resolution",
+        "helperWithSample": "Measured across {{count}} distinct resolved hazards (not government repair duration)",
+        "helperEmpty": "Requires resolved canonical hazards (measures citizen consensus time, not official government repair time)"
+      }
+    },
+    "charts": {
+      "sectionTitle": "Category, Trend & Lifecycle Visuals",
+      "sectionSubtitle": "Rendered directly from PostgreSQL aggregates with honest empty states",
+      "categoryDistribution": {
+        "title": "Hazard Category Distribution",
+        "description": "Published hazards vs community-resolved counts grouped by active road hazard category."
+      },
+      "reportingTrends": {
+        "title": "Reporting Trends Over Time",
+        "description": "Canonical published hazards created vs published submitted citizen reports over time."
+      },
+      "activeVsResolved": {
+        "title": "Active vs Resolved Hazards",
+        "description": "Current lifecycle distribution separating active, disputed, repair-pending, resolved, and stale hazards."
+      },
+      "repairTrends": {
+        "title": "Repair Resolution Trends",
+        "description": "Submitted non-rejected repair claims vs canonical hazards reaching Community Resolved consensus."
+      },
+      "recurringCategories": {
+        "title": "Frequently Recurring Hazard Categories",
+        "description": "Categories experiencing repeated post-resolution reopenings and total recurrence episodes."
+      },
+      "series": {
+        "totalHazards": "Total hazards",
+        "publishedHazards": "Published hazards",
+        "publishedReports": "Published reports",
+        "repairClaimsSubmitted": "Repair claims submitted",
+        "communityResolved": "Community resolved",
+        "hazardsCount": "Hazards",
+        "recurringHazards": "Recurring hazards",
+        "reopenEpisodes": "Reopen episodes"
+      },
+      "statusBuckets": {
+        "activeOpen": "Active open",
+        "disputed": "Disputed",
+        "repairReported": "Repair reported",
+        "communityResolved": "Community resolved",
+        "stale": "Stale"
+      }
+    },
+    "hotspots": {
+      "sectionTitle": "Geographic Hazard Hotspots",
+      "sectionSubtitle": "PostGIS ~275m snapped grid aggregation across published canonical hazards",
+      "cardTitle": "Spatial Hotspot Map & Zone Summary",
+      "cardDescription": "Shows clusters of canonical published hazards using OpenFreeMap vector tiles without exposing private reports.",
+      "mapAriaLabel": "Nellore geographic hazard hotspot map",
+      "webglFallbackNote": "WebGL map preview is unavailable in this browser; browse the aggregated hotspot list alongside.",
+      "legendSingle": "Low concentration",
+      "legendDense": "3+ hazards in cell",
+      "legendRecurring": "Includes recurring hazard",
+      "listHeading": "Top aggregated zones ({{count}})",
+      "hazardBadge": "{{count}} hazards",
+      "cellBreakdown": "Primary: {{category}} | Active/Disputed: {{active}} | Resolved: {{resolved}} | Recurring: {{recurring}}",
+      "lastObserved": "Latest observation: {{date}}"
+    },
+    "recurring": {
+      "sectionTitle": "Recurring Hazard Insights",
+      "totalShowing": "Showing {{shown}} of {{total}} recurring hazards",
+      "cardTitle": "Post-Resolution Recurring Locations",
+      "cardDescription": "Inspect canonical hazards where road damage reappeared after independent Community Resolved verification.",
+      "methodologyNotice": "Strict episode verification: only canonical hazards with confirmed prior resolution followed by a reopened episode are included. Separate nearby hazards are never labeled recurring solely due to proximity.",
+      "episodesBadge": "{{reopens}} recurrence episodes (Episode {{episode}})",
+      "previousResolutionLabel": "Previous community resolution dates",
+      "noResolutionDates": "No recorded resolution timestamp",
+      "latestRecurrenceLabel": "Latest reported recurrence",
+      "previousPage": "Previous",
+      "nextPage": "Next"
+    },
+    "emptyStates": {
+      "categoryTitle": "No published category data",
+      "reportingTrendsTitle": "No reporting trend data",
+      "activeVsResolvedTitle": "No active or resolved hazards",
+      "repairTrendsTitle": "No repair resolution trend data",
+      "repairTrendsDescription": "No submitted repair claims or completed community resolutions exist inside this filter range.",
+      "recurringCategoriesTitle": "No recurring categories recorded",
+      "recurringCategoriesDescription": "No published canonical hazard has reopened after community resolution under the active filters.",
+      "hotspotsTitle": "No geographic hotspots match these filters",
+      "recurringHazardsTitle": "No recurring hazards detected",
+      "recurringHazardsDescription": "Hazards appear here only when an already Community Resolved canonical hazard is formally reopened with new recurrence evidence.",
+      "filteredDescription": "No canonical published hazard records match the selected date range or category."
+    },
+    "actions": {
+      "viewHazard": "View hazard details"
+    },
+    "methodology": {
+      "title": "Metric Definitions & Data Integrity Notes",
+      "description": "Transparent rules governing RoadSense analytics aggregates",
+      "deduplicationNote": "1. Zero double-counting: merged child hazards (canonical_hazard_id IS NOT NULL), withdrawn drafts, pending/held reports, and rejected rows are excluded from all totals.",
+      "resolutionNote": "2. Resolution timing: median duration computes hours from initial observation (first_observed_at) to first Community Resolved timestamp once per canonical hazard. This measures citizen verification consensus, never official agency repair duration.",
+      "recurrenceNote": "3. Recurrence criteria: repeated damage counts only canonical hazards with reopen_count > 0 following verified resolution, never unrelated nearby hazards grouped only by distance."
+    }
+  },
+  "offline": {
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "offlineBanner": "Offline mode active. Cached app views and your local drafts remain accessible offline; live feeds and OpenFreeMap tiles require an internet connection.",
+      "reconnectedReady": "Back online. {{count}} saved local hazard draft(s) available on this device.",
+      "reviewAndSyncCta": "Review drafts",
+      "dismiss": "Dismiss",
+      "queuedBanner": "{{count}} local hazard draft(s) stored in this browser.",
+      "openDrafts": "Manage drafts"
+    },
+    "reportMode": {
+      "offlineDeferredNotice": "Offline draft mode: server reporting eligibility, pilot boundaries, and hourly or daily quotas are not cached locally and will be validated automatically when you submit online.",
+      "cachedCategoriesNotice": "Showing cached hazard categories saved from your last online visit.",
+      "uncachedCategoriesWarning": "Hazard categories are not cached on this device yet. Connect briefly to download active categories, or manage an existing draft below.",
+      "saveDraftButton": "Save Draft Locally",
+      "updatingDraftButton": "Update Saved Draft",
+      "newDraftButton": "Start Blank Report",
+      "editingDraftBanner": "Editing saved local draft (updated {{updatedAt}}). Changes overwrite this local copy until you submit.",
+      "offlineSubmitBlocked": "Connect to the internet to submit to the server. Save your progress locally using Save Draft Locally above.",
+      "draftSavedSuccess": "Draft saved locally for your signed-in account. Submit manually once you reconnect.",
+      "draftUpdatedSuccess": "Saved local draft updated on this device.",
+      "draftSaveNeedContent": "Attach a photograph, select coordinates, pick a category, or enter notes before saving a draft."
+    },
+    "drafts": {
+      "sectionTitle": "Saved Offline Drafts ({{count}} / {{max}})",
+      "sectionDescription": "Unfinished or queued reports stored privately in this browser for your signed-in account only.",
+      "persistenceWarning": "Browser storage may be cleared by your device, and local drafts expire after 7 days. Drafts are never submitted silently without your action.",
+      "storageUnavailable": "Offline browser storage (IndexedDB) is unavailable in this browsing context.",
+      "loadErrorTitle": "Could not load saved local drafts",
+      "statusDraft": "Unfinished draft",
+      "statusReady": "Ready to submit",
+      "statusSyncing": "Submitting...",
+      "statusFailed": "Submission failed",
+      "categoryMissing": "Category not selected",
+      "locationMissing": "Location not set",
+      "photoAttached": "Photo saved ({{kb}} KB)",
+      "photoMissing": "Photo not attached",
+      "currentlyOpenBadge": "Open in editor",
+      "updatedLabel": "Updated {{date}}",
+      "expiresLabel": "Expires {{date}}",
+      "resumeButton": "Resume Draft",
+      "syncNowButton": "Submit Saved Draft",
+      "retrySyncButton": "Retry Submission",
+      "deleteButton": "Delete Draft",
+      "needOnlineToSync": "Connect to the internet to submit",
+      "completeToSync": "Add photo, category, and location before submitting",
+      "syncSuccessNotice": "Saved draft submitted to the server and removed from local storage.",
+      "partialCleanupWarning": "Submitted to the server, but local draft removal did not complete."
+    },
+    "errors": {
+      "indexeddb_unavailable": "Browser offline storage is unavailable in this session.",
+      "quota_exceeded": "Local browser storage limit reached. Submit or delete an existing draft first.",
+      "draft_limit_reached": "Maximum of 10 saved local drafts reached on this device.",
+      "ownership_mismatch": "This draft belongs to a different account on this device.",
+      "not_found": "The selected local draft no longer exists.",
+      "storage_error": "Local browser storage operation failed.",
+      "offline": "Connect to the internet before submitting saved drafts.",
+      "auth_expired": "Your sign-in session expired. Sign in again to submit this draft safely.",
+      "incomplete_draft": "Attach a photograph, hazard category, and coordinates before submitting.",
+      "draft_missing": "Local draft could not be loaded for submission.",
+      "pilot_restricted": "Server validation blocked submission: pilot reporting is currently restricted for this account.",
+      "out_of_coverage": "Server validation rejected coordinates outside the Nellore pilot coverage zone.",
+      "rate_limit_hour": "Hourly reporting limit reached on the server. Your draft remains saved for later retry.",
+      "rate_limit_day": "Daily reporting limit reached on the server. Your draft remains saved for later retry.",
+      "draft_limit": "Too many pending server drafts exist for your account. Retry after completing existing ones.",
+      "image_too_large": "Saved photograph exceeds current server upload size limits.",
+      "network": "Network interruption during submission. Your local draft and upload recovery key stay preserved.",
+      "unknown": "Submission could not complete. Your local draft stays preserved for manual retry."
+    },
+    "location": {
+      "offlineCoordinatesNotice": "Map tiles are offline. Use device GPS or enter coordinates below; previously saved coordinates stay intact.",
+      "manualCoordinatesToggle": "Enter or adjust coordinates manually",
+      "hideManualCoordinates": "Hide coordinate inputs"
+    },
+    "account": {
+      "deviceTitle": "Device Storage & Offline Access",
+      "deviceDescription": "Inspect offline draft storage for this account and browser app installation status.",
+      "connectionLabel": "Connection status",
+      "savedDraftsLabel": "Local drafts on this device",
+      "draftsCountValue": "{{count}} of {{max}} used (expires in 7 days)",
+      "clearDraftsButton": "Delete My Local Drafts",
+      "clearDraftsDone": "Removed {{count}} local draft(s) from this browser.",
+      "signOutWarningTitle": "Unsent local drafts on this device ({{count}})",
+      "signOutWarningBody": "You have unsent hazard drafts saved in this browser for your account. Other accounts on this device cannot access them, or you can remove local copies before signing out.",
+      "signOutDeleteAndExit": "Delete local drafts and sign out",
+      "signOutKeepPrivate": "Sign out and keep drafts for this account"
+    }
+  },
+  "pwa": {
+    "installTitle": "Install RoadSense App",
+    "installButton": "Install App",
+    "installDescription": "Install RoadSense on your home screen for quick launch and offline hazard drafting.",
+    "installedBadge": "Installed app mode",
+    "manualInstallHint": "On mobile browsers, open the browser menu and select Add to Home Screen or Install app.",
+    "updateBanner": "A newer version of RoadSense is ready.",
+    "updateButton": "Update App"
+  },
+  "legal": {
+    "common": {
+      "preLaunchReviewNotice": "Pre-launch draft: These documents accurately describe implemented RoadSense workflows and Indian DPDP timelines, and remain pending independent legal counsel review before open public launch.",
+      "metadataTitle": "Document Status & Platform Scope",
+      "lastUpdatedLabel": "Last updated: {{date}}",
+      "independentScopeBadge": "Independent citizen platform (not government or emergency service)",
+      "privacyContactLabel": "Privacy & grievance contact",
+      "privacyContactPendingFallback": "Direct privacy contact email will be finalized before public launch. Use the in-app privacy and content violation form on Privacy Policy or Community Guidelines to submit tracked requests right now.",
+      "relatedLinksAria": "Related legal documents"
+    },
+    "consent": {
+      "mandatoryTag": "[Required]",
+      "mandatoryLabel": "I agree to the RoadSense Terms and Conditions, Privacy Policy, and Community Guidelines, and confirm this is an independent citizen platform rather than an official government or emergency service.",
+      "mandatoryError": "Please accept the mandatory Terms and Conditions, Privacy Policy, and Community Guidelines before continuing.",
+      "onboardingSaveFailed": "Could not record your legal acceptance right now. Please try again.",
+      "optionalTag": "[Optional]",
+      "optionalLabel": "I consent to anonymized civic trend aggregation notes being associated with regional safety research summaries (you can withdraw this preference anytime on your Account page).",
+      "googleOnboardingNote": "When signing in with Google for the first time, you will confirm Terms acceptance once before accessing citizen reporting tools."
+    },
+    "onboarding": {
+      "badge": "Consent required",
+      "title": "Review Legal Terms & Community Guidelines",
+      "description": "Before reporting hazards or verifying community repairs, confirm you have read the current RoadSense legal documents and privacy rules.",
+      "cardTitle": "First-time citizen onboarding confirmation",
+      "cardDescription": "Your mandatory agreement to platform rules is recorded with timestamp and version. Optional preferences remain strictly opt-in and changeable anytime.",
+      "saving": "Recording confirmation...",
+      "confirmButton": "Confirm and continue",
+      "signOutButton": "Sign out"
+    },
+    "account": {
+      "consentCardTitle": "Legal Acceptance & Optional Consent",
+      "consentCardDescription": "Review your recorded Terms acceptance and manage optional privacy preferences.",
+      "termsAcceptedRecord": "Accepted {{version}} on {{date}}",
+      "termsNotRecorded": "Terms acceptance not yet recorded",
+      "consentSaveFailed": "Could not update your privacy preference right now. Please try again.",
+      "consentSaved": "Privacy preference saved.",
+      "savingConsent": "Saving preference...",
+      "saveConsentButton": "Save privacy preference",
+      "complaintsTitle": "Submitted Privacy & Content Reports",
+      "openPrivacyComplaintCta": "Submit privacy or content report",
+      "complaintsDescription": "Track status updates for privacy requests or harmful content reports submitted while signed in.",
+      "noComplaintsYet": "You have not submitted any privacy or content reports from this account.",
+      "deletionCardDescription": "Self-service permanent account deletion and personal storage purge.",
+      "openDeleteAccountButton": "Delete account and personal data",
+      "deleteConfirmRegionAria": "Confirm permanent account deletion",
+      "deleteConfirmHeading": "Permanent account deletion",
+      "deleteConfirmImpact": "This permanently deletes your login credentials, purges your uploaded evidence photographs from private Supabase storage, removes local offline drafts in this browser, and strips your identity from retained community hazard records. This action cannot be undone.",
+      "deleteAckLabel": "I understand my login credentials and uploaded photographs will be permanently deleted and cannot be recovered.",
+      "deleteTypePhraseLabel": "Type DELETE to confirm",
+      "deleteConfirmationError": "Please check the acknowledgment box and type DELETE to proceed.",
+      "deleteFailed": "Could not complete account deletion right now. Please try again.",
+      "deletingButton": "Deleting account...",
+      "confirmDeleteButton": "Permanently delete account"
+    },
+    "privacy": {
+      "badge": "Privacy Policy",
+      "title": "RoadSense Privacy Policy",
+      "description": "How RoadSense collects, minimizes, protects, retains, and deletes citizen data across Nellore pilot workflows.",
+      "sections": {
+        "indianFramework": {
+          "title": "1. Indian Data Protection Context (DPDP Act, 2023 & DPDP Rules, 2025)",
+          "body": "RoadSense operates in India and aligns its engineering design with the Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025 notified by MeitY in November 2025 (staggered commencement: definitions and Data Protection Board setup effective November 2025; Consent Manager provisions effective November 2026; core Data Fiduciary notice, erasure, security safeguard, and grievance obligations reaching full commencement on May 13, 2027). Because RoadSense is a pre-launch civic project, formal external legal review has not yet been completed and complete statutory compliance is not claimed until pre-launch review concludes."
+        },
+        "dataCollected": {
+          "title": "2. Personal Data We Collect and Why",
+          "body": "We collect your account email address, optional public or internal display name, preferred language (English or Telugu), authentication method metadata, legal consent version/timestamp, optional research consent toggle, road hazard coordinates and structured descriptions, verification and repair votes, and any privacy or content violation complaint you choose to file. Authentication credentials are processed only to secure citizen participation and enforce anti-spam rate limits."
+        },
+        "privatePhotos": {
+          "title": "3. Evidence Photographs Are Strictly Private",
+          "body": "RoadSense compresses uploaded photographs client-side inside your browser (which strips EXIF camera metadata) and computes deterministic perceptual hashes (dhash_v2) for duplicate and manipulation screening. Original photographs are uploaded directly into a private Supabase storage bucket (public = false). RoadSense never publishes hazard photographs to the public map, hazard detail pages, or public APIs (public_display_approved remains false)."
+        },
+        "locationHandling": {
+          "title": "4. Location Coordinates and Public Map Safety",
+          "body": "Road hazard reports capture latitude and longitude coordinates within the Nellore pilot boundary so community members can verify road conditions on the public map. Never infer road safety from missing markers on the map: absence of hazard reports never proves a road is safe."
+        },
+        "offlineAndCookies": {
+          "title": "5. Offline Browser Drafts and No Ad Trackers",
+          "body": "When drafting reports offline, compressed photographs and form fields are scoped to your authenticated user ID inside browser IndexedDB (maximum 10 drafts and 12 MiB total per account, automatically pruned after 7 days, and deleted immediately once server submission succeeds or when you delete your account or sign-out copies). LocalStorage retains only language, light/dark theme preference, and Supabase PKCE auth tokens. RoadSense uses zero advertising cookies and zero behavioral analytics trackers."
+        },
+        "thirdPartyProcessors": {
+          "title": "6. Infrastructure Service Providers (Zero-Budget Stack)",
+          "body": "RoadSense relies on free-tier infrastructure providers strictly to deliver core civic workflows: Supabase (PostgreSQL/PostGIS database, authentication, private file storage, Edge Functions), Brevo SMTP (transactional verification and password reset emails under daily free-tier limits), Google OAuth (optional sign-in via PKCE), OpenFreeMap and OpenStreetMap tile infrastructure via MapLibre for map rendering, and Cloudflare Pages (planned static frontend hosting). No data is sold to advertisers or third-party AI training services."
+        },
+        "retentionAndDeletion": {
+          "title": "7. Retention Schedule and Self-Service Account Deletion",
+          "body": "Automated daily retention maintenance prunes transient duplicate evaluation records and closed complaint metadata according to documented retention windows. From your Account page, you may permanently delete your account at any time by confirming DELETE: your authentication record and private storage photographs are purged immediately, browser drafts for your account are cleared, and historical civic hazard telemetry is irreversibly detached from your identity (uploader references set to null and storage paths marked purged) to preserve non-personal road statistics."
+        },
+        "rightsAndGrievances": {
+          "title": "8. Your Rights and How to File a Privacy Grievance",
+          "body": "Under Indian privacy principles, you can review your stored account profile, update optional display settings, withdraw optional consent, request erasure via self-service deletion, or file a privacy/personal-data complaint using the tracked form below. Automated platform governance handles routine community consensus; urgent harmful content or privacy grievances submitted through this channel are routed for restricted infrastructure-owner containment review."
+        }
+      }
+    },
+    "terms": {
+      "badge": "Terms & Conditions",
+      "title": "RoadSense Terms and Conditions",
+      "description": "Rules, responsibilities, and clear boundaries for participating in RoadSense.",
+      "sections": {
+        "independentPlatform": {
+          "title": "1. Independent Citizen Platform (No Government Affiliation)",
+          "body": "RoadSense is an independent community-driven civic technology platform. It is NOT a municipal corporation, state highway department, traffic police authority, emergency response system, or certified road engineering inspectorate. Never rely on RoadSense to dispatch emergency help; dial official emergency numbers such as 112 for urgent road accidents or life-safety incidents."
+        },
+        "consentAndEligibility": {
+          "title": "2. Account Eligibility and Informed Consent",
+          "body": "You must provide an accurate email address or valid Google account to contribute hazard reports, community confirmations, or repair verifications, and explicitly accept these Terms, Privacy Policy, and Community Guidelines before contributing. Automated or fake accounts created to manipulate consensus are prohibited."
+        },
+        "submissionsAndLicense": {
+          "title": "3. Evidence Submissions and Civic License",
+          "body": "When submitting hazard metadata, descriptions, and private photographs, you confirm you hold permission to upload the evidence and grant RoadSense a non-exclusive license to process photographs privately for deterministic validation, compute non-identifying hashes, and publish anonymized hazard telemetry (location, category, severity, consensus status) for public civic awareness."
+        },
+        "communityConsensusLimits": {
+          "title": "4. Community Consensus and Road Safety Disclaimers",
+          "body": "Hazard lifecycle statuses (such as Unconfirmed, Community Verified, Disputed, or Community Resolved) reflect automated citizen voting and deterministic evidence checks, not official engineering certification or municipal repair completion. Absence of reports on any stretch of road does not indicate safe driving conditions."
+        },
+        "prohibitedConduct": {
+          "title": "5. Prohibited Misuse and Abuse Enforcement",
+          "body": "You agree not to submit fabricated reports, staged or stolen photographs, commercial advertisements, defamation, personally identifiable bystander surveillance, or automated spam. Violations trigger rate limits, trust-weight penalties, report rejection, or restricted infrastructure-owner emergency containment."
+        },
+        "availabilityAndLiability": {
+          "title": "6. Free-Tier Availability and Limitation of Liability",
+          "body": "RoadSense operates on zero-budget free-tier cloud resources subject to rate limits, storage caps, daily transactional email limits, and maintenance windows. The platform is provided on an as-is best-effort basis without warranties of uninterrupted uptime or municipal repair response."
+        },
+        "changesAndJurisdiction": {
+          "title": "7. Updates and Applicable Law",
+          "body": "Material updates to these Terms increment the recorded version identifier and may require re-confirmation upon sign-in. These Terms are drafted for pilot operation in Andhra Pradesh, India, subject to formal legal counsel review prior to broad public release."
+        }
+      }
+    },
+    "guidelines": {
+      "badge": "Community Guidelines",
+      "title": "RoadSense Community Guidelines",
+      "description": "Practical citizen standards for safe reporting, bystander privacy, and fair consensus voting.",
+      "emergencyDisclaimer": "Safety first: Never stop in moving traffic, step onto active carriageways, or use your mobile device while driving to photograph a road hazard. In emergencies, contact local emergency services (112) immediately.",
+      "sections": {
+        "trafficSafety": {
+          "title": "1. Personal Safety Comes Before Reporting",
+          "body": "Only capture photographs and GPS coordinates when safely stopped off the roadway on a pedestrian sidewalk or safe shoulder. Do not endanger yourself or obstruct traffic for any report."
+        },
+        "bystanderPrivacy": {
+          "title": "2. Protect Bystander Faces, License Plates, and Personal Information",
+          "body": "Frame photographs tightly onto the road surface defect (pothole, drainage collapse, missing barricade, or damaged resurfacing). Avoid capturing identifiable human faces, vehicle registration plates, personal property interiors, or private home numbers. Never type phone numbers, names, Aadhaar details, or personal accusations into report descriptions."
+        },
+        "truthfulEvidence": {
+          "title": "3. Capture Current, Honest Evidence Only",
+          "body": "Do not upload old photos from news articles, social media, screenshots, or unrelated locations. Independent repair confirmations should show the same road segment clearly after physical work has taken place."
+        },
+        "consensusConduct": {
+          "title": "4. Fair Community Verification and Voting",
+          "body": "Vote to confirm or dispute hazards and repair claims only when you have direct familiarity or observational basis in the area. Coordinated brigading, alt-account voting, or retaliatory disputes undermine community reliability."
+        },
+        "prohibitedBehavior": {
+          "title": "5. Zero Harassment, Defamation, or Spam",
+          "body": "RoadSense tracks infrastructure defects, never private individuals. Harassment, targeted naming of citizens or workers, hate speech, political campaigning, or commercial promotions are prohibited and removed via emergency containment when reported."
+        },
+        "reportingAndEnforcement": {
+          "title": "6. Reporting Privacy Concerns or Guideline Violations",
+          "body": "Use the reporting form below or directly on any hazard detail page to flag exposed personal information, bystander face/plate concerns, false spam reports, or harassment. Submitted complaints receive a tracking reference and undergo containment review."
+        }
+      }
+    }
+  },
+  "privacyReport": {
+    "title": "Report Privacy Concern or Content Violation",
+    "description": "Flag exposed personal data, bystander face or license plate concerns, harassment, spam, or submit an Indian DPDP correction/grievance request.",
+    "handlingNote": "RoadSense is community-driven without routine moderators. Reports submitted here enter a restricted infrastructure containment queue and never expose your report details publicly.",
+    "successMessage": "Your report has been recorded securely (reference ID: {{referenceId}}).",
+    "submittingButton": "Submitting report...",
+    "submitButton": "Submit report",
+    "validation": {
+      "detailsLength": "Please enter between 10 and 1500 characters explaining your concern.",
+      "invalidEmail": "Please enter a valid contact email address or leave this field blank."
+    },
+    "errors": {
+      "rateLimited": "Too many reports were submitted recently. Please wait before trying again.",
+      "validation": "Please review your report category and description before submitting.",
+      "network": "Could not reach the server. Check your internet connection and retry.",
+      "submitFailed": "Could not submit your report right now. Please try again."
+    },
+    "fields": {
+      "targetLabel": "Report target",
+      "categoryLabel": "Issue category",
+      "contactEmailOptionalLabel": "Follow-up email (optional)",
+      "contactEmailPlaceholder": "you@example.com",
+      "contactEmailHint": "Optional: share an email if you are not signed in and want follow-up on a privacy grievance.",
+      "detailsLabel": "Concern or request details",
+      "detailsPlaceholder": "Describe the specific hazard record, personal data concern, or DPDP privacy request without repeating unnecessary sensitive details.",
+      "detailsHint": "{{count}} / {{max}} characters"
+    },
+    "targets": {
+      "hazard": "Public hazard listing",
+      "hazard_description": "Hazard description or notes",
+      "privacy_request": "Personal privacy or DPDP request",
+      "harassment_abuse": "Harassment or abuse concern",
+      "other": "Other platform issue"
+    },
+    "categories": {
+      "personal_data_exposure": "Personal data exposure",
+      "face_or_plate_concern": "Face or vehicle plate privacy concern",
+      "harassment_or_defamation": "Harassment or defamation",
+      "false_or_spam_content": "False report or spam",
+      "dpdp_correction_or_grievance": "DPDP correction or privacy grievance",
+      "account_deletion_followup": "Account deletion follow-up",
+      "other": "Other concern"
+    },
+    "statuses": {
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "resolved_action_taken": "Action taken",
+      "dismissed": "Closed"
+    }
+  },
+  "routeError": {
+    "offlineTitle": "Page unavailable offline",
+    "offlineDescription": "This view has not been cached for offline use yet. Reconnect to the internet and retry, or return to a cached page such as Overview.",
+    "unexpectedTitle": "Could not load this view",
+    "unexpectedDescription": "An unexpected display error occurred while loading this page. Try again or return to Overview."
+  }
+}

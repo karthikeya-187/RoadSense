@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="RoadSense" />
+    <title>RoadSense | Road Hazard Intelligence &amp; Repair Verification</title>
+    <meta
+      name="description"
+      content="Report potholes and damaged road infrastructure, contribute evidence, and follow repair updates in Nellore."
+    />
+    <meta name="theme-color" content="#142E4C" />
+    <script>
+      (function () {
+        try {
+          var themeKey = "roadsense.theme";
+          var storedTheme = window.localStorage.getItem(themeKey);
+          var preference =
+            storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+              ? storedTheme
+              : "system";
+          var prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var resolved = preference === "system" ? (prefersDark ? "dark" : "light") : preference;
+          var root = document.documentElement;
+          root.classList.toggle("dark", resolved === "dark");
+          root.style.colorScheme = resolved;
+          root.dataset.themePreference = preference;
+
+          var langKey = "roadsense.language";
+          var storedLang = window.localStorage.getItem(langKey);
+          if (storedLang === "te" || storedLang === "en") {
+            root.lang = storedLang;
+          }
+        } catch (_error) {
+          // Storage may be unavailable in restricted contexts; fall back to defaults.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "imagescript": "npm:imagescript@4.2.1",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2"
+  }
+}
