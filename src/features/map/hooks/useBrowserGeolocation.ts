@@ -1,11 +1,7 @@
-import { useCallback, useState } from "react";
-import {
-  LOW_ACCURACY_THRESHOLD_METERS,
-  NELLORE_CAMERA_CENTER,
-  REFERENCE_CITY_RADIUS_METERS,
-} from "@/features/map/config/mapConfig";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LOW_ACCURACY_THRESHOLD_METERS } from "@/features/map/config/mapConfig";
 import type { BrowserLocationReading, GeolocationState } from "@/features/map/types";
-import { haversineDistanceMeters } from "@/features/map/utils/geo";
+import { isPointWithinIndiaCoverage } from "@/features/map/utils/geo";
 
 function mapGeolocationErrorCode(
   code: number,
@@ -22,12 +18,25 @@ function mapGeolocationErrorCode(
   }
 }
 
+export interface UseBrowserGeolocationOptions {
+  /** Automatically read one-time position on mount only if browser permission is already 'granted'. */
+  autoLocateIfGranted?: boolean;
+}
+
 /**
- * Strictly one-time, user-initiated browser Geolocation hook.
+ * Strictly one-time browser Geolocation hook.
  * Never polls continuously, persists coordinates, or transmits location to Supabase.
  */
-export function useBrowserGeolocation(onLocated?: (reading: BrowserLocationReading) => void) {
+export function useBrowserGeolocation(
+  onLocated?: (reading: BrowserLocationReading) => void,
+  options?: UseBrowserGeolocationOptions,
+) {
   const [locationState, setLocationState] = useState<GeolocationState>({ status: "idle" });
+  const autoCheckedRef = useRef(false);
+  const onLocatedRef = useRef(onLocated);
+  useEffect(() => {
+    onLocatedRef.current = onLocated;
+  }, [onLocated]);
 
   const requestLocation = useCallback(() => {
     if (
@@ -50,12 +59,6 @@ export function useBrowserGeolocation(onLocated?: (reading: BrowserLocationReadi
         }
 
         const accuracyMeters = Number.isFinite(accuracy) && accuracy >= 0 ? accuracy : null;
-        const distanceMeters = haversineDistanceMeters(
-          longitude,
-          latitude,
-          NELLORE_CAMERA_CENTER[0],
-          NELLORE_CAMERA_CENTER[1],
-        );
 
         const reading: BrowserLocationReading = {
           longitude,
@@ -63,12 +66,11 @@ export function useBrowserGeolocation(onLocated?: (reading: BrowserLocationReadi
           accuracyMeters,
           capturedAt: new Date(position.timestamp || Date.now()).toISOString(),
           isLowAccuracy: accuracyMeters !== null && accuracyMeters > LOW_ACCURACY_THRESHOLD_METERS,
-          approximateDistanceFromNelloreKm: Number((distanceMeters / 1000).toFixed(1)),
-          outsideReferenceRadius: distanceMeters > REFERENCE_CITY_RADIUS_METERS,
+          withinIndiaCoverage: isPointWithinIndiaCoverage(longitude, latitude),
         };
 
         setLocationState({ status: "granted", reading });
-        onLocated?.(reading);
+        onLocatedRef.current?.(reading);
       },
       (geoError) => {
         setLocationState({ status: "error", reason: mapGeolocationErrorCode(geoError.code) });
@@ -79,11 +81,44 @@ export function useBrowserGeolocation(onLocated?: (reading: BrowserLocationReadi
         maximumAge: 60_000,
       },
     );
-  }, [onLocated]);
+  }, []);
 
   const clearLocation = useCallback(() => {
     setLocationState({ status: "idle" });
   }, []);
+
+  const autoLocateIfGranted = Boolean(options?.autoLocateIfGranted);
+  useEffect(() => {
+    if (!autoLocateIfGranted || autoCheckedRef.current) {
+      return;
+    }
+    autoCheckedRef.current = true;
+    if (
+      typeof navigator === "undefined" ||
+      !("permissions" in navigator) ||
+      typeof navigator.permissions?.query !== "function" ||
+      !("geolocation" in navigator) ||
+      typeof navigator.geolocation.getCurrentPosition !== "function"
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    void navigator.permissions
+      .query({ name: "geolocation" })
+      .then((status) => {
+        if (!cancelled && status.state === "granted") {
+          requestLocation();
+        }
+      })
+      .catch(() => {
+        // Ignore Permissions API unavailability cleanly; map stays on India-wide fallback view.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [autoLocateIfGranted, requestLocation]);
 
   return {
     locationState,

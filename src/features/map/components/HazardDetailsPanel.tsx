@@ -53,20 +53,12 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
           level: hazard.estimatedSeverity,
           uncertainty: hazard.severityUncertainty,
         })
-      : t("map.details.unavailable");
-
-  const confidenceDisplay =
-    hazard.evidenceConfidence !== null
-      ? t("map.details.confidenceValue", {
-          score: Math.round(hazard.evidenceConfidence * 100),
-          status: hazard.confidenceStatus,
-        })
-      : t("map.details.unavailable");
+      : null;
 
   const accuracyDisplay =
     hazard.locationAccuracyMeters !== null
       ? t("map.details.accuracyMeters", { meters: Math.round(hazard.locationAccuracyMeters) })
-      : t("map.details.unavailable");
+      : null;
 
   return (
     <Card aria-live="polite">
@@ -105,13 +97,15 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
             </dd>
           </div>
 
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-            <dt className="flex items-center gap-1.5 font-medium text-muted">
-              <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("map.details.accuracyLabel")}</span>
-            </dt>
-            <dd className="mt-1 text-foreground">{accuracyDisplay}</dd>
-          </div>
+          {accuracyDisplay ? (
+            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+              <dt className="flex items-center gap-1.5 font-medium text-muted">
+                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("map.details.accuracyLabel")}</span>
+              </dt>
+              <dd className="mt-1 text-foreground">{accuracyDisplay}</dd>
+            </div>
+          ) : null}
 
           <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
             <dt className="flex items-center gap-1.5 font-medium text-muted">
@@ -133,15 +127,12 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
             </dd>
           </div>
 
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-            <dt className="font-medium text-muted">{t("map.details.severityLabel")}</dt>
-            <dd className="mt-1 text-foreground">{severityDisplay}</dd>
-          </div>
-
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-            <dt className="font-medium text-muted">{t("map.details.confidenceLabel")}</dt>
-            <dd className="mt-1 text-foreground">{confidenceDisplay}</dd>
-          </div>
+          {severityDisplay ? (
+            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+              <dt className="font-medium text-muted">{t("map.details.severityLabel")}</dt>
+              <dd className="mt-1 text-foreground">{severityDisplay}</dd>
+            </div>
+          ) : null}
 
           <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5 sm:col-span-2">
             <dt className="font-medium text-muted">{t("map.details.confirmationsLabel")}</dt>
@@ -154,7 +145,10 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
           </div>
         </dl>
 
-        <HazardVerificationPanel hazardId={hazard.id} />
+        <HazardVerificationPanel
+          hazardId={hazard.id}
+          hazardLifecycleStatus={hazard.lifecycleStatus}
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button asChild variant="outline" size="sm">
@@ -163,15 +157,6 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
               <span>{t("map.details.openFullRecord")}</span>
             </Link>
           </Button>
-          {hazard.lifecycleStatus !== "repair_verified" &&
-          hazard.lifecycleStatus !== "repair_reported" &&
-          hazard.lifecycleStatus !== "awaiting_verification" ? (
-            <Button asChild variant="secondary" size="sm">
-              <Link to={`/hazards/${hazard.id}/repair`}>
-                <span>{t("repairs.actions.reportRepair")}</span>
-              </Link>
-            </Button>
-          ) : null}
         </div>
 
         <p className="text-xs leading-relaxed text-muted">{t("map.details.repairFollowupNote")}</p>

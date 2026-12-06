@@ -15,37 +15,30 @@ import { Button } from "@/components/ui/Button";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import {
   HAZARD_STATUS_VISUALS,
-  NELLORE_CAMERA_CENTER,
-  NELLORE_DEFAULT_ZOOM,
-  NELLORE_MAX_ZOOM,
-  NELLORE_MIN_ZOOM,
+  INDIA_CAMERA_CENTER,
+  INDIA_MAX_ZOOM,
+  INDIA_MIN_ZOOM,
+  INDIA_OVERVIEW_BOUNDS,
   OPENFREEMAP_STYLES,
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
 } from "@/features/map/config/mapConfig";
 import type {
   BrowserLocationReading,
   MapBoundingBox,
   MapThemeMode,
-  PilotCoverageMetadata,
   PublishedHazardMapRecord,
 } from "@/features/map/types";
 import {
   buildAccuracyCircleFeatureCollection,
-  buildGeographicCircleFeatureCollection,
   buildHazardsFeatureCollection,
   buildUserPointFeatureCollection,
   clampBoundsToSafeSpan,
   isWebGLAvailable,
 } from "@/features/map/utils/geo";
 
-const SOURCE_PILOT_COVERAGE = "roadsense-pilot-coverage";
 const SOURCE_HAZARDS = "roadsense-hazards";
 const SOURCE_USER_POINT = "roadsense-user-point";
 const SOURCE_USER_ACCURACY = "roadsense-user-accuracy";
 
-const LAYER_PILOT_COVERAGE_FILL = "roadsense-pilot-coverage-fill";
-const LAYER_PILOT_COVERAGE_LINE = "roadsense-pilot-coverage-line";
 const LAYER_USER_ACCURACY_FILL = "roadsense-user-accuracy-fill";
 const LAYER_USER_ACCURACY_LINE = "roadsense-user-accuracy-line";
 const LAYER_USER_HALO = "roadsense-user-halo";
@@ -64,7 +57,7 @@ function ensureMapLibreWorkerUrl() {
 }
 
 export interface HazardMapController {
-  flyToNellore: () => void;
+  flyToIndia: () => void;
   flyToCoordinates: (lng: number, lat: number, zoom?: number) => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -126,12 +119,11 @@ export function HazardMapCanvas({
   hazards,
   selectedHazardId,
   userLocation,
-  pilotMetadata = null,
   isFetchingHazards,
   onBoundsChange,
   onSelectHazard,
   controllerRef,
-}: HazardMapCanvasProps & { pilotMetadata?: PilotCoverageMetadata | null }) {
+}: HazardMapCanvasProps) {
   const { t } = useTranslation("common");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -141,7 +133,6 @@ export function HazardMapCanvas({
   const latestHazardsRef = useRef(hazards);
   const latestSelectedIdRef = useRef(selectedHazardId);
   const latestLocationRef = useRef(userLocation);
-  const latestPilotRef = useRef(pilotMetadata);
   const latestThemeRef = useRef(themeMode);
   const onBoundsChangeRef = useRef(onBoundsChange);
   const onSelectHazardRef = useRef(onSelectHazard);
@@ -150,19 +141,10 @@ export function HazardMapCanvas({
     latestHazardsRef.current = hazards;
     latestSelectedIdRef.current = selectedHazardId;
     latestLocationRef.current = userLocation;
-    latestPilotRef.current = pilotMetadata;
     latestThemeRef.current = themeMode;
     onBoundsChangeRef.current = onBoundsChange;
     onSelectHazardRef.current = onSelectHazard;
-  }, [
-    hazards,
-    selectedHazardId,
-    userLocation,
-    pilotMetadata,
-    themeMode,
-    onBoundsChange,
-    onSelectHazard,
-  ]);
+  }, [hazards, selectedHazardId, userLocation, themeMode, onBoundsChange, onSelectHazard]);
 
   const [webglSupported] = useState(() => isWebGLAvailable());
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -179,51 +161,6 @@ export function HazardMapCanvas({
     const hazardsGeoJson = buildHazardsFeatureCollection(latestHazardsRef.current);
     const userPointGeoJson = buildUserPointFeatureCollection(latestLocationRef.current);
     const userAccuracyGeoJson = buildAccuracyCircleFeatureCollection(latestLocationRef.current);
-    const coverageLng = latestPilotRef.current?.coverageCenterLng ?? PILOT_COVERAGE_CENTER[0];
-    const coverageLat = latestPilotRef.current?.coverageCenterLat ?? PILOT_COVERAGE_CENTER[1];
-    const coverageRadius =
-      latestPilotRef.current?.coverageRadiusMeters ?? PILOT_COVERAGE_RADIUS_METERS;
-    const pilotCoverageGeoJson = buildGeographicCircleFeatureCollection(
-      coverageLng,
-      coverageLat,
-      coverageRadius,
-    );
-
-    if (!map.getSource(SOURCE_PILOT_COVERAGE)) {
-      map.addSource(SOURCE_PILOT_COVERAGE, {
-        type: "geojson",
-        data: pilotCoverageGeoJson,
-      });
-    } else {
-      void map
-        .getSource<maplibregl.GeoJSONSource>(SOURCE_PILOT_COVERAGE)
-        ?.setData(pilotCoverageGeoJson);
-    }
-
-    if (!map.getLayer(LAYER_PILOT_COVERAGE_FILL)) {
-      map.addLayer({
-        id: LAYER_PILOT_COVERAGE_FILL,
-        type: "fill",
-        source: SOURCE_PILOT_COVERAGE,
-        paint: {
-          "fill-color": isDark ? "#93B4DE" : "#142E4C",
-          "fill-opacity": isDark ? 0.05 : 0.035,
-        },
-      });
-    }
-    if (!map.getLayer(LAYER_PILOT_COVERAGE_LINE)) {
-      map.addLayer({
-        id: LAYER_PILOT_COVERAGE_LINE,
-        type: "line",
-        source: SOURCE_PILOT_COVERAGE,
-        paint: {
-          "line-color": isDark ? "#93B4DE" : "#142E4C",
-          "line-width": 1.75,
-          "line-dasharray": [4, 3],
-          "line-opacity": 0.65,
-        },
-      });
-    }
 
     if (!map.getSource(SOURCE_USER_ACCURACY)) {
       map.addSource(SOURCE_USER_ACCURACY, {
@@ -386,14 +323,19 @@ export function HazardMapCanvas({
   useImperativeHandle(
     controllerRef,
     () => ({
-      flyToNellore: () => {
-        mapRef.current?.flyTo({
-          center: [NELLORE_CAMERA_CENTER[0], NELLORE_CAMERA_CENTER[1]],
-          zoom: NELLORE_DEFAULT_ZOOM,
-          bearing: 0,
-          pitch: 0,
-          duration: 600,
-        });
+      flyToIndia: () => {
+        mapRef.current?.fitBounds(
+          [
+            [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+            [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+          ],
+          {
+            padding: 18,
+            bearing: 0,
+            pitch: 0,
+            duration: 550,
+          },
+        );
       },
       flyToCoordinates: (lng: number, lat: number, zoom = 15.5) => {
         mapRef.current?.flyTo({
@@ -432,10 +374,14 @@ export function HazardMapCanvas({
       map = new maplibregl.Map({
         container,
         style: OPENFREEMAP_STYLES[initTheme],
-        center: [NELLORE_CAMERA_CENTER[0], NELLORE_CAMERA_CENTER[1]],
-        zoom: NELLORE_DEFAULT_ZOOM,
-        minZoom: NELLORE_MIN_ZOOM,
-        maxZoom: NELLORE_MAX_ZOOM,
+        center: [INDIA_CAMERA_CENTER[0], INDIA_CAMERA_CENTER[1]],
+        bounds: [
+          [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+          [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+        ],
+        fitBoundsOptions: { padding: 18 },
+        minZoom: INDIA_MIN_ZOOM,
+        maxZoom: INDIA_MAX_ZOOM,
         attributionControl: false,
       });
     } catch {
@@ -500,7 +446,7 @@ export function HazardMapCanvas({
         const coords = feature.geometry.coordinates as [number, number];
         map.easeTo({
           center: coords,
-          zoom: Math.min(expansionZoom + 0.5, NELLORE_MAX_ZOOM),
+          zoom: Math.min(expansionZoom + 0.5, INDIA_MAX_ZOOM),
           duration: 400,
         });
       } catch {
@@ -593,21 +539,6 @@ export function HazardMapCanvas({
     }
   }, [hazards, styleLoaded]);
 
-  // Sync pilot coverage circle when pilotMetadata loads or changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !styleReadyRef.current) {
-      return;
-    }
-    const source = map.getSource<maplibregl.GeoJSONSource>(SOURCE_PILOT_COVERAGE);
-    if (source) {
-      const lng = pilotMetadata?.coverageCenterLng ?? PILOT_COVERAGE_CENTER[0];
-      const lat = pilotMetadata?.coverageCenterLat ?? PILOT_COVERAGE_CENTER[1];
-      const radius = pilotMetadata?.coverageRadiusMeters ?? PILOT_COVERAGE_RADIUS_METERS;
-      void source.setData(buildGeographicCircleFeatureCollection(lng, lat, radius));
-    }
-  }, [pilotMetadata, styleLoaded]);
-
   // Update selected hazard highlight filter cleanly
   useEffect(() => {
     const map = mapRef.current;
@@ -657,13 +588,13 @@ export function HazardMapCanvas({
       />
 
       {!styleLoaded && !tileOrStyleError ? (
-        <div className="pointer-events-none absolute top-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
           <LoadingIndicator label={t("map.loading.tiles")} />
         </div>
       ) : null}
 
       {isFetchingHazards && styleLoaded ? (
-        <div className="pointer-events-none absolute top-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
           <LoadingIndicator label={t("map.loading.hazards")} />
         </div>
       ) : null}

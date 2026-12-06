@@ -23,7 +23,7 @@ interface MapFilterToolbarProps {
   onStatusChange: (status: "all" | PublicHazardLifecycleStatus) => void;
   onClearFilters: () => void;
   onRefresh: () => void;
-  onReturnToNellore: () => void;
+  onResetIndiaView: () => void;
   onLocateMe: () => void;
   onClearLocation: () => void;
 }
@@ -41,7 +41,7 @@ export function MapFilterToolbar({
   onStatusChange,
   onClearFilters,
   onRefresh,
-  onReturnToNellore,
+  onResetIndiaView,
   onLocateMe,
   onClearLocation,
 }: MapFilterToolbarProps) {
@@ -115,9 +115,9 @@ export function MapFilterToolbar({
             </Button>
           ) : null}
 
-          <Button variant="outline" size="md" onClick={onReturnToNellore}>
+          <Button variant="outline" size="md" onClick={onResetIndiaView}>
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>{t("map.controls.returnToNellore")}</span>
+            <span>{t("map.controls.resetIndiaView")}</span>
           </Button>
 
           <Button variant="secondary" size="md" onClick={onRefresh} disabled={isFetching}>

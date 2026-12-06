@@ -14,7 +14,7 @@ import { Link, useParams } from "react-router";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
@@ -158,7 +158,7 @@ export function HazardDetailPage() {
   const accuracyDisplay =
     hazard.locationAccuracyMeters !== null
       ? t("map.details.accuracyMeters", { meters: Math.round(hazard.locationAccuracyMeters) })
-      : t("map.details.unavailable");
+      : null;
 
   return (
     <PageContainer variant="reading">
@@ -179,10 +179,7 @@ export function HazardDetailPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{t("hazardDetail.recordTitle")}</CardTitle>
-              <CardDescription className="font-mono">{hazard.id}</CardDescription>
-            </div>
+            <CardTitle>{t("hazardDetail.recordTitle")}</CardTitle>
             <HazardStatusBadge status={hazard.lifecycleStatus} />
           </div>
         </CardHeader>
@@ -213,13 +210,15 @@ export function HazardDetailPage() {
               </dd>
             </div>
 
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-              <dt className="flex items-center gap-1.5 font-medium text-muted">
-                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t("map.details.accuracyLabel")}</span>
-              </dt>
-              <dd className="mt-1 text-foreground">{accuracyDisplay}</dd>
-            </div>
+            {accuracyDisplay ? (
+              <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+                <dt className="flex items-center gap-1.5 font-medium text-muted">
+                  <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("map.details.accuracyLabel")}</span>
+                </dt>
+                <dd className="mt-1 text-foreground">{accuracyDisplay}</dd>
+              </div>
+            ) : null}
 
             <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
               <dt className="flex items-center gap-1.5 font-medium text-muted">
@@ -263,6 +262,7 @@ export function HazardDetailPage() {
 
           <HazardVerificationPanel
             hazardId={hazard.id}
+            hazardLifecycleStatus={hazard.lifecycleStatus}
             onSummaryUpdated={handleVerificationSummarySync}
           />
 

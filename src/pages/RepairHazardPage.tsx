@@ -117,10 +117,10 @@ export function RepairHazardPage() {
     hazard && gpsReading
       ? Math.round(
           haversineDistanceMeters(
-            hazard.latitude,
             hazard.longitude,
-            gpsReading.latitude,
+            hazard.latitude,
             gpsReading.longitude,
+            gpsReading.latitude,
           ),
         )
       : null;
@@ -264,7 +264,6 @@ export function RepairHazardPage() {
               <CheckCircle2 className="h-5 w-5 text-verified-text" aria-hidden="true" />
               <span>{categoryLabel}</span>
             </CardTitle>
-            <CardDescription className="font-mono">{submittedResult.repairClaimId}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-xs">
             <p className="text-muted">{t("repairs.panel.unverifiedDisclaimer")}</p>

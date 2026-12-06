@@ -69,8 +69,7 @@ export interface BrowserLocationReading {
   accuracyMeters: number | null;
   capturedAt: string;
   isLowAccuracy: boolean;
-  approximateDistanceFromNelloreKm: number;
-  outsideReferenceRadius: boolean;
+  withinIndiaCoverage: boolean;
 }
 
 export type GeolocationState =

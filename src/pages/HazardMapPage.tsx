@@ -47,13 +47,15 @@ export function HazardMapPage() {
   } = useHazardMapData();
 
   const handleLocated = useCallback((reading: BrowserLocationReading) => {
-    mapControllerRef.current?.flyToCoordinates(reading.longitude, reading.latitude, 15);
+    mapControllerRef.current?.flyToCoordinates(reading.longitude, reading.latitude, 14);
   }, []);
 
-  const { locationState, requestLocation, clearLocation } = useBrowserGeolocation(handleLocated);
+  const { locationState, requestLocation, clearLocation } = useBrowserGeolocation(handleLocated, {
+    autoLocateIfGranted: true,
+  });
 
-  const handleReturnToNellore = useCallback(() => {
-    mapControllerRef.current?.flyToNellore();
+  const handleResetIndiaView = useCallback(() => {
+    mapControllerRef.current?.flyToIndia();
   }, []);
 
   const handleSelectListHazard = useCallback(
@@ -95,7 +97,7 @@ export function HazardMapPage() {
         onStatusChange={setStatusFilter}
         onClearFilters={clearFilters}
         onRefresh={refreshHazards}
-        onReturnToNellore={handleReturnToNellore}
+        onResetIndiaView={handleResetIndiaView}
         onLocateMe={requestLocation}
         onClearLocation={clearLocation}
       />
@@ -109,9 +111,9 @@ export function HazardMapPage() {
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t(`map.location.errors.${locationState.reason}`)}</span>
           </span>
-          <Button variant="outline" size="sm" onClick={handleReturnToNellore}>
+          <Button variant="outline" size="sm" onClick={handleResetIndiaView}>
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("map.controls.returnToNellore")}</span>
+            <span>{t("map.controls.resetIndiaView")}</span>
           </Button>
         </div>
       ) : null}
@@ -126,33 +128,33 @@ export function HazardMapPage() {
             <span className="flex items-center gap-1.5 font-medium">
               <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                {t("map.location.activeSummary", {
-                  coords: formatCoordinates(
-                    locationState.reading.latitude,
-                    locationState.reading.longitude,
-                  ),
-                  accuracy:
-                    locationState.reading.accuracyMeters !== null
-                      ? Math.round(locationState.reading.accuracyMeters)
-                      : t("map.details.unavailable"),
-                })}
+                {locationState.reading.accuracyMeters !== null
+                  ? t("map.location.activeSummary", {
+                      coords: formatCoordinates(
+                        locationState.reading.latitude,
+                        locationState.reading.longitude,
+                      ),
+                      accuracy: Math.round(locationState.reading.accuracyMeters),
+                    })
+                  : t("map.location.activeSummaryNoAccuracy", {
+                      coords: formatCoordinates(
+                        locationState.reading.latitude,
+                        locationState.reading.longitude,
+                      ),
+                    })}
               </span>
             </span>
             {locationState.reading.isLowAccuracy ? (
               <span>{t("map.location.lowAccuracyWarning")}</span>
             ) : null}
-            {locationState.reading.outsideReferenceRadius ? (
-              <span>
-                {t("map.location.outsideReferenceWarning", {
-                  distanceKm: locationState.reading.approximateDistanceFromNelloreKm,
-                })}
-              </span>
+            {!locationState.reading.withinIndiaCoverage ? (
+              <span>{t("map.location.outsideIndiaNotice")}</span>
             ) : null}
             <span>{t("map.location.privacyNote")}</span>
           </div>
-          <Button variant="outline" size="sm" onClick={handleReturnToNellore}>
+          <Button variant="outline" size="sm" onClick={handleResetIndiaView}>
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("map.controls.returnToNellore")}</span>
+            <span>{t("map.controls.resetIndiaView")}</span>
           </Button>
         </div>
       ) : null}
@@ -164,7 +166,6 @@ export function HazardMapPage() {
             hazards={hazards}
             selectedHazardId={selectedHazardId}
             userLocation={userLocation}
-            pilotMetadata={pilotMetadata}
             isFetchingHazards={dataStatus === "loading"}
             onBoundsChange={handleViewportBoundsChange}
             onSelectHazard={setSelectedHazardId}

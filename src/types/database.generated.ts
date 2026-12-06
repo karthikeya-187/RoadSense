@@ -1286,6 +1286,10 @@ export type Database = {
           upload_id: string;
         }[];
       };
+      check_point_in_india_coverage: {
+        Args: { p_latitude: number; p_longitude: number };
+        Returns: boolean;
+      };
       create_hazard_report_draft: {
         Args: {
           p_category_id: string;

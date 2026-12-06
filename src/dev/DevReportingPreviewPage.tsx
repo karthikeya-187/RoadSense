@@ -1,7 +1,4 @@
-import {
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
-} from "@/features/map/config/mapConfig";
+import { INDIA_CAMERA_CENTER } from "@/features/map/config/mapConfig";
 import type { ReportingEligibility } from "@/features/reporting/types";
 import { MyReportsPage } from "@/pages/MyReportsPage";
 import { ReportHazardPage } from "@/pages/ReportHazardPage";
@@ -10,11 +7,11 @@ const DEV_PREVIEW_ELIGIBILITY: ReportingEligibility = {
   isEligible: true,
   eligibilityReason: "dev_ui_preview",
   pilotAreaId: "4e807895-748d-474a-8c3a-e54e692dab58",
-  pilotAreaCode: "nellore_ap_in",
-  coverageMode: "radius",
-  coverageCenterLatitude: PILOT_COVERAGE_CENTER[1],
-  coverageCenterLongitude: PILOT_COVERAGE_CENTER[0],
-  coverageRadiusMeters: PILOT_COVERAGE_RADIUS_METERS,
+  pilotAreaCode: "india_in",
+  coverageMode: "verified_polygon",
+  coverageCenterLatitude: INDIA_CAMERA_CENTER[1],
+  coverageCenterLongitude: INDIA_CAMERA_CENTER[0],
+  coverageRadiusMeters: 0,
   publicReportingEnabled: false,
   maxReportsPerHour: 5,
   maxReportsPerDay: 20,

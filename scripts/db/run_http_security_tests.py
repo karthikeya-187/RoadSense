@@ -424,8 +424,12 @@ def main() -> int:
         and st_rec == 200
         and st_bad_dates == 400
         and len(ov_rows) == 1
-        and ov_rows[0].get("total_published_hazards") == 0
-        and ov_rows[0].get("median_hours_to_community_resolution") is None
+        and isinstance(ov_rows[0].get("total_published_hazards"), int)
+        and ov_rows[0].get("total_published_hazards") >= 0
+        and (
+            ov_rows[0].get("resolved_sample_count", 0) > 0
+            or ov_rows[0].get("median_hours_to_community_resolution") is None
+        )
         and len(cat_rows) == 6
     )
     results.append(
@@ -434,7 +438,8 @@ def main() -> int:
             passed=p12_ok,
             http_status=st_ov,
             detail=(
-                f"overview={st_ov}, categories={st_cat} ({len(cat_rows)}), trends={st_tr}, "
+                f"overview={st_ov} (hazards={ov_rows[0].get('total_published_hazards') if ov_rows else None}), "
+                f"categories={st_cat} ({len(cat_rows)}), trends={st_tr}, "
                 f"hotspots={st_hs}, recurring={st_rec}, inverted_dates={st_bad_dates}"
             ),
         )
@@ -515,11 +520,31 @@ def main() -> int:
         json_body={"p_target_kind": "hazard_confirmation", "p_target_id": dummy_uuid},
     )
     st_pilot_pub, body_pilot_pub = http_request(
+        f"{base_url}/rest/v1/pilot_areas?select=code,is_active,reporting_enabled,coverage_mode,boundary_enforcement_active&code=eq.india_in",
+        "GET",
+        pub_key,
+    )
+    st_legacy_pub, body_legacy_pub = http_request(
         f"{base_url}/rest/v1/pilot_areas?select=code,is_active,reporting_enabled&code=eq.nellore_ap_in",
         "GET",
         pub_key,
     )
+    st_cov_in, body_cov_in = http_request(
+        f"{base_url}/rest/v1/rpc/check_point_in_india_coverage",
+        "POST",
+        pub_key,
+        json_body={"p_latitude": 13.0827, "p_longitude": 80.2707},
+    )
+    st_cov_out, body_cov_out = http_request(
+        f"{base_url}/rest/v1/rpc/check_point_in_india_coverage",
+        "POST",
+        pub_key,
+        json_body={"p_latitude": 31.5204, "p_longitude": 74.3587},
+    )
     pilot_rows = json.loads(body_pilot_pub) if st_pilot_pub == 200 else []
+    legacy_rows = json.loads(body_legacy_pub) if st_legacy_pub == 200 else []
+    cov_in_val = json.loads(body_cov_in) if st_cov_in == 200 else None
+    cov_out_val = json.loads(body_cov_out) if st_cov_out == 200 else None
     p15_ok = (
         st_worker_unauth == 401
         and st_worker_get == 405
@@ -527,7 +552,17 @@ def main() -> int:
         and st_upload_slot_anon in (401, 403)
         and st_pilot_pub == 200
         and len(pilot_rows) == 1
+        and pilot_rows[0].get("is_active") is True
         and pilot_rows[0].get("reporting_enabled") is False
+        and pilot_rows[0].get("coverage_mode") == "verified_polygon"
+        and pilot_rows[0].get("boundary_enforcement_active") is True
+        and st_legacy_pub == 200
+        and len(legacy_rows) == 1
+        and legacy_rows[0].get("is_active") is False
+        and st_cov_in == 200
+        and cov_in_val is True
+        and st_cov_out == 200
+        and cov_out_val is False
     )
     results.append(
         HttpCheckResult(
@@ -537,7 +572,9 @@ def main() -> int:
             detail=(
                 f"worker_post_unauth={st_worker_unauth}, worker_get={st_worker_get}, "
                 f"privacy_pref_anon={st_pref_anon}, begin_upload_anon={st_upload_slot_anon}, "
-                f"pilot_reporting_enabled={pilot_rows[0].get('reporting_enabled') if pilot_rows else None}"
+                f"india_active={pilot_rows[0].get('is_active') if pilot_rows else None}, "
+                f"india_reporting_enabled={pilot_rows[0].get('reporting_enabled') if pilot_rows else None}, "
+                f"cov_chennai={cov_in_val}, cov_lahore={cov_out_val}"
             ),
         )
     )

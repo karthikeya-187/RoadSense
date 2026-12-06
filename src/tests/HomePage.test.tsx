@@ -41,11 +41,11 @@ describe("Public Overview HomePage and Recovery", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "RoadSense is a crowdsourced road hazard reporting and repair verification platform that uses geospatial matching, image fingerprinting, community evidence, and rule-based verification to help identify and track road infrastructure problems.",
+        "RoadSense is a crowdsourced road hazard reporting and repair verification platform for India that pairs photo evidence, location matching, and community verification to track road infrastructure problems.",
       ),
     ).toBeInTheDocument();
 
-    expect(screen.getByText("Nellore Citizen Pilot (Pre-Launch)")).toBeInTheDocument();
+    expect(screen.getByText("India Civic Platform (Pre-Launch)")).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByRole("link", { name: "Open Hazard Map" }),
     ).toHaveAttribute("href", "/map");
@@ -56,7 +56,9 @@ describe("Public Overview HomePage and Recovery", () => {
       screen.getByText("The absence of reports does not mean a road is safe."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Single submitted reports are not proof of authenticity."),
+      screen.getByText(
+        "Single submitted reports are not proof of road conditions or truthfulness.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("RoadSense does not guarantee government action.")).toBeInTheDocument();
     expect(screen.getByText("RoadSense is not an emergency response service.")).toBeInTheDocument();

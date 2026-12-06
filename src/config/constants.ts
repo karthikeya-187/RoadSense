@@ -9,8 +9,6 @@ export const STORAGE_KEYS = {
 export const SUPPORTED_LANGUAGES = ["en", "te"] as const;
 export const DEFAULT_LANGUAGE = "en" as const;
 
-export const PILOT_REGION = {
-  city: "Nellore",
-  state: "Andhra Pradesh",
+export const COVERAGE_REGION = {
   country: "India",
 } as const;

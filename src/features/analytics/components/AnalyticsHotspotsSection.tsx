@@ -11,20 +11,15 @@ import {
   formatAnalyticsTimestamp,
   resolveCategoryLabel,
 } from "@/features/analytics/utils/formatters";
-import type { PilotCoverageMetadata } from "@/features/map/types";
 import { formatCoordinates } from "@/features/map/utils/geo";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/cn";
 
 interface AnalyticsHotspotsSectionProps {
   hotspots: readonly AnalyticsHotspotCell[];
-  pilotMetadata: PilotCoverageMetadata | null;
 }
 
-export function AnalyticsHotspotsSection({
-  hotspots,
-  pilotMetadata,
-}: AnalyticsHotspotsSectionProps) {
+export function AnalyticsHotspotsSection({ hotspots }: AnalyticsHotspotsSectionProps) {
   const { t, i18n } = useTranslation("common");
   const { resolvedTheme } = useTheme();
   const language = i18n.resolvedLanguage ?? "en";
@@ -66,7 +61,6 @@ export function AnalyticsHotspotsSection({
                   themeMode={resolvedTheme}
                   hotspots={hotspots}
                   selectedCellKey={activeCellKey}
-                  pilotMetadata={pilotMetadata}
                   onSelectCell={(key) => setSelectedCellKey(key)}
                 />
                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted">

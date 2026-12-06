@@ -22,10 +22,10 @@ Replaced manual development execution of `scripts/db/process_phase7_matching.py`
 - **Durable Queue & Scheduler State:**
   - `app_internal.evidence_processing_jobs`: Versioned queue (`UNIQUE (image_id, image_version)`) created atomically by `public.finalize_hazard_report` and managed via lease tokens, bounded retry backoff (`retry_pending`), and terminal failure state (`failed`).
   - `app_internal.worker_scheduler_config`: Singleton configuration tracking batch size (`max_jobs_per_run = 2`), lease window (`90 s`), and empty-queue short-circuiting status (`skipped_empty_queue` / `dispatched`).
-- **Database Scheduling & Dispatch:**
-  - `pg_cron` job `roadsense-evidence-worker-5m` runs `SELECT app_internal.trigger_scheduled_evidence_processing();` every 5 minutes (`*/5 * * * *`).
-  - When zero `queued`, ready `retry_pending`, or expired-lease jobs exist, the function short-circuits cleanly and records `'skipped_empty_queue'` with **zero** `pg_net` HTTP calls.
-  - When eligible jobs exist, `trigger_scheduled_evidence_processing()` retrieves `project_url` and `evidence_worker_secret` from Supabase Vault (`vault.decrypted_secrets`) and invokes `net.http_post` against `/functions/v1/process-evidence-queue` with header `x-roadsense-worker-secret`.
+- **Database Scheduling & Immediate Dispatch (`20261206120001`):**
+  - Finalization RPCs (`finalize_hazard_report`, `finalize_repair_claim`, `submit_hazard_verification`, `submit_repair_verification`, `submit_hazard_reopening_request`) invoke `app_internal.request_immediate_evidence_processing(p_trigger_source)` inside PostgreSQL (`REVOKE ALL` from `PUBLIC`/`anon`/`authenticated`), protected by advisory transaction lock, `immediate_cooldown_seconds = 3`, `max_immediate_dispatches_per_minute = 15`, and Vault secrets (`project_url`, `evidence_worker_secret`) so immediate invocation never blocks submission commits on transient network errors.
+  - `pg_cron` job `roadsense-evidence-worker-5m` runs `SELECT app_internal.trigger_scheduled_evidence_processing();` every 5 minutes (`*/5 * * * *`) as a durable fallback, short-circuiting cleanly (`'skipped_empty_queue'`) with zero HTTP calls when no jobs remain pending.
+  - When Edge wall-clock budget defers remaining batch items (`worker_budget_deferred`), `complete_evidence_processing_job` requeues cleanly without burning retry attempts.
 - **Hosted Edge Function (`supabase/functions/process-evidence-queue/`):**
   - `index.ts` & `binaryInspector.ts` (Deno v2 + `npm:imagescript@4.2.1` + Web Crypto, Dockerless `--use-api` bundle):
   - Rejects non-`POST` (`405`) and invalid/missing worker secret via constant-time comparison (`401`).
@@ -59,8 +59,7 @@ Reason codes (`evidence_assessment_reasons[]`): `evidence_file_invalid`, `finger
 - **Verification & Consensus Controls (`public.submit_hazard_verification`, `public.begin_verification_evidence_upload`):**
   - Requires confirmed active `auth.uid()`, excludes `restricted` accounts, blocks self-confirmations by original reporters from counting (`self_reporter` / `recalculate_hazard_consensus`), attaches optional fresh compressed photographs (`confirmation_evidence` queue jobs), enforces `30`-second per-hazard update cooldown, `3` actions per `24` hours per hazard, and `15` actions/hour per user (`app_internal.verification_action_log`), and automatically switches hazards to `Disputed` (`awaiting_verification`) on credible conflicts.
   - Consequential votes count only when `app_internal.evaluate_contributor_eligibility` passes (`48+` hour account age, valid contribution history earned automatically without admins via `record_reputation_signal`), accompanied by a distinct `server_verified` photograph separated by `>= 30` minutes.
-- **Deduplicated Internal Queue:**
-  - `app_internal.moderation_review_queue` remains strictly private to `service_role` as an internal telemetry ledger (`get_pending_moderation_queue` and all `/admin*` consumer UIs retired in Phase 11B).
+  - Public hazard telemetry and `HazardVerificationPanel` show confirmation progress (`X of 2 confirmations`) and keep all 3 community actions (`Hazard still exists`, `Report incorrect information`, `Report a Repair`) visible when disabled alongside plain-language eligibility or repair-claim explanations.
 
 ## 6. Phase 10–11B Repair Evidence & `dhash_v2` Cross-Runtime Alignment
 

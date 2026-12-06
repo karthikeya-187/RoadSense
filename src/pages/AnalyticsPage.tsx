@@ -20,11 +20,7 @@ import {
   resolveDateWindowParams,
 } from "@/features/analytics/services/analyticsService";
 import type { AnalyticsDashboardData, AnalyticsFilters } from "@/features/analytics/types";
-import {
-  fetchPilotCoverageMetadata,
-  type MapQueryErrorType,
-} from "@/features/map/services/mapService";
-import type { PilotCoverageMetadata } from "@/features/map/types";
+import type { MapQueryErrorType } from "@/features/map/services/mapService";
 
 const DEFAULT_FILTERS: AnalyticsFilters = {
   preset: "all",
@@ -40,7 +36,6 @@ export function AnalyticsPage() {
   const [refreshTick, setRefreshTick] = useState(0);
 
   const [dashboard, setDashboard] = useState<AnalyticsDashboardData | null>(null);
-  const [pilotMetadata, setPilotMetadata] = useState<PilotCoverageMetadata | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorType, setErrorType] = useState<MapQueryErrorType | null>(null);
 
@@ -54,15 +49,9 @@ export function AnalyticsPage() {
     }
 
     const run = async () => {
-      const [dashRes, pilotRes] = await Promise.all([
-        fetchAnalyticsDashboard(filters, recurringOffset),
-        fetchPilotCoverageMetadata(),
-      ]);
+      const dashRes = await fetchAnalyticsDashboard(filters, recurringOffset);
       if (!active) {
         return;
-      }
-      if (pilotRes.ok && pilotRes.pilot) {
-        setPilotMetadata(pilotRes.pilot);
       }
       if (!dashRes.ok || !dashRes.data) {
         setStatus("error");
@@ -167,7 +156,7 @@ export function AnalyticsPage() {
             trends={dashboard.trends}
           />
 
-          <AnalyticsHotspotsSection hotspots={dashboard.hotspots} pilotMetadata={pilotMetadata} />
+          <AnalyticsHotspotsSection hotspots={dashboard.hotspots} />
 
           <RecurringHazardsSection
             items={dashboard.recurringHazards}

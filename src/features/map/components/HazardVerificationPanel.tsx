@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Flag, Info, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Flag, Info, ShieldCheck, Wrench } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -14,17 +14,20 @@ import {
 import type {
   CommunityVerificationStance,
   HazardCommunityVerificationSummary,
+  PublicHazardLifecycleStatus,
 } from "@/features/map/types";
 import { PhotoEvidenceInput } from "@/features/reporting/components/PhotoEvidenceInput";
 import type { CompressedEvidenceImage } from "@/features/reporting/types";
 
 interface HazardVerificationPanelProps {
   hazardId: string;
+  hazardLifecycleStatus?: PublicHazardLifecycleStatus;
   onSummaryUpdated?: (summary: HazardCommunityVerificationSummary) => void;
 }
 
 export function HazardVerificationPanel({
   hazardId,
+  hazardLifecycleStatus,
   onSummaryUpdated,
 }: HazardVerificationPanelProps) {
   const { t } = useTranslation("common");
@@ -173,21 +176,54 @@ export function HazardVerificationPanel({
     );
   }
 
-  const canAct = isSignedIn && summary.canVerify;
+  const canVerifyActions =
+    isSignedIn &&
+    summary.canVerify &&
+    !summary.isOriginalReporter &&
+    summary.eligibilityReason !== "self_reporter";
   const requiredConfirmations = summary.requiredConfirmations ?? 2;
-  const blockedNoticeKey = !isSignedIn
-    ? null
+  const confirmationsCount = summary.independentConfirmationCount;
+  const progressPercent = Math.min(
+    100,
+    Math.round((confirmationsCount / Math.max(1, requiredConfirmations)) * 100),
+  );
+  const verifyReasonId = `${noteInputId}-verify-reason`;
+  const repairReasonId = `${noteInputId}-repair-reason`;
+
+  const verificationBlockedMessage = !isSignedIn
+    ? t("map.verification.signInPrompt")
     : summary.isOriginalReporter || summary.eligibilityReason === "self_reporter"
-      ? "map.verification.blocked.selfReporter"
+      ? t("map.verification.blocked.selfReporter")
       : summary.eligibilityReason === "not_on_pilot_allowlist"
-        ? "map.verification.blocked.pilotRestricted"
+        ? t("map.verification.blocked.pilotRestricted")
+        : summary.eligibilityReason === "account_unconfirmed"
+          ? t("map.verification.eligibilityReasons.account_unconfirmed")
+          : summary.eligibilityReason === "account_restricted"
+            ? t("map.verification.blocked.accountRestricted")
+            : summary.eligibilityReason === "hazard_not_open_for_verification" ||
+                summary.eligibilityReason === "hazard_not_found" ||
+                summary.eligibilityReason === "hazard_closed" ||
+                !summary.canVerify
+              ? t("map.verification.blocked.hazardClosed")
+              : null;
+
+  const repairBlockedMessage = !isSignedIn
+    ? t("repairs.blockReasons.unauthenticated")
+    : summary.eligibilityReason === "not_on_pilot_allowlist"
+      ? t("repairs.blockReasons.not_on_pilot_allowlist")
+      : summary.eligibilityReason === "account_unconfirmed"
+        ? t("repairs.blockReasons.account_unconfirmed")
         : summary.eligibilityReason === "account_restricted"
-          ? "map.verification.blocked.accountRestricted"
-          : summary.eligibilityReason === "hazard_not_open_for_verification" ||
-              summary.eligibilityReason === "hazard_not_found" ||
-              summary.eligibilityReason === "hazard_closed"
-            ? "map.verification.blocked.hazardClosed"
-            : null;
+          ? t("repairs.blockReasons.account_restricted")
+          : hazardLifecycleStatus === "repair_reported" ||
+              hazardLifecycleStatus === "awaiting_verification"
+            ? t("repairs.blockReasons.open_repair_claim_exists")
+            : hazardLifecycleStatus === "repair_verified"
+              ? t("repairs.blockReasons.already_repair_verified")
+              : summary.eligibilityReason === "hazard_closed" ||
+                  summary.eligibilityReason === "hazard_not_found"
+                ? t("map.verification.blocked.hazardClosed")
+                : null;
 
   return (
     <section
@@ -199,6 +235,26 @@ export function HazardVerificationPanel({
           <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
           <span>{t("map.verification.sectionTitle")}</span>
         </h3>
+        <span className="font-semibold text-foreground tabular-nums">
+          {t("map.verification.progressLabel", {
+            count: confirmationsCount,
+            required: requiredConfirmations,
+          })}
+        </span>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label={t("map.verification.trustedCountLabel")}
+        aria-valuemin={0}
+        aria-valuemax={requiredConfirmations}
+        aria-valuenow={Math.min(confirmationsCount, requiredConfirmations)}
+        className="h-2 w-full overflow-hidden rounded-[4px] border border-border bg-card"
+      >
+        <div
+          className="h-full bg-primary transition-[width] duration-200"
+          style={{ width: `${progressPercent}%` }}
+        />
       </div>
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -217,7 +273,10 @@ export function HazardVerificationPanel({
         <div className="rounded-[6px] border border-border bg-card p-2">
           <dt className="text-muted">{t("map.verification.trustedCountLabel")}</dt>
           <dd className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
-            {summary.independentConfirmationCount} / {requiredConfirmations}
+            {t("map.verification.progressLabel", {
+              count: confirmationsCount,
+              required: requiredConfirmations,
+            })}
           </dd>
         </div>
       </dl>
@@ -227,7 +286,7 @@ export function HazardVerificationPanel({
       </p>
 
       {isSignedIn &&
-      canAct &&
+      canVerifyActions &&
       summary.consequentialEligible === false &&
       summary.consequentialBlockReason &&
       summary.consequentialBlockReason !== "eligible" ? (
@@ -248,108 +307,141 @@ export function HazardVerificationPanel({
         </div>
       ) : null}
 
-      {!isSignedIn ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-card p-2.5">
-          <span className="text-muted">{t("map.verification.signInPrompt")}</span>
-          <Button asChild variant="outline" size="sm">
-            <Link to={ROUTE_PATHS.login}>{t("nav.actions.login")}</Link>
+      <div className="flex flex-col gap-2.5 rounded-[6px] border border-border bg-card p-2.5">
+        {verificationBlockedMessage ? (
+          <div
+            id={verifyReasonId}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-subtle/40 p-2 text-muted"
+          >
+            <div className="flex items-start gap-2">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{verificationBlockedMessage}</span>
+            </div>
+            {!isSignedIn ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={noteInputId} className="font-medium text-foreground">
+                {t("map.verification.noteLabel")}
+              </label>
+              <textarea
+                id={noteInputId}
+                rows={2}
+                maxLength={300}
+                value={noteDraft}
+                onChange={(e) => {
+                  setNoteDraft(e.target.value);
+                  setNoteDirty(true);
+                }}
+                placeholder={t("map.verification.notePlaceholder")}
+                className="w-full rounded-[6px] border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="font-medium text-foreground">
+                {t("map.verification.supportingPhotoLabel")}
+              </span>
+              <PhotoEvidenceInput
+                image={supportingPhoto}
+                disabled={isSubmitting}
+                onImageChange={setSupportingPhoto}
+              />
+            </div>
+          </>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={summary.myStance === "still_exists" ? "primary" : "outline"}
+            disabled={!canVerifyActions || isSubmitting}
+            aria-pressed={summary.myStance === "still_exists"}
+            aria-describedby={verificationBlockedMessage ? verifyReasonId : undefined}
+            onClick={() => {
+              void handleSubmit("still_exists");
+            }}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("map.verification.actions.stillExists")}</span>
           </Button>
-        </div>
-      ) : blockedNoticeKey ? (
-        <div className="flex items-start gap-2 rounded-[6px] border border-border bg-card p-2.5 text-muted">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t(blockedNoticeKey)}</span>
-        </div>
-      ) : canAct ? (
-        <div className="flex flex-col gap-2.5 rounded-[6px] border border-border bg-card p-2.5">
-          <div className="flex flex-col gap-1">
-            <label htmlFor={noteInputId} className="font-medium text-foreground">
-              {t("map.verification.noteLabel")}
-            </label>
-            <textarea
-              id={noteInputId}
-              rows={2}
-              maxLength={300}
-              value={noteDraft}
-              onChange={(e) => {
-                setNoteDraft(e.target.value);
-                setNoteDirty(true);
-              }}
-              placeholder={t("map.verification.notePlaceholder")}
-              className="w-full rounded-[6px] border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            />
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="font-medium text-foreground">
-              {t("map.verification.supportingPhotoLabel")}
-            </span>
-            <PhotoEvidenceInput
-              image={supportingPhoto}
-              disabled={isSubmitting}
-              onImageChange={setSupportingPhoto}
-            />
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant={summary.myStance === "incorrect_info" ? "primary" : "outline"}
+            disabled={!canVerifyActions || isSubmitting}
+            aria-pressed={summary.myStance === "incorrect_info"}
+            aria-describedby={verificationBlockedMessage ? verifyReasonId : undefined}
+            onClick={() => {
+              void handleSubmit("incorrect_info");
+            }}
+          >
+            <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("map.verification.actions.incorrectInfo")}</span>
+          </Button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {repairBlockedMessage ? (
             <Button
               type="button"
               size="sm"
-              variant={summary.myStance === "still_exists" ? "primary" : "outline"}
-              disabled={isSubmitting}
-              aria-pressed={summary.myStance === "still_exists"}
-              onClick={() => {
-                void handleSubmit("still_exists");
-              }}
+              variant="secondary"
+              disabled
+              aria-describedby={repairReasonId}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("map.verification.actions.stillExists")}</span>
+              <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("repairs.actions.reportRepair")}</span>
             </Button>
-
-            <Button
-              type="button"
-              size="sm"
-              variant={summary.myStance === "incorrect_info" ? "primary" : "outline"}
-              disabled={isSubmitting}
-              aria-pressed={summary.myStance === "incorrect_info"}
-              onClick={() => {
-                void handleSubmit("incorrect_info");
-              }}
-            >
-              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("map.verification.actions.incorrectInfo")}</span>
+          ) : (
+            <Button asChild variant="secondary" size="sm">
+              <Link to={`/hazards/${hazardId}/repair`}>
+                <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("repairs.actions.reportRepair")}</span>
+              </Link>
             </Button>
-          </div>
-
-          {summary.myStance ? (
-            <p className="text-muted">
-              {t("map.verification.currentStance", {
-                stance: t(`map.verification.stances.${summary.myStance}`),
-              })}
-            </p>
-          ) : null}
-
-          {submitSuccessNote ? (
-            <div
-              role="status"
-              className="flex items-start gap-2 rounded-[6px] border border-verified-border bg-verified-bg px-2.5 py-2 text-verified-text"
-            >
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{submitSuccessNote}</span>
-            </div>
-          ) : null}
-
-          {submitErrorCode ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-[6px] border border-hazard-border bg-hazard-bg px-2.5 py-2 text-hazard-text"
-            >
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t(`map.verification.errors.${submitErrorCode}`)}</span>
-            </div>
-          ) : null}
+          )}
         </div>
-      ) : null}
+
+        {repairBlockedMessage ? (
+          <p id={repairReasonId} className="text-muted">
+            {repairBlockedMessage}
+          </p>
+        ) : null}
+
+        {summary.myStance ? (
+          <p className="text-muted">
+            {t("map.verification.currentStance", {
+              stance: t(`map.verification.stances.${summary.myStance}`),
+            })}
+          </p>
+        ) : null}
+
+        {submitSuccessNote ? (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-[6px] border border-verified-border bg-verified-bg px-2.5 py-2 text-verified-text"
+          >
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{submitSuccessNote}</span>
+          </div>
+        ) : null}
+
+        {submitErrorCode ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-[6px] border border-hazard-border bg-hazard-bg px-2.5 py-2 text-hazard-text"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t(`map.verification.errors.${submitErrorCode}`)}</span>
+          </div>
+        ) : null}
+      </div>
 
       <p className="leading-relaxed text-muted">{t("map.verification.disclaimer")}</p>
     </section>

@@ -24,13 +24,10 @@ import { Select, type SelectOption } from "@/components/ui/Select";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { Textarea } from "@/components/ui/Textarea";
 import { ROUTE_PATHS } from "@/config/routes";
-import {
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
-} from "@/features/map/config/mapConfig";
 import { fetchHazardCategories } from "@/features/map/services/mapService";
 import type { HazardCategoryRow } from "@/features/map/types";
-import { formatCoordinates, isWithinCoverageRadius } from "@/features/map/utils/geo";
+import { formatCoordinates } from "@/features/map/utils/geo";
+import { isPointWithinIndiaCoverage } from "@/features/map/utils/indiaCoverage";
 import { OfflineDraftsPanel } from "@/features/offline/components/OfflineDraftsPanel";
 import { useConnectivity } from "@/features/offline/hooks/useConnectivity";
 import { readCachedHazardCategories } from "@/features/offline/services/categoryCache";
@@ -343,23 +340,14 @@ export function ReportHazardPage({
     setIdempotencyKey(createUuidV4());
   }, [recoveryDraft]);
 
-  const coverageLat = eligibility?.coverageCenterLatitude ?? PILOT_COVERAGE_CENTER[1];
-  const coverageLng = eligibility?.coverageCenterLongitude ?? PILOT_COVERAGE_CENTER[0];
-  const coverageRadius = eligibility?.coverageRadiusMeters ?? PILOT_COVERAGE_RADIUS_METERS;
   const maxImageBytes = eligibility?.maxImageBytes ?? MAX_COMPRESSED_EVIDENCE_BYTES;
 
   const isInsideCoverage = useMemo(() => {
     if (!location) {
       return false;
     }
-    return isWithinCoverageRadius(
-      location.longitude,
-      location.latitude,
-      coverageLng,
-      coverageLat,
-      coverageRadius,
-    );
-  }, [location, coverageLng, coverageLat, coverageRadius]);
+    return isPointWithinIndiaCoverage(location.longitude, location.latitude);
+  }, [location]);
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === categoryId) ?? null,
@@ -516,11 +504,7 @@ export function ReportHazardPage({
     }
 
     if (!isInsideCoverage) {
-      setValidationError(
-        t("report.location.outsideCoverageError", {
-          radiusKm: Math.round(coverageRadius / 1000),
-        }),
-      );
+      setValidationError(t("report.location.outsideIndiaError"));
       return;
     }
 
@@ -848,9 +832,6 @@ export function ReportHazardPage({
           <CardContent>
             <HazardLocationPicker
               value={location}
-              coverageCenterLat={coverageLat}
-              coverageCenterLng={coverageLng}
-              coverageRadiusMeters={coverageRadius}
               disabled={isSubmitting || !isFormUnlocked}
               onChange={(nextLoc) => {
                 invalidatePendingRecoveryDraft();

@@ -141,7 +141,7 @@ export async function fetchPilotCoverageMetadata(): Promise<{
       .select(
         "id, code, name_en, name_te, is_active, reporting_enabled, boundary_enforcement_active, coverage_mode, coverage_center_latitude, coverage_center_longitude, coverage_radius_meters",
       )
-      .eq("code", "nellore_ap_in")
+      .eq("code", "india_in")
       .maybeSingle();
 
     if (error || !data) {

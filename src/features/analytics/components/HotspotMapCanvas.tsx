@@ -8,21 +8,16 @@ import { Button } from "@/components/ui/Button";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import type { AnalyticsHotspotCell } from "@/features/analytics/types";
 import {
-  NELLORE_CAMERA_CENTER,
-  NELLORE_DEFAULT_ZOOM,
-  NELLORE_MAX_ZOOM,
-  NELLORE_MIN_ZOOM,
+  INDIA_CAMERA_CENTER,
+  INDIA_MAX_ZOOM,
+  INDIA_MIN_ZOOM,
+  INDIA_OVERVIEW_BOUNDS,
   OPENFREEMAP_STYLES,
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
 } from "@/features/map/config/mapConfig";
-import type { MapThemeMode, PilotCoverageMetadata } from "@/features/map/types";
-import { buildGeographicCircleFeatureCollection, isWebGLAvailable } from "@/features/map/utils/geo";
+import type { MapThemeMode } from "@/features/map/types";
+import { isWebGLAvailable } from "@/features/map/utils/geo";
 
-const SOURCE_COVERAGE = "roadsense-analytics-pilot-coverage";
 const SOURCE_HOTSPOTS = "roadsense-analytics-hotspots";
-const LAYER_COVERAGE_FILL = "roadsense-analytics-coverage-fill";
-const LAYER_COVERAGE_LINE = "roadsense-analytics-coverage-line";
 const LAYER_HOTSPOTS_SELECTED = "roadsense-analytics-hotspot-selected";
 const LAYER_HOTSPOTS_CIRCLE = "roadsense-analytics-hotspot-circles";
 const LAYER_HOTSPOTS_LABEL = "roadsense-analytics-hotspot-counts";
@@ -60,7 +55,6 @@ interface HotspotMapCanvasProps {
   themeMode: MapThemeMode;
   hotspots: readonly AnalyticsHotspotCell[];
   selectedCellKey: string | null;
-  pilotMetadata: PilotCoverageMetadata | null;
   onSelectCell: (cellKey: string) => void;
 }
 
@@ -68,7 +62,6 @@ export function HotspotMapCanvas({
   themeMode,
   hotspots,
   selectedCellKey,
-  pilotMetadata,
   onSelectCell,
 }: HotspotMapCanvasProps) {
   const { t } = useTranslation("common");
@@ -76,20 +69,19 @@ export function HotspotMapCanvas({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const appliedThemeRef = useRef<MapThemeMode>(themeMode);
   const styleReadyRef = useRef(false);
+  const hasFittedInitialBoundsRef = useRef(false);
 
   const latestHotspotsRef = useRef(hotspots);
   const latestSelectedRef = useRef(selectedCellKey);
-  const latestPilotRef = useRef(pilotMetadata);
   const latestThemeRef = useRef(themeMode);
   const onSelectRef = useRef(onSelectCell);
 
   useEffect(() => {
     latestHotspotsRef.current = hotspots;
     latestSelectedRef.current = selectedCellKey;
-    latestPilotRef.current = pilotMetadata;
     latestThemeRef.current = themeMode;
     onSelectRef.current = onSelectCell;
-  }, [hotspots, selectedCellKey, pilotMetadata, themeMode, onSelectCell]);
+  }, [hotspots, selectedCellKey, themeMode, onSelectCell]);
 
   const [webglSupported] = useState(() => isWebGLAvailable());
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -102,47 +94,7 @@ export function HotspotMapCanvas({
 
   const syncSourcesAndLayers = useCallback((map: maplibregl.Map) => {
     const isDark = latestThemeRef.current === "dark";
-    const coverageLng = latestPilotRef.current?.coverageCenterLng ?? PILOT_COVERAGE_CENTER[0];
-    const coverageLat = latestPilotRef.current?.coverageCenterLat ?? PILOT_COVERAGE_CENTER[1];
-    const coverageRadius =
-      latestPilotRef.current?.coverageRadiusMeters ?? PILOT_COVERAGE_RADIUS_METERS;
-    const coverageGeo = buildGeographicCircleFeatureCollection(
-      coverageLng,
-      coverageLat,
-      coverageRadius,
-    );
     const hotspotsGeo = toHotspotGeoJson(latestHotspotsRef.current);
-
-    if (!map.getSource(SOURCE_COVERAGE)) {
-      map.addSource(SOURCE_COVERAGE, { type: "geojson", data: coverageGeo });
-    } else {
-      void map.getSource<maplibregl.GeoJSONSource>(SOURCE_COVERAGE)?.setData(coverageGeo);
-    }
-
-    if (!map.getLayer(LAYER_COVERAGE_FILL)) {
-      map.addLayer({
-        id: LAYER_COVERAGE_FILL,
-        type: "fill",
-        source: SOURCE_COVERAGE,
-        paint: {
-          "fill-color": isDark ? "#93B4DE" : "#142E4C",
-          "fill-opacity": isDark ? 0.04 : 0.03,
-        },
-      });
-    }
-    if (!map.getLayer(LAYER_COVERAGE_LINE)) {
-      map.addLayer({
-        id: LAYER_COVERAGE_LINE,
-        type: "line",
-        source: SOURCE_COVERAGE,
-        paint: {
-          "line-color": isDark ? "#93B4DE" : "#142E4C",
-          "line-width": 1.5,
-          "line-dasharray": [4, 3],
-          "line-opacity": 0.6,
-        },
-      });
-    }
 
     if (!map.getSource(SOURCE_HOTSPOTS)) {
       map.addSource(SOURCE_HOTSPOTS, { type: "geojson", data: hotspotsGeo });
@@ -246,10 +198,14 @@ export function HotspotMapCanvas({
       map = new maplibregl.Map({
         container,
         style: OPENFREEMAP_STYLES[initTheme],
-        center: [NELLORE_CAMERA_CENTER[0], NELLORE_CAMERA_CENTER[1]],
-        zoom: NELLORE_DEFAULT_ZOOM - 0.5,
-        minZoom: NELLORE_MIN_ZOOM,
-        maxZoom: NELLORE_MAX_ZOOM,
+        center: [INDIA_CAMERA_CENTER[0], INDIA_CAMERA_CENTER[1]],
+        bounds: [
+          [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+          [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+        ],
+        fitBoundsOptions: { padding: 16 },
+        minZoom: INDIA_MIN_ZOOM,
+        maxZoom: INDIA_MAX_ZOOM,
         attributionControl: false,
       });
     } catch {
@@ -274,6 +230,20 @@ export function HotspotMapCanvas({
       setFailedKey(null);
       setLoadedKey(`${reloadNonce}:${latestThemeRef.current}`);
       syncSourcesAndLayers(map);
+      if (!hasFittedInitialBoundsRef.current && latestHotspotsRef.current.length > 0) {
+        hasFittedInitialBoundsRef.current = true;
+        const first = latestHotspotsRef.current[0];
+        if (first) {
+          const bounds = new maplibregl.LngLatBounds(
+            [first.centerLongitude, first.centerLatitude],
+            [first.centerLongitude, first.centerLatitude],
+          );
+          for (const cell of latestHotspotsRef.current) {
+            bounds.extend([cell.centerLongitude, cell.centerLatitude]);
+          }
+          map.fitBounds(bounds, { padding: 48, maxZoom: 11.5, duration: 0 });
+        }
+      }
     };
     const onError = () => {
       if (!styleReadyRef.current) {
@@ -387,7 +357,7 @@ export function HotspotMapCanvas({
         className="h-[320px] w-full sm:h-[360px]"
       />
       {!styleLoaded && !tileError ? (
-        <div className="pointer-events-none absolute top-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
           <LoadingIndicator label={t("map.loading.tiles")} />
         </div>
       ) : null}

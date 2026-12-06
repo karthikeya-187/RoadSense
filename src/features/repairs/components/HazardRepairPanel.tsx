@@ -399,132 +399,138 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
               </div>
             </div>
 
-            {!isSignedIn ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span className="text-muted">{t("repairs.verification.signInPrompt")}</span>
-                <Button asChild variant="outline" size="sm">
-                  <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
+            <div className="flex flex-col gap-2.5 pt-1">
+              {!isSignedIn ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-surface p-2">
+                  <span className="text-muted">{t("repairs.verification.signInPrompt")}</span>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
+                  </Button>
+                </div>
+              ) : !summary.canVerifyRepair ? (
+                <p className="rounded-[6px] border border-border bg-surface p-2 text-muted">
+                  {t(`repairs.blockReasons.${summary.verifyBlockReason}`, {
+                    defaultValue: t("repairs.blockReasons.no_open_repair_claim"),
+                  })}
+                </p>
+              ) : (
+                <>
+                  {summary.myVerificationOutcome ? (
+                    <div className="font-medium text-foreground">
+                      {t("repairs.verification.yourVote", {
+                        outcome: t(`repairs.outcomes.${summary.myVerificationOutcome}`),
+                      })}
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={verifyNoteId} className="font-medium text-foreground">
+                      {t("repairs.verification.noteLabel")}
+                    </label>
+                    <textarea
+                      id={verifyNoteId}
+                      rows={2}
+                      maxLength={1000}
+                      value={verifyNoteDraft}
+                      onChange={(e) => {
+                        setVerifyNoteDraft(e.target.value);
+                        setVerifyNoteDirty(true);
+                      }}
+                      placeholder={t("repairs.verification.notePlaceholder")}
+                      className="w-full rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <span className="font-medium text-foreground">
+                      {t("repairs.verification.photoLabel")}
+                    </span>
+                    <PhotoEvidenceInput
+                      image={verifyPhoto}
+                      disabled={isVerifying}
+                      onImageChange={setVerifyPhoto}
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    summary.myVerificationOutcome === "confirmed_repaired" ? "primary" : "outline"
+                  }
+                  disabled={!isSignedIn || !summary.canVerifyRepair || isVerifying}
+                  onClick={() => void handleVerifySubmit("confirmed_repaired")}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.outcomes.confirmed_repaired")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    summary.myVerificationOutcome === "incomplete_repair" ? "primary" : "outline"
+                  }
+                  disabled={!isSignedIn || !summary.canVerifyRepair || isVerifying}
+                  onClick={() => void handleVerifySubmit("incomplete_repair")}
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.outcomes.incomplete_repair")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    summary.myVerificationOutcome === "still_damaged" ? "primary" : "outline"
+                  }
+                  disabled={!isSignedIn || !summary.canVerifyRepair || isVerifying}
+                  onClick={() => void handleVerifySubmit("still_damaged")}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.outcomes.still_damaged")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={summary.myVerificationOutcome === "inconclusive" ? "primary" : "outline"}
+                  disabled={!isSignedIn || !summary.canVerifyRepair || isVerifying}
+                  onClick={() => void handleVerifySubmit("inconclusive")}
+                >
+                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.outcomes.inconclusive")}</span>
                 </Button>
               </div>
-            ) : summary.canVerifyRepair ? (
-              <div className="flex flex-col gap-2 pt-1">
-                {summary.myVerificationOutcome ? (
-                  <div className="font-medium text-foreground">
-                    {t("repairs.verification.yourVote", {
-                      outcome: t(`repairs.outcomes.${summary.myVerificationOutcome}`),
-                    })}
-                  </div>
-                ) : null}
 
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={verifyNoteId} className="font-medium text-foreground">
-                    {t("repairs.verification.noteLabel")}
-                  </label>
-                  <textarea
-                    id={verifyNoteId}
-                    rows={2}
-                    maxLength={1000}
-                    value={verifyNoteDraft}
-                    onChange={(e) => {
-                      setVerifyNoteDraft(e.target.value);
-                      setVerifyNoteDirty(true);
-                    }}
-                    placeholder={t("repairs.verification.notePlaceholder")}
-                    className="w-full rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium text-foreground">
-                    {t("repairs.verification.photoLabel")}
-                  </span>
-                  <PhotoEvidenceInput
-                    image={verifyPhoto}
-                    disabled={isVerifying}
-                    onImageChange={setVerifyPhoto}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={
-                      summary.myVerificationOutcome === "confirmed_repaired" ? "primary" : "outline"
-                    }
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifySubmit("confirmed_repaired")}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("repairs.outcomes.confirmed_repaired")}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={
-                      summary.myVerificationOutcome === "incomplete_repair" ? "primary" : "outline"
-                    }
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifySubmit("incomplete_repair")}
-                  >
-                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("repairs.outcomes.incomplete_repair")}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={
-                      summary.myVerificationOutcome === "still_damaged" ? "primary" : "outline"
-                    }
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifySubmit("still_damaged")}
-                  >
-                    <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("repairs.outcomes.still_damaged")}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={
-                      summary.myVerificationOutcome === "inconclusive" ? "primary" : "outline"
-                    }
-                    disabled={isVerifying}
-                    onClick={() => void handleVerifySubmit("inconclusive")}
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("repairs.outcomes.inconclusive")}</span>
-                  </Button>
-                </div>
-
-                {verifySuccessMsg ? (
-                  <p className="font-medium text-verified-text">{verifySuccessMsg}</p>
-                ) : null}
-                {verifyErrorCode ? (
-                  <p className="font-medium text-hazard-text" role="alert">
-                    {t(`repairs.errors.${verifyErrorCode}`, {
-                      defaultValue: t("repairs.errors.unknown"),
-                    })}
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="text-muted">
-                {t(`repairs.blockReasons.${summary.verifyBlockReason}`, {
-                  defaultValue: t("repairs.blockReasons.no_open_repair_claim"),
-                })}
-              </p>
-            )}
+              {verifySuccessMsg ? (
+                <p className="font-medium text-verified-text">{verifySuccessMsg}</p>
+              ) : null}
+              {verifyErrorCode ? (
+                <p className="font-medium text-hazard-text" role="alert">
+                  {t(`repairs.errors.${verifyErrorCode}`, {
+                    defaultValue: t("repairs.errors.unknown"),
+                  })}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : (
         <div className="flex flex-col gap-2 rounded-[6px] border border-border bg-subtle/30 p-3 text-xs">
           <span className="text-muted">{t("repairs.claim.noneActive")}</span>
           {!isSignedIn ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button type="button" variant="primary" size="sm" disabled>
+                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.actions.reportRepair")}</span>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
+                </Button>
+              </div>
               <span className="text-muted">{t("repairs.claim.signInToReport")}</span>
-              <Button asChild variant="outline" size="sm">
-                <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
-              </Button>
             </div>
           ) : summary.canSubmitRepairClaim ? (
             <div>
@@ -536,11 +542,19 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
               </Button>
             </div>
           ) : (
-            <span className="text-muted">
-              {t(`repairs.blockReasons.${summary.submitClaimBlockReason}`, {
-                defaultValue: t("repairs.blockReasons.open_repair_claim_exists"),
-              })}
-            </span>
+            <div className="flex flex-col gap-2">
+              <div>
+                <Button type="button" variant="primary" size="sm" disabled>
+                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("repairs.actions.reportRepair")}</span>
+                </Button>
+              </div>
+              <span className="text-muted">
+                {t(`repairs.blockReasons.${summary.submitClaimBlockReason}`, {
+                  defaultValue: t("repairs.blockReasons.open_repair_claim_exists"),
+                })}
+              </span>
+            </div>
           )}
         </div>
       )}

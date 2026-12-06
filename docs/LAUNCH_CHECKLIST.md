@@ -7,7 +7,7 @@
 - [ ] **Cloudflare Pages origin configured (Phase 16):** Public frontend deployed to a free HTTPS `*.pages.dev` Cloudflare Pages subdomain with SPA routing verified (optional custom domain DNS only if owned separately; `public/_redirects` and `public/_headers` prepared in Phase 15).
 - [ ] **HTTPS functional:** Valid TLS certificate active with automatic HTTP-to-HTTPS redirect and Cloudflare Pages security headers (`public/_headers`) verified on live deployment.
 - [x] **Custom favicon added:** Production-ready brand favicon set (`public/favicon.svg`, `192x192`, `512x512`, maskable `512x512`, Apple touch icon, `public/manifest.webmanifest`) verified cleanly.
-- [x] **Development & obsolete branding removed:** Obsolete Phase 2/6 scaffold notices cleaned from Overview/About/Report copy (`en`/`te`), and `DEV`-only `/dev/*` routes confirmed excluded from production `dist/`.
+- [x] **Development & obsolete branding removed:** Obsolete Phase 2/6 scaffold notices, developer queue jargon, raw database UUID headers, and Nellore-only UI restrictions cleaned across Overview/About/Map/Report/Analytics/MyReports/Privacy copy (`en`/`te`), while `DEV`-only `/dev/*` routes stay excluded from production `dist/`.
 
 ## Legal & Compliance
 
@@ -27,7 +27,7 @@
 
 ## Quality, Accessibility & Reliability
 
-- [x] **Accessibility checks completed:** WCAG AA contrast, semantic headings, keyboard Tab focus, mobile Drawer `Escape` focus restoration, and Telugu rendering verified on live preview (`360px`–`1440px`), pending native Telugu speaker review.
+- [x] **Accessibility checks completed:** WCAG AA contrast, semantic headings, keyboard Tab focus, mobile Drawer `Escape` focus restoration, visible disabled verification controls with plain explanations, and Telugu rendering verified across `360px`–`1440px`, pending native Telugu speaker review.
 - [x] **Mobile and desktop testing completed:** Verified across mobile (`360px`, `390px`) and desktop (`1440px`) viewports in English and Telugu across Light/Dark/System themes with `0` horizontal overflow.
 - [x] **Broken links eliminated:** Public, legal, auth, and `404` recovery routes verified cleanly in production preview (`0` broken links; `/admin` and `/dev/auth-matrix` render `Page not found`).
 - [x] **Production error handling & PWA offline boundaries verified:** `RouteErrorBoundary` handles lazy-chunk offline errors cleanly; Vitest (`15/15` suites) + preview verified loading/empty/error/offline/quota states and strict SW cache isolation (`public/sw.js`).

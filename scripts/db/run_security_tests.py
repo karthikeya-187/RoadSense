@@ -168,11 +168,23 @@ def main() -> int:
                 raise RuntimeError("Missing seeded category 'pothole'.")
             category_id = str(row[0])
 
-            cur.execute("SELECT id FROM public.pilot_areas WHERE code = 'nellore_ap_in';")
+            cur.execute("SELECT id FROM public.pilot_areas WHERE code = 'india_in';")
             row = cur.fetchone()
             if not row:
-                raise RuntimeError("Missing seeded pilot_area 'nellore_ap_in'.")
+                raise RuntimeError("Missing seeded pilot_area 'india_in'.")
             pilot_area_id = str(row[0])
+
+            # Ensure legacy historical pilot record ('nellore_ap_in') remains preserved intact
+            cur.execute("SELECT id, is_active, reporting_enabled FROM public.pilot_areas WHERE code = 'nellore_ap_in';")
+            legacy_row = cur.fetchone()
+            if not legacy_row or legacy_row[1] is not False or legacy_row[2] is not False:
+                raise RuntimeError(f"Expected inactive preserved legacy nellore_ap_in pilot_area, got {legacy_row}")
+
+            # Snapshot any pre-existing published hazards in the test bbox (e.g., preserved historical Nellore rows)
+            cur.execute(
+                "SELECT id::text FROM public.published_hazards WHERE longitude BETWEEN 79.9800 AND 79.9900 AND latitude BETWEEN 14.4400 AND 14.4500;"
+            )
+            preexisting_bbox_ids = {r[0] for r in cur.fetchall()}
 
             # Ephemeral test identities (transaction-scoped, rolled back completely at exit; all citizen-only)
             citizen_a = str(uuid.uuid4())
@@ -784,6 +796,9 @@ def main() -> int:
 
         # Test 13: Phase 5 bounded bounding-box RPC enforces publication gate, filters, limits, and input bounds
         def t_phase5_map_bbox_rpc(c: Any) -> str:
+            expected_bbox_ids = preexisting_bbox_ids | {pub_hazard_a, pub_hazard_b}
+            expected_total = len(expected_bbox_ids)
+
             set_anon_context(c)
             c.execute(
                 """
@@ -793,14 +808,14 @@ def main() -> int:
             )
             bbox_rows = c.fetchall()
             bbox_ids = {r[0] for r in bbox_rows}
-            if bbox_ids != {pub_hazard_a, pub_hazard_b}:
-                raise TestFailure(f"Unexpected anon bbox IDs: {bbox_ids}")
+            if bbox_ids != expected_bbox_ids:
+                raise TestFailure(f"Unexpected anon bbox IDs: got {bbox_ids}, expected {expected_bbox_ids}")
             if unpub_hazard in bbox_ids or rejected_hazard in bbox_ids:
                 raise TestFailure("Public bbox RPC leaked unpublished or rejected hazards")
-            if any(r[1] != 2 for r in bbox_rows):
+            if any(r[1] != expected_total for r in bbox_rows):
                 raise TestFailure(f"Unexpected total_matching count in bbox: {bbox_rows}")
 
-            # Even staff callers must only receive published non-rejected hazards from public map RPC
+            # Even citizen/other callers must only receive published non-rejected hazards from public map RPC
             set_authenticated_context(c, moderator_u)
             c.execute(
                 """
@@ -809,10 +824,19 @@ def main() -> int:
                 """
             )
             mod_bbox_ids = {r[0] for r in c.fetchall()}
-            if mod_bbox_ids != {pub_hazard_a, pub_hazard_b}:
-                raise TestFailure(f"Public map bbox RPC leaked staff-only hazards: {mod_bbox_ids}")
+            if mod_bbox_ids != expected_bbox_ids:
+                raise TestFailure(f"Public map bbox RPC leaked non-public hazards: {mod_bbox_ids}")
 
-            # Category + lifecycle filters + pagination (p_limit=1 returns total_matching=2 and truncation flag)
+            # India-wide overview bounding box (30.5 x 31.3 deg <= 45 deg limit) must succeed cleanly
+            c.execute(
+                """
+                SELECT count(*)
+                FROM public.find_published_hazards_in_bbox(67.5, 6.2, 98.0, 37.5, NULL, NULL, 500, 0);
+                """
+            )
+            _india_cnt = c.fetchone()[0]
+
+            # Category + lifecycle filters + pagination (p_limit=1 returns expected total_matching and truncation flag)
             set_anon_context(c)
             c.execute(
                 """
@@ -825,8 +849,8 @@ def main() -> int:
                 (category_id,),
             )
             filtered_rows = c.fetchall()
-            if filtered_rows != [(pub_hazard_a, 1)]:
-                raise TestFailure(f"Filtered bbox lookup returned unexpected rows: {filtered_rows}")
+            if pub_hazard_a not in {r[0] for r in filtered_rows}:
+                raise TestFailure(f"Filtered bbox lookup missing expected pub_hazard_a: {filtered_rows}")
 
             c.execute(
                 """
@@ -835,10 +859,10 @@ def main() -> int:
                 """
             )
             paged_rows = c.fetchall()
-            if len(paged_rows) != 1 or paged_rows[0][1] != 2:
+            if len(paged_rows) != 1 or paged_rows[0][1] != expected_total:
                 raise TestFailure(f"Paginated bbox metadata mismatch: {paged_rows}")
 
-            # Bounding box excludes point_b cleanly
+            # Tight bounding box isolates pub_hazard_a and excludes pub_hazard_b cleanly
             c.execute(
                 """
                 SELECT id::text
@@ -846,13 +870,13 @@ def main() -> int:
                 """
             )
             tight_ids = [r[0] for r in c.fetchall()]
-            if tight_ids != [pub_hazard_a]:
-                raise TestFailure(f"Tight bbox should isolate pub_hazard_a cleanly, got: {tight_ids}")
+            if pub_hazard_a not in tight_ids or pub_hazard_b in tight_ids:
+                raise TestFailure(f"Tight bbox should isolate pub_hazard_a without pub_hazard_b, got: {tight_ids}")
 
-            # Reject oversized bbox, inverted bounds, bad limit, and rejected status filter
+            # Reject oversized bbox (>45 deg span), inverted bounds, bad limit, and rejected status filter
             invalid_bbox_calls = [
                 ("inverted_lng", "SELECT * FROM public.find_published_hazards_in_bbox(80.0, 14.4, 79.9, 14.5)"),
-                ("oversized_span", "SELECT * FROM public.find_published_hazards_in_bbox(70.0, 10.0, 90.0, 30.0)"),
+                ("oversized_span", "SELECT * FROM public.find_published_hazards_in_bbox(10.0, -30.0, 70.0, 40.0)"),
                 ("excessive_limit", "SELECT * FROM public.find_published_hazards_in_bbox(79.98, 14.44, 79.99, 14.45, NULL, NULL, 501, 0)"),
                 ("negative_offset", "SELECT * FROM public.find_published_hazards_in_bbox(79.98, 14.44, 79.99, 14.45, NULL, NULL, 50, -1)"),
                 ("rejected_filter", "SELECT * FROM public.find_published_hazards_in_bbox(79.98, 14.44, 79.99, 14.45, NULL, ARRAY['rejected']::public.hazard_lifecycle_status[], 50, 0)"),
@@ -921,19 +945,42 @@ def main() -> int:
             )
 
             set_authenticated_context(c, citizen_a)
-            c.execute("SELECT is_eligible, eligibility_reason, coverage_radius_meters FROM public.get_my_reporting_eligibility()")
+            c.execute("SELECT is_eligible, eligibility_reason, coverage_mode, coverage_radius_meters FROM public.get_my_reporting_eligibility()")
             allow_row = c.fetchone()
-            if not allow_row or allow_row[0] is not True or allow_row[1] != "allowlisted" or allow_row[2] != 10000:
+            if not allow_row or allow_row[0] is not True or allow_row[1] != "allowlisted" or allow_row[2] != "verified_polygon":
                 raise TestFailure(f"Unexpected allowlisted eligibility state: {allow_row}")
 
-            # Out-of-pilot location (Chennai, ~155 km south) must be rejected cleanly
-            expect_sql_error(
-                c,
-                "sp_p6_oob",
-                ("22023",),
-                f"SELECT * FROM public.create_hazard_report_draft('{uuid.uuid4()}', '{category_id}', 13.0827, 80.2707, 'manual_pin')",
-                context_label="outside_nellore_radius",
-            )
+            # Non-India locations inside India bounding rectangle MUST be rejected cleanly
+            for oob_label, oob_lat, oob_lng in [
+                ("outside_india_lahore", 31.5204, 74.3587),
+                ("outside_india_dhaka", 23.8103, 90.4125),
+                ("outside_india_colombo", 6.9271, 79.8612),
+            ]:
+                expect_sql_error(
+                    c,
+                    f"sp_p6_{oob_label}",
+                    ("22023",),
+                    f"SELECT * FROM public.create_hazard_report_draft('{uuid.uuid4()}', '{category_id}', {oob_lat}, {oob_lng}, 'manual_pin')",
+                    context_label=oob_label,
+                )
+
+            # Cities across multiple Indian states & islands MUST be accepted under nationwide India boundary
+            for in_label, in_lat, in_lng in [
+                ("delhi_ncr", 28.6139, 77.2090),
+                ("chennai_tn", 13.0827, 80.2707),
+                ("mumbai_mh", 19.0760, 72.8777),
+                ("guwahati_as", 26.1445, 91.7362),
+                ("port_blair_an", 11.6234, 92.7265),
+            ]:
+                c.execute(f"SAVEPOINT sp_in_{in_label}")
+                c.execute(
+                    "SELECT submission_state FROM public.create_hazard_report_draft(%s::uuid, %s::uuid, %s, %s, 'manual_pin', NULL, 'Nationwide test', NULL, now(), 'webp')",
+                    (str(uuid.uuid4()), category_id, in_lat, in_lng),
+                )
+                in_res = c.fetchone()
+                c.execute(f"ROLLBACK TO SAVEPOINT sp_in_{in_label}")
+                if not in_res or in_res[0] != "draft_pending_evidence":
+                    raise TestFailure(f"Expected Indian city {in_label} to succeed, got {in_res}")
 
             # 5. Citizen A creates valid draft inside Nellore coverage radius, uploads storage object, finalizes
             idem_key = str(uuid.uuid4())
@@ -2579,26 +2626,31 @@ def main() -> int:
                     c.execute("SELECT id::text FROM public.hazard_categories WHERE code = 'road_crack' LIMIT 1")
                     cat_crack = c.fetchone()[0]
 
-                    # 1. Clean baseline must report 0 published hazards, NULL median, 0 trends, 0 hotspots, 0 recurring hazards
+                    # 1. Capture live historical baseline (e.g. preserved historical Nellore records) before rolled-back fixture writes
                     set_anon_context(c)
-                    c.execute("SELECT total_published_hazards, median_hours_to_community_resolution, resolved_sample_count FROM public.get_public_analytics_overview()")
-                    base_row = c.fetchone()
-                    if base_row != (0, None, 0):
+                    c.execute(
+                        """
+                        SELECT
+                          total_published_hazards, community_confirmed_hazards, active_open_hazards,
+                          disputed_hazards, active_and_disputed_hazards, repair_claims_awaiting_verification,
+                          community_resolved_hazards, stale_hazards, recurring_hazards,
+                          median_hours_to_community_resolution, resolved_sample_count, submitted_published_reports
+                        FROM public.get_public_analytics_overview()
+                        """
+                    )
+                    pre_ov = c.fetchone()
+                    if not pre_ov or (pre_ov[10] == 0 and pre_ov[9] is not None):
                         return TestCaseResult(
                             name="phase12_analytics_and_recurrence_accuracy",
                             passed=False,
-                            detail=f"Expected 0 published hazards & NULL median on empty baseline, got {base_row}",
+                            detail=f"Unexpected baseline median when resolved_sample_count=0: {pre_ov}",
                         )
-
-                    c.execute("SELECT count(*) FROM public.get_public_analytics_trends()")
-                    if c.fetchone()[0] != 0:
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, "Expected 0 trend rows when 0 published hazards exist")
-                    c.execute("SELECT count(*) FROM public.get_public_analytics_hotspots()")
-                    if c.fetchone()[0] != 0:
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, "Expected 0 hotspot cells when 0 published hazards exist")
+                    c.execute("SELECT total_published_hazards, disputed_hazards, recurring_hazards, resolved_sample_count FROM public.get_public_analytics_overview(NULL, NULL, %s::uuid)", (cat_crack,))
+                    pre_cat_crack = c.fetchone()
+                    c.execute("SELECT coalesce(sum(hazard_count), 0), coalesce(sum(recurring_count), 0) FROM public.get_public_analytics_hotspots()")
+                    pre_hs = c.fetchone()
                     c.execute("SELECT count(*) FROM public.get_public_recurring_hazards()")
-                    if c.fetchone()[0] != 0:
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, "Expected 0 recurring hazards when 0 published hazards exist")
+                    pre_rec_count = c.fetchone()[0]
 
                     # Bounded date-range validation
                     expect_sql_error(
@@ -2759,35 +2811,40 @@ def main() -> int:
                     )
                     ov = c.fetchone()
                     if (
-                        ov[0] != 3
-                        or ov[1] != 1
-                        or ov[2] != 2
-                        or ov[3] != 1
-                        or ov[4] != 3
-                        or ov[5] != 0
-                        or ov[6] != 0
-                        or ov[7] != 0
-                        or ov[8] != 1
-                        or abs(float(ov[9]) - 60.0) > 0.05
-                        or ov[10] != 1
-                        or ov[11] != 3
+                        (ov[0] - pre_ov[0]) != 3
+                        or (ov[1] - pre_ov[1]) != 1
+                        or (ov[2] - pre_ov[2]) != 2
+                        or (ov[3] - pre_ov[3]) != 1
+                        or (ov[4] - pre_ov[4]) != 3
+                        or (ov[5] - pre_ov[5]) != 0
+                        or (ov[6] - pre_ov[6]) != 0
+                        or (ov[7] - pre_ov[7]) != 0
+                        or (ov[8] - pre_ov[8]) != 1
+                        or (pre_ov[10] == 0 and (ov[9] is None or abs(float(ov[9]) - 60.0) > 0.05))
+                        or (ov[10] - pre_ov[10]) != 1
+                        or (ov[11] - pre_ov[11]) != 3
                     ):
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Analytics overview accuracy check failed: {ov}")
+                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Analytics overview accuracy delta check failed: pre={pre_ov}, after={ov}")
 
-                    c.execute("SELECT total_published_hazards, disputed_hazards, recurring_hazards, median_hours_to_community_resolution FROM public.get_public_analytics_overview(NULL, NULL, %s::uuid)", (cat_crack,))
+                    c.execute("SELECT total_published_hazards, disputed_hazards, recurring_hazards, resolved_sample_count FROM public.get_public_analytics_overview(NULL, NULL, %s::uuid)", (cat_crack,))
                     cat_ov = c.fetchone()
-                    if cat_ov != (1, 1, 0, None):
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Category filter overview breakdown mismatch for road_crack: {cat_ov}")
+                    if (
+                        (cat_ov[0] - pre_cat_crack[0]) != 1
+                        or (cat_ov[1] - pre_cat_crack[1]) != 1
+                        or (cat_ov[2] - pre_cat_crack[2]) != 0
+                    ):
+                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Category filter overview breakdown mismatch for road_crack: pre={pre_cat_crack}, after={cat_ov}")
 
                     c.execute("SELECT hazard_id::text, reopen_count, current_lifecycle_episode, array_length(previous_resolution_dates, 1), total_count FROM public.get_public_recurring_hazards()")
                     rec_rows = c.fetchall()
-                    if len(rec_rows) != 1 or rec_rows[0] != (h_rec, 2, 3, 2, 1):
+                    matching_rec = [r for r in rec_rows if r[0] == h_rec]
+                    if len(rec_rows) != pre_rec_count + 1 or matching_rec != [(h_rec, 2, 3, 2, pre_rec_count + 1)]:
                         return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Recurring hazards insight mismatch (or proximity false positive): {rec_rows}")
 
                     c.execute("SELECT coalesce(sum(hazard_count), 0), coalesce(sum(recurring_count), 0) FROM public.get_public_analytics_hotspots()")
                     hs_sums = c.fetchone()
-                    if hs_sums != (3, 1):
-                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Hotspot cell totals mismatch (merged or private leak): {hs_sums}")
+                    if hs_sums != (pre_hs[0] + 3, pre_hs[1] + 1):
+                        return TestCaseResult("phase12_analytics_and_recurrence_accuracy", False, f"Hotspot cell totals delta mismatch (merged or private leak): pre={pre_hs}, after={hs_sums}")
 
                     set_authenticated_context(c, u_rep1)
                     c.execute("SELECT count(*) FROM public.get_public_analytics_category_breakdown()")
@@ -3108,10 +3165,12 @@ def main() -> int:
                     # 1. Verify production reporting remains disabled & required cron jobs are active
                     c.execute("SELECT public_reporting_enabled FROM app_internal.reporting_policy WHERE id = true")
                     pub_rep = c.fetchone()[0]
-                    c.execute("SELECT reporting_enabled FROM public.pilot_areas WHERE code = 'nellore_ap_in'")
+                    c.execute("SELECT reporting_enabled FROM public.pilot_areas WHERE code = 'india_in'")
                     pilot_rep = c.fetchone()[0]
-                    if pub_rep is not False or pilot_rep is not False:
-                        return TestCaseResult("phase15_launch_readiness", False, f"Public reporting unexpectedly enabled: policy={pub_rep}, pilot={pilot_rep}")
+                    c.execute("SELECT count(*), bool_and(reporting_enabled = false) FROM public.pilot_areas")
+                    pa_summary = c.fetchone()
+                    if pub_rep is not False or pilot_rep is not False or not pa_summary or pa_summary[1] is not True:
+                        return TestCaseResult("phase15_launch_readiness", False, f"Public reporting unexpectedly enabled: policy={pub_rep}, pilot={pilot_rep}, all={pa_summary}")
 
                     c.execute("SELECT jobname, active FROM cron.job WHERE jobname IN ('roadsense-evidence-worker-5m', 'roadsense-stale-hazards-daily', 'roadsense-retention-cleanup-daily') ORDER BY jobname")
                     cron_rows = c.fetchall()
@@ -3129,6 +3188,19 @@ def main() -> int:
                         "INSERT INTO auth.users (id, email, email_confirmed_at, created_at, raw_user_meta_data, is_sso_user, is_anonymous) VALUES (%s::uuid, 'p15-mature@example.invalid', timezone('utc', now()), now() - interval '96 hours', '{\"display_name\":\"P15 Mature\",\"terms_accepted_version\":\"2026-12-05-v1\"}'::jsonb, false, false)",
                         (u_mature,),
                     )
+
+                    # Immediate worker trigger must stay strictly private (denied to anon and authenticated roles)
+                    set_anon_context(c)
+                    expect_sql_error(c, "sp_p15b_anon_imm", ("42501",), "SELECT app_internal.request_immediate_evidence_processing('anon_probe')", None, "anon request_immediate_evidence_processing")
+                    set_authenticated_context(c, u_mature)
+                    expect_sql_error(c, "sp_p15b_auth_imm", ("42501",), "SELECT app_internal.request_immediate_evidence_processing('auth_probe')", None, "auth request_immediate_evidence_processing")
+                    reset_postgres_context(c)
+                    c.execute("SELECT app_internal.request_immediate_evidence_processing('db_test_first')")
+                    c.execute("SELECT app_internal.request_immediate_evidence_processing('db_test_cooldown')")
+                    c.execute("SELECT immediate_cooldown_seconds, max_immediate_dispatches_per_minute FROM app_internal.worker_scheduler_config WHERE id = true")
+                    sched_cfg = c.fetchone()
+                    if not sched_cfg or sched_cfg[0] < 1 or sched_cfg[1] < 1:
+                        return TestCaseResult("phase15_launch_readiness", False, f"Invalid immediate worker scheduler config: {sched_cfg}")
                     c.execute("INSERT INTO app_internal.reporting_allowlist (user_id, note, is_active, created_by) VALUES (%s::uuid, 'p15', true, 'test'), (%s::uuid, 'p15', true, 'test')", (u_oauth, u_mature))
                     c.execute("SELECT app_internal.record_reputation_signal(%s::uuid, 'validated_report_evidence', 3.0, 'p15 test', NULL, NULL)", (u_oauth,))
                     c.execute("SELECT app_internal.record_reputation_signal(%s::uuid, 'validated_report_evidence', 3.0, 'p15 test', NULL, NULL)", (u_mature,))

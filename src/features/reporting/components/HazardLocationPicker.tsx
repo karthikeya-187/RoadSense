@@ -17,32 +17,26 @@ import { Input } from "@/components/ui/Input";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import {
+  INDIA_CAMERA_CENTER,
+  INDIA_MAX_ZOOM,
+  INDIA_MIN_ZOOM,
+  INDIA_OVERVIEW_BOUNDS,
   LOW_ACCURACY_THRESHOLD_METERS,
-  NELLORE_DEFAULT_ZOOM,
-  NELLORE_MAX_ZOOM,
-  NELLORE_MIN_ZOOM,
   OPENFREEMAP_STYLES,
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
 } from "@/features/map/config/mapConfig";
 import { useBrowserGeolocation } from "@/features/map/hooks/useBrowserGeolocation";
 import type { BrowserLocationReading, MapThemeMode } from "@/features/map/types";
 import {
   buildAccuracyCircleFeatureCollection,
-  buildGeographicCircleFeatureCollection,
   formatCoordinates,
-  haversineDistanceMeters,
   isWebGLAvailable,
-  isWithinCoverageRadius,
 } from "@/features/map/utils/geo";
+import { isPointWithinIndiaCoverage } from "@/features/map/utils/indiaCoverage";
 import type { ReportLocationSource } from "@/features/reporting/types";
 import { useConnectivity } from "@/features/offline/hooks/useConnectivity";
 import { useTheme } from "@/hooks/useTheme";
 
-const SOURCE_COVERAGE = "reporting-pilot-coverage";
 const SOURCE_ACCURACY = "reporting-user-accuracy";
-const LAYER_COVERAGE_FILL = "reporting-pilot-coverage-fill";
-const LAYER_COVERAGE_LINE = "reporting-pilot-coverage-line";
 const LAYER_ACCURACY_FILL = "reporting-user-accuracy-fill";
 const LAYER_ACCURACY_LINE = "reporting-user-accuracy-line";
 
@@ -64,18 +58,12 @@ export interface SelectedReportLocation {
 
 interface HazardLocationPickerProps {
   value: SelectedReportLocation | null;
-  coverageCenterLat?: number;
-  coverageCenterLng?: number;
-  coverageRadiusMeters?: number;
   disabled?: boolean;
   onChange: (nextLocation: SelectedReportLocation) => void;
 }
 
 export function HazardLocationPicker({
   value,
-  coverageCenterLat = PILOT_COVERAGE_CENTER[1],
-  coverageCenterLng = PILOT_COVERAGE_CENTER[0],
-  coverageRadiusMeters = PILOT_COVERAGE_RADIUS_METERS,
   disabled = false,
   onChange,
 }: HazardLocationPickerProps) {
@@ -88,6 +76,7 @@ export function HazardLocationPicker({
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const appliedThemeRef = useRef<MapThemeMode>(resolvedTheme);
   const styleReadyRef = useRef(false);
+  const explicitLocateRequestedRef = useRef(false);
 
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
@@ -106,11 +95,11 @@ export function HazardLocationPicker({
   const manualLatText =
     editedCoords?.forKey === externalValueKey
       ? editedCoords.lat
-      : (value?.latitude ?? coverageCenterLat).toFixed(6);
+      : (value?.latitude ?? INDIA_CAMERA_CENTER[1]).toFixed(6);
   const manualLngText =
     editedCoords?.forKey === externalValueKey
       ? editedCoords.lng
-      : (value?.longitude ?? coverageCenterLng).toFixed(6);
+      : (value?.longitude ?? INDIA_CAMERA_CENTER[0]).toFixed(6);
 
   const setManualLatText = useCallback(
     (nextLat: string) => {
@@ -138,33 +127,19 @@ export function HazardLocationPicker({
   const latestDisabledRef = useRef(disabled);
   const latestThemeRef = useRef<MapThemeMode>(resolvedTheme);
   const onChangeRef = useRef(onChange);
-  const latestCoverageRef = useRef({
-    lat: coverageCenterLat,
-    lng: coverageCenterLng,
-    radius: coverageRadiusMeters,
-  });
 
   useEffect(() => {
     latestValueRef.current = value;
     latestDisabledRef.current = disabled;
     latestThemeRef.current = resolvedTheme;
     onChangeRef.current = onChange;
-    latestCoverageRef.current = {
-      lat: coverageCenterLat,
-      lng: coverageCenterLng,
-      radius: coverageRadiusMeters,
-    };
-  }, [
-    value,
-    disabled,
-    resolvedTheme,
-    onChange,
-    coverageCenterLat,
-    coverageCenterLng,
-    coverageRadiusMeters,
-  ]);
+  }, [value, disabled, resolvedTheme, onChange]);
 
   const handleLocated = useCallback((reading: BrowserLocationReading) => {
+    if (!explicitLocateRequestedRef.current && latestValueRef.current !== null) {
+      return;
+    }
+    explicitLocateRequestedRef.current = false;
     const next: SelectedReportLocation = {
       latitude: reading.latitude,
       longitude: reading.longitude,
@@ -181,7 +156,9 @@ export function HazardLocationPicker({
     });
   }, []);
 
-  const { locationState, requestLocation } = useBrowserGeolocation(handleLocated);
+  const { locationState, requestLocation } = useBrowserGeolocation(handleLocated, {
+    autoLocateIfGranted: true,
+  });
   const gpsReading = locationState.status === "granted" ? locationState.reading : null;
   const latestGpsRef = useRef(gpsReading);
   useEffect(() => {
@@ -190,40 +167,7 @@ export function HazardLocationPicker({
 
   const syncLayers = useCallback((map: maplibregl.Map, themeMode: MapThemeMode) => {
     const isDark = themeMode === "dark";
-    const cov = latestCoverageRef.current;
-    const coverageGeo = buildGeographicCircleFeatureCollection(cov.lng, cov.lat, cov.radius);
     const accuracyGeo = buildAccuracyCircleFeatureCollection(latestGpsRef.current);
-
-    if (!map.getSource(SOURCE_COVERAGE)) {
-      map.addSource(SOURCE_COVERAGE, { type: "geojson", data: coverageGeo });
-    } else {
-      void map.getSource<maplibregl.GeoJSONSource>(SOURCE_COVERAGE)?.setData(coverageGeo);
-    }
-
-    if (!map.getLayer(LAYER_COVERAGE_FILL)) {
-      map.addLayer({
-        id: LAYER_COVERAGE_FILL,
-        type: "fill",
-        source: SOURCE_COVERAGE,
-        paint: {
-          "fill-color": isDark ? "#93B4DE" : "#142E4C",
-          "fill-opacity": isDark ? 0.05 : 0.035,
-        },
-      });
-    }
-    if (!map.getLayer(LAYER_COVERAGE_LINE)) {
-      map.addLayer({
-        id: LAYER_COVERAGE_LINE,
-        type: "line",
-        source: SOURCE_COVERAGE,
-        paint: {
-          "line-color": isDark ? "#93B4DE" : "#142E4C",
-          "line-width": 1.75,
-          "line-dasharray": [4, 3],
-          "line-opacity": 0.75,
-        },
-      });
-    }
 
     if (!map.getSource(SOURCE_ACCURACY)) {
       map.addSource(SOURCE_ACCURACY, { type: "geojson", data: accuracyGeo });
@@ -288,18 +232,25 @@ export function HazardLocationPicker({
     const initTheme = latestThemeRef.current;
     appliedThemeRef.current = initTheme;
     const initKey = `${reloadNonce}:${initTheme}`;
-    const startLng = latestValueRef.current?.longitude ?? latestCoverageRef.current.lng;
-    const startLat = latestValueRef.current?.latitude ?? latestCoverageRef.current.lat;
-
+    const startLng = latestValueRef.current?.longitude ?? INDIA_CAMERA_CENTER[0];
+    const startLat = latestValueRef.current?.latitude ?? INDIA_CAMERA_CENTER[1];
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
         container,
         style: OPENFREEMAP_STYLES[initTheme],
         center: [startLng, startLat],
-        zoom: NELLORE_DEFAULT_ZOOM + 1,
-        minZoom: NELLORE_MIN_ZOOM,
-        maxZoom: NELLORE_MAX_ZOOM,
+        ...(latestValueRef.current
+          ? { zoom: 15 }
+          : {
+              bounds: [
+                [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+                [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+              ],
+              fitBoundsOptions: { padding: 14 },
+            }),
+        minZoom: INDIA_MIN_ZOOM,
+        maxZoom: INDIA_MAX_ZOOM,
         attributionControl: false,
       });
     } catch {
@@ -320,24 +271,33 @@ export function HazardLocationPicker({
     );
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
-    const marker = new maplibregl.Marker({
-      draggable: !latestDisabledRef.current,
-      color: initTheme === "dark" ? "#F87171" : "#DC2626",
-    })
-      .setLngLat([startLng, startLat])
-      .addTo(map);
-    markerRef.current = marker;
+    const ensureOrMoveMarker = (lng: number, lat: number) => {
+      if (!markerRef.current) {
+        const created = new maplibregl.Marker({
+          draggable: !latestDisabledRef.current,
+          color: initTheme === "dark" ? "#F87171" : "#DC2626",
+        })
+          .setLngLat([lng, lat])
+          .addTo(map);
+        created.on("dragend", () => {
+          const pos = created.getLngLat();
+          commitManualCoordinateSelection(pos.lat, pos.lng);
+        });
+        markerRef.current = created;
+      } else {
+        markerRef.current.setLngLat([lng, lat]);
+      }
+    };
 
-    marker.on("dragend", () => {
-      const pos = marker.getLngLat();
-      commitManualCoordinateSelection(pos.lat, pos.lng);
-    });
+    if (latestValueRef.current) {
+      ensureOrMoveMarker(startLng, startLat);
+    }
 
     map.on("click", (event: maplibregl.MapMouseEvent) => {
       if (latestDisabledRef.current) {
         return;
       }
-      marker.setLngLat(event.lngLat);
+      ensureOrMoveMarker(event.lngLat.lng, event.lngLat.lat);
       commitManualCoordinateSelection(event.lngLat.lat, event.lngLat.lng);
     });
 
@@ -364,7 +324,7 @@ export function HazardLocationPicker({
 
     return () => {
       resizeObserver?.disconnect();
-      marker.remove();
+      markerRef.current?.remove();
       markerRef.current = null;
       mapRef.current = null;
       styleReadyRef.current = false;
@@ -395,15 +355,32 @@ export function HazardLocationPicker({
 
   // Sync marker position and draggable state when external props change
   useEffect(() => {
-    const marker = markerRef.current;
-    if (!marker) {
+    const map = mapRef.current;
+    if (!map) {
       return;
     }
-    marker.setDraggable(!disabled);
-    if (value) {
-      marker.setLngLat([value.longitude, value.latitude]);
+    if (!value) {
+      markerRef.current?.remove();
+      markerRef.current = null;
+      return;
     }
-  }, [value, disabled]);
+    if (!markerRef.current) {
+      const created = new maplibregl.Marker({
+        draggable: !disabled,
+        color: resolvedTheme === "dark" ? "#F87171" : "#DC2626",
+      })
+        .setLngLat([value.longitude, value.latitude])
+        .addTo(map);
+      created.on("dragend", () => {
+        const pos = created.getLngLat();
+        commitManualCoordinateSelection(pos.lat, pos.lng);
+      });
+      markerRef.current = created;
+      return;
+    }
+    markerRef.current.setDraggable(!disabled);
+    markerRef.current.setLngLat([value.longitude, value.latitude]);
+  }, [value, disabled, resolvedTheme, commitManualCoordinateSelection]);
 
   // Sync GPS accuracy circle
   useEffect(() => {
@@ -422,24 +399,8 @@ export function HazardLocationPicker({
 
   const pinLat = value?.latitude ?? null;
   const pinLng = value?.longitude ?? null;
-  const distanceKm =
-    pinLat !== null && pinLng !== null
-      ? Number(
-          (
-            haversineDistanceMeters(pinLng, pinLat, coverageCenterLng, coverageCenterLat) / 1000
-          ).toFixed(2),
-        )
-      : null;
   const isInsideCoverage =
-    pinLat !== null && pinLng !== null
-      ? isWithinCoverageRadius(
-          pinLng,
-          pinLat,
-          coverageCenterLng,
-          coverageCenterLat,
-          coverageRadiusMeters,
-        )
-      : false;
+    pinLat !== null && pinLng !== null ? isPointWithinIndiaCoverage(pinLng, pinLat) : false;
 
   const handleApplyNumericCoordinates = () => {
     const parsedLat = Number.parseFloat(manualLatText);
@@ -458,23 +419,17 @@ export function HazardLocationPicker({
     mapRef.current?.flyTo({ center: [parsedLng, parsedLat], zoom: 16, duration: 400 });
   };
 
-  const handleResetToCenter = () => {
-    if (disabled) {
-      return;
-    }
-    setEditedCoords(null);
-    onChange({
-      latitude: coverageCenterLat,
-      longitude: coverageCenterLng,
-      locationSource: "manual_pin",
-      gpsAccuracyMeters: null,
-      clientCapturedAt: new Date().toISOString(),
-    });
-    mapRef.current?.flyTo({
-      center: [coverageCenterLng, coverageCenterLat],
-      zoom: NELLORE_DEFAULT_ZOOM,
-      duration: 500,
-    });
+  const handleResetIndiaView = () => {
+    mapRef.current?.fitBounds(
+      [
+        [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+        [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+      ],
+      {
+        padding: 14,
+        duration: 500,
+      },
+    );
   };
 
   return (
@@ -485,7 +440,10 @@ export function HazardLocationPicker({
           variant="outline"
           size="md"
           disabled={disabled || locationState.status === "locating"}
-          onClick={requestLocation}
+          onClick={() => {
+            explicitLocateRequestedRef.current = true;
+            requestLocation();
+          }}
         >
           <LocateFixed className="h-4 w-4" aria-hidden="true" />
           <span>
@@ -495,15 +453,9 @@ export function HazardLocationPicker({
           </span>
         </Button>
 
-        <Button
-          type="button"
-          variant="secondary"
-          size="md"
-          disabled={disabled}
-          onClick={handleResetToCenter}
-        >
+        <Button type="button" variant="secondary" size="md" onClick={handleResetIndiaView}>
           <MapPin className="h-4 w-4" aria-hidden="true" />
-          <span>{t("report.location.centerNellore")}</span>
+          <span>{t("report.location.resetIndiaView")}</span>
         </Button>
       </div>
 
@@ -527,7 +479,7 @@ export function HazardLocationPicker({
           />
 
           {!isLoaded && !hasStyleError ? (
-            <div className="pointer-events-none absolute top-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+            <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
               <LoadingIndicator label={t("map.loading.tiles")} />
             </div>
           ) : null}
@@ -673,8 +625,8 @@ export function HazardLocationPicker({
                 variant={isInsideCoverage ? "verified_repair" : "hazard"}
                 label={
                   isInsideCoverage
-                    ? t("report.location.insideCoverageBadge", { km: distanceKm ?? 0 })
-                    : t("report.location.outsideCoverageBadge", { km: distanceKm ?? 0 })
+                    ? t("report.location.insideIndiaBadge")
+                    : t("report.location.outsideIndiaBadge")
                 }
               />
               <StatusIndicator
@@ -706,9 +658,7 @@ export function HazardLocationPicker({
 
           {!isInsideCoverage ? (
             <p role="alert" className="font-medium text-hazard-text">
-              {t("report.location.outsideCoverageError", {
-                radiusKm: Math.round(coverageRadiusMeters / 1000),
-              })}
+              {t("report.location.outsideIndiaError")}
             </p>
           ) : null}
         </div>

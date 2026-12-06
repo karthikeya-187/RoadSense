@@ -3,14 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  PILOT_COVERAGE_CENTER,
-  PILOT_COVERAGE_RADIUS_METERS,
-} from "@/features/map/config/mapConfig";
-import {
-  buildGeographicCircleFeatureCollection,
-  isWithinCoverageRadius,
-} from "@/features/map/utils/geo";
+import { INDIA_CAMERA_CENTER } from "@/features/map/config/mapConfig";
+import { isPointWithinIndiaCoverage } from "@/features/map/utils/indiaCoverage";
 import {
   ImageProcessingError,
   MAX_RAW_UPLOAD_SOURCE_BYTES,
@@ -94,11 +88,11 @@ const ELIGIBLE_PILOT = {
   isEligible: true,
   eligibilityReason: "allowlisted",
   pilotAreaId: "4e807895-748d-474a-8c3a-e54e692dab58",
-  pilotAreaCode: "nellore_ap_in",
-  coverageMode: "radius",
-  coverageCenterLatitude: PILOT_COVERAGE_CENTER[1],
-  coverageCenterLongitude: PILOT_COVERAGE_CENTER[0],
-  coverageRadiusMeters: PILOT_COVERAGE_RADIUS_METERS,
+  pilotAreaCode: "india_in",
+  coverageMode: "verified_polygon",
+  coverageCenterLatitude: INDIA_CAMERA_CENTER[1],
+  coverageCenterLongitude: INDIA_CAMERA_CENTER[0],
+  coverageRadiusMeters: 0,
   publicReportingEnabled: false,
   maxReportsPerHour: 5,
   maxReportsPerDay: 20,
@@ -182,38 +176,37 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
     }
   });
 
-  it("enforces Nellore 10 km pilot coverage geometry accurately", () => {
-    expect(
-      isWithinCoverageRadius(
-        PILOT_COVERAGE_CENTER[0],
-        PILOT_COVERAGE_CENTER[1],
-        PILOT_COVERAGE_CENTER[0],
-        PILOT_COVERAGE_CENTER[1],
-        PILOT_COVERAGE_RADIUS_METERS,
-      ),
-    ).toBe(true);
+  it("enforces nationwide India MultiPolygon coverage (non-rectangle boundary across Indian states & islands)", () => {
+    const indianCities: ReadonlyArray<[string, number, number]> = [
+      ["Nellore", 79.9874, 14.4494],
+      ["Chennai", 80.2707, 13.0827],
+      ["Bengaluru", 77.5946, 12.9716],
+      ["Mumbai", 72.8777, 19.076],
+      ["New Delhi", 77.209, 28.6139],
+      ["Guwahati", 91.7362, 26.1445],
+      ["Srinagar", 74.7973, 34.0837],
+      ["Rameswaram", 79.3129, 9.2876],
+      ["Port Blair", 92.7265, 11.6234],
+      ["Kavaratti", 72.6358, 10.5593],
+    ];
+    for (const [label, lng, lat] of indianCities) {
+      expect(isPointWithinIndiaCoverage(lng, lat), `${label} should be inside India`).toBe(true);
+    }
 
-    // Chennai (~155 km south) stays outside pilot radius
-    expect(
-      isWithinCoverageRadius(
-        80.2707,
-        13.0827,
-        PILOT_COVERAGE_CENTER[0],
-        PILOT_COVERAGE_CENTER[1],
-        PILOT_COVERAGE_RADIUS_METERS,
-      ),
-    ).toBe(false);
-
-    const polygon = buildGeographicCircleFeatureCollection(
-      PILOT_COVERAGE_CENTER[0],
-      PILOT_COVERAGE_CENTER[1],
-      PILOT_COVERAGE_RADIUS_METERS,
-    );
-    expect(polygon.features).toHaveLength(1);
-    expect(polygon.features[0]?.geometry.coordinates[0]?.length).toBeGreaterThan(30);
+    // Foreign locations INSIDE the coarse India bounding rectangle must be rejected
+    const foreignCitiesInBbox: ReadonlyArray<[string, number, number]> = [
+      ["Lahore, Pakistan", 74.3587, 31.5204],
+      ["Dhaka, Bangladesh", 90.4125, 23.8103],
+      ["Kathmandu, Nepal", 85.324, 27.7172],
+      ["Colombo, Sri Lanka", 79.8612, 6.9271],
+      ["Thimphu, Bhutan", 89.639, 27.4728],
+    ];
+    for (const [label, lng, lat] of foreignCitiesInBbox) {
+      expect(isPointWithinIndiaCoverage(lng, lat), `${label} must stay outside India`).toBe(false);
+    }
   });
 
-  it("shows pilot restriction banner and blocks submission when account is not allowlisted", async () => {
+  it("shows pre-launch restriction banner and blocks submission when account is not allowlisted", async () => {
     mockFetchEligibility.mockResolvedValueOnce({
       ok: true,
       data: { ...ELIGIBLE_PILOT, isEligible: false, eligibilityReason: "pilot_restricted" },
@@ -224,7 +217,7 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
     renderWithProviders("/report");
 
     expect(
-      await screen.findByText("Pilot reporting access is currently restricted"),
+      await screen.findByText("Pre-launch reporting access is currently limited"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Submit Hazard Report" })).toBeDisabled();
   });
@@ -233,7 +226,7 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
     const user = userEvent.setup();
     renderWithProviders("/report");
 
-    await screen.findByText(/Pilot test account active/i);
+    await screen.findByText(/Account active for pre-launch hazard submissions anywhere in India/i);
     expect(screen.queryByRole("button", { name: /Analyze photograph/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Optional Local AI Screening/i)).not.toBeInTheDocument();
 
@@ -312,7 +305,7 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
 
     expect(await screen.findByText("Pothole")).toBeInTheDocument();
     expect(screen.getByText("Held Private")).toBeInTheDocument();
-    expect(screen.getByText("Queued as new private candidate")).toBeInTheDocument();
+    expect(screen.getByText("Report received")).toBeInTheDocument();
     expect(screen.getByText(/Trunk Road North/)).toBeInTheDocument();
 
     // Preview image is NOT eagerly downloaded on list load
@@ -430,8 +423,9 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
 
     renderWithProviders(`/my-reports/${baseReport.reportId}`);
 
-    expect(await screen.findByText("Grouping check incomplete")).toBeInTheDocument();
-    expect(screen.getByText("Private (flagged or pending verification)")).toBeInTheDocument();
+    expect(await screen.findByText("Nearby check incomplete")).toBeInTheDocument();
+    expect(screen.getByText("Private (checking or held)")).toBeInTheDocument();
+    expect(screen.queryByText(baseReport.reportId)).not.toBeInTheDocument();
 
     const retryBtn = screen.getByRole("button", { name: "Retry matching check" });
     await user.click(retryBtn);
@@ -441,7 +435,112 @@ describe("Phase 6 Hazard Reporting, Validation, and My Reports", () => {
     await waitFor(() => {
       expect(mockRetryMatching).toHaveBeenCalledTimes(2);
     });
-    expect(await screen.findByText("Queued for duplicate review")).toBeInTheDocument();
+    expect(await screen.findByText("Checking nearby reports")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry matching check" })).not.toBeInTheDocument();
+  });
+
+  it("automatically polls pending report evidence and stops cleanly once processing completes or component unmounts", async () => {
+    vi.useFakeTimers();
+    try {
+      const pendingReport: MyHazardReportRecord = {
+        reportId: "33333333-3333-4333-8333-333333333333",
+        categoryId: SAMPLE_CATEGORIES[0]!.id,
+        categoryCode: "pothole",
+        categoryTranslationKey: "hazards.categories.pothole",
+        categoryNameEn: "Pothole",
+        categoryNameTe: "రహదారి గుంత",
+        pilotAreaId: "4e807895-748d-474a-8c3a-e54e692dab58",
+        pilotAreaCode: "india_in",
+        reportedLatitude: 17.385,
+        reportedLongitude: 78.4867,
+        locationSource: "browser_gps",
+        gpsAccuracyMeters: 12,
+        description: "Test highway defect",
+        landmarkNote: null,
+        submissionState: "submitted",
+        moderationState: "pending_review",
+        matchingStatus: "candidate_created",
+        matchingEvaluatedAt: "2026-12-06T08:00:00Z",
+        evidenceAssessmentStatus: "pending_processing",
+        evidenceAssessmentReasons: ["fingerprint_pending"],
+        evidenceAssessedAt: null,
+        evidenceProcessingStatus: "pending",
+        hazardId: null,
+        linkedPublicHazardId: null,
+        submittedAt: "2026-12-06T08:00:00Z",
+        createdAt: "2026-12-06T07:59:55Z",
+        imageId: "44444444-4444-4444-8444-444444444444",
+        storageBucket: "private-evidence-originals",
+        storageObjectPath: "user-1/33333333-3333-4333-8333-333333333333/test.webp",
+        mimeType: "image/webp",
+        fileSizeBytes: 12000,
+        widthPx: 640,
+        heightPx: 480,
+        privacyStatus: "unprocessed",
+        validationStatus: "pending",
+        exifStripped: true,
+        captureSource: "camera_capture",
+        totalCount: 1,
+      };
+
+      const completedReport: MyHazardReportRecord = {
+        ...pendingReport,
+        moderationState: "published",
+        evidenceProcessingStatus: "processed",
+        evidenceAssessmentStatus: "evidence_validated",
+        evidenceAssessmentReasons: [],
+        evidenceAssessedAt: "2026-12-06T08:00:04Z",
+        linkedPublicHazardId: "55555555-5555-4555-8555-555555555555",
+      };
+
+      mockCreateSignedUrl.mockResolvedValue("https://example.invalid/signed.webp");
+      mockFetchMyReportDetail
+        .mockResolvedValueOnce({
+          ok: true,
+          errorCode: null,
+          errorMessage: null,
+          data: pendingReport,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          errorCode: null,
+          errorMessage: null,
+          data: completedReport,
+        });
+
+      const view = renderWithProviders(`/my-reports/${pendingReport.reportId}`);
+      await vi.waitFor(() => {
+        expect(screen.getByText("Checking your report")).toBeInTheDocument();
+      });
+      expect(mockFetchMyReportDetail).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(3100);
+      await vi.waitFor(() => {
+        expect(screen.getByText("Evidence checked")).toBeInTheDocument();
+      });
+      expect(mockFetchMyReportDetail).toHaveBeenCalledTimes(2);
+
+      // Polling must stop completely once processed (no further calls on timer advance)
+      await vi.advanceTimersByTimeAsync(15000);
+      expect(mockFetchMyReportDetail).toHaveBeenCalledTimes(2);
+
+      // Verify clean unmount cancels any active pending timer
+      mockFetchMyReportDetail.mockResolvedValue({
+        ok: true,
+        errorCode: null,
+        errorMessage: null,
+        data: pendingReport,
+      });
+      view.unmount();
+      const view2 = renderWithProviders(`/my-reports/${pendingReport.reportId}`);
+      await vi.waitFor(() => {
+        expect(mockFetchMyReportDetail).toHaveBeenCalledTimes(3);
+      });
+      view2.unmount();
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(mockFetchMyReportDetail).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

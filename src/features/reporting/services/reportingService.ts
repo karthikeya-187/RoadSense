@@ -50,6 +50,8 @@ export function classifyReportingError(rawMessage: string | undefined): {
     return { code: "pilot_restricted", message: msg };
   }
   if (
+    lower.includes("outside supported india coverage") ||
+    lower.includes("india coverage") ||
     lower.includes("outside the nellore pilot coverage radius") ||
     lower.includes("outside the verified pilot")
   ) {

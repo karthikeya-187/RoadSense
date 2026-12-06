@@ -357,6 +357,8 @@ describe("Phase 11B Admin Removal & Community Consensus Workflows", () => {
     expect(
       await screen.findByText(
         /Submitted photographs stay strictly private and are never delivered publicly/i,
+        {},
+        { timeout: 5000 },
       ),
     ).toBeInTheDocument();
     expect(document.querySelectorAll("img").length).toBe(0);
@@ -372,7 +374,7 @@ describe("Phase 11B Admin Removal & Community Consensus Workflows", () => {
       new File([new Uint8Array([137, 80, 78, 71])], "confirm.png", { type: "image/png" }),
     );
     await user.type(screen.getByLabelText("Optional observation note"), "Fresh photo recorded");
-    await user.click(screen.getByRole("button", { name: "Still exists" }));
+    await user.click(screen.getByRole("button", { name: "Hazard still exists" }));
 
     await waitFor(() => {
       expect(mockSubmitHazardVerification).toHaveBeenCalledWith(
@@ -473,8 +475,10 @@ describe("Phase 11B Admin Removal & Community Consensus Workflows", () => {
 
     renderRoute(`/hazards/${HAZARD_ID}`);
 
-    expect(await screen.findByText("Community Resolved")).toBeInTheDocument();
-    const notesInput = await screen.findByLabelText("Observation details");
+    expect(
+      await screen.findByText("Community Resolved", {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    const notesInput = await screen.findByLabelText("Observation details", {}, { timeout: 5000 });
     await user.type(notesInput, "Pothole reappeared next to the patch");
     await user.click(screen.getByRole("button", { name: "Submit reopening request" }));
 

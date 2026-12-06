@@ -14,7 +14,7 @@ import { ROUTE_PATHS } from "@/config/routes";
 import { HazardStatusBadge } from "@/features/map/components/HazardStatusBadge";
 import {
   FALLBACK_CATEGORY_TRANSLATION_KEYS,
-  NELLORE_CAMERA_CENTER,
+  INDIA_OVERVIEW_BOUNDS,
 } from "@/features/map/config/mapConfig";
 import {
   fetchHazardCategories,
@@ -29,13 +29,6 @@ import type {
 
 type RepairDirectoryFilter =
   "all_repair" | "repair_reported" | "awaiting_verification" | "repair_verified" | "reopened";
-
-const NELLORE_REPAIR_QUERY_BBOX = {
-  minLng: NELLORE_CAMERA_CENTER[0] - 0.14,
-  minLat: NELLORE_CAMERA_CENTER[1] - 0.14,
-  maxLng: NELLORE_CAMERA_CENTER[0] + 0.14,
-  maxLat: NELLORE_CAMERA_CENTER[1] + 0.14,
-};
 
 const REPAIR_TRACKED_STATUSES = new Set<PublicHazardLifecycleStatus>([
   "repair_reported",
@@ -73,7 +66,7 @@ export function RepairsPage() {
       const [catRes, hazardRes] = await Promise.all([
         fetchHazardCategories(),
         fetchPublishedHazardsInBbox({
-          bounds: NELLORE_REPAIR_QUERY_BBOX,
+          bounds: INDIA_OVERVIEW_BOUNDS,
           categoryId: null,
           lifecycleStatus: filter === "all_repair" ? "all" : filter,
         }),

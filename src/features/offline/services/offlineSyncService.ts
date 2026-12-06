@@ -1,5 +1,5 @@
 import { getLazySupabaseClient } from "@/features/auth/services/authService";
-import { isWithinCoverageRadius } from "@/features/map/utils/geo";
+import { isPointWithinIndiaCoverage } from "@/features/map/utils/indiaCoverage";
 import {
   deleteOfflineDraftForUser,
   getOfflineDraftForUser,
@@ -171,15 +171,9 @@ export async function syncOfflineDraftById(params: {
   if (
     draft.latitude !== null &&
     draft.longitude !== null &&
-    !isWithinCoverageRadius(
-      draft.longitude,
-      draft.latitude,
-      eligibility.coverageCenterLongitude,
-      eligibility.coverageCenterLatitude,
-      eligibility.coverageRadiusMeters,
-    )
+    !isPointWithinIndiaCoverage(draft.longitude, draft.latitude)
   ) {
-    const msg = "Saved location lies outside the active Nellore pilot coverage zone.";
+    const msg = "Saved location lies outside supported India coverage boundaries.";
     await updateOfflineDraftSyncState(draftId, expectedUserId, {
       syncStatus: "failed",
       lastSyncErrorCode: "out_of_coverage",

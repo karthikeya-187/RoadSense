@@ -32,6 +32,8 @@ import {
 } from "@/features/reporting/utils/reportStatus";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EVIDENCE_POLL_INTERVAL_MS = 3000;
+const MAX_EVIDENCE_POLL_ATTEMPTS = 12;
 
 export function MyReportDetailPage() {
   const { reportId } = useParams<{ reportId: string }>();
@@ -51,6 +53,10 @@ export function MyReportDetailPage() {
     signedImageUrl: string | null;
   } | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [pollState, setPollState] = useState<{ forId: string; count: number }>({
+    forId: reportId ?? "",
+    count: 0,
+  });
   const [isImageLoading, setIsImageLoading] = useState(false);
   const [isRetryingMatching, setIsRetryingMatching] = useState(false);
   const [retryMatchingError, setRetryMatchingError] = useState<string | null>(null);
@@ -63,6 +69,50 @@ export function MyReportDetailPage() {
   const report = activeData?.report ?? null;
   const errorText = activeData?.errorText ?? null;
   const signedImageUrl = activeData?.signedImageUrl ?? null;
+
+  const currentPollCount = pollState.forId === (reportId ?? "") ? pollState.count : 0;
+  const isEvidencePending =
+    report !== null &&
+    (report.evidenceProcessingStatus === "pending" ||
+      report.evidenceProcessingStatus === "processing");
+  const isAutoPolling =
+    Boolean(reportId) &&
+    isValidReportId &&
+    isEvidencePending &&
+    currentPollCount < MAX_EVIDENCE_POLL_ATTEMPTS;
+
+  useEffect(() => {
+    if (!reportId || !isAutoPolling) {
+      return;
+    }
+    let active = true;
+    const timerId = window.setTimeout(() => {
+      void (async () => {
+        const result = await fetchMyReportDetail(reportId);
+        if (!active) {
+          return;
+        }
+        if (!result.ok || !result.data) {
+          setPollState({ forId: reportId, count: MAX_EVIDENCE_POLL_ATTEMPTS });
+          return;
+        }
+        setFetchedState((prev) =>
+          prev && prev.forId === reportId
+            ? { ...prev, report: result.data, errorText: null }
+            : prev,
+        );
+        setPollState((prev) => ({
+          forId: reportId,
+          count: prev.forId === reportId ? prev.count + 1 : 1,
+        }));
+      })();
+    }, EVIDENCE_POLL_INTERVAL_MS);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timerId);
+    };
+  }, [reportId, isAutoPolling, currentPollCount]);
 
   useEffect(() => {
     if (!reportId || !isValidReportId) {
@@ -115,8 +165,9 @@ export function MyReportDetailPage() {
   const handleRetryDetail = useCallback(() => {
     setFetchedState(null);
     setRetryMatchingError(null);
+    setPollState({ forId: reportId ?? "", count: 0 });
     setRefreshNonce((n) => n + 1);
-  }, []);
+  }, [reportId]);
 
   const handleRetryMatching = async () => {
     if (!report || isRetryingMatching) {
@@ -263,30 +314,35 @@ export function MyReportDetailPage() {
             </div>
           )}
 
-          <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-              <dt className="text-muted">{t("report.photo.dimensionsLabel")}</dt>
-              <dd className="font-medium text-foreground tabular-nums">
-                {report.widthPx && report.heightPx
-                  ? `${report.widthPx} x ${report.heightPx} px`
-                  : t("map.details.unavailable")}
-              </dd>
-            </div>
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-              <dt className="text-muted">{t("myReports.detail.fileSizeLabel")}</dt>
-              <dd className="font-medium text-foreground tabular-nums">
-                {report.fileSizeBytes !== null
-                  ? `${Math.round(report.fileSizeBytes / 1024)} KB`
-                  : t("map.details.unavailable")}
-              </dd>
-            </div>
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
-              <dt className="text-muted">{t("myReports.detail.processingLabel")}</dt>
-              <dd className="font-medium text-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-subtle/30 p-3 text-xs">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-muted">{t("myReports.detail.processingLabel")}</span>
+              <span className="font-medium text-foreground">
                 {t(`myReports.processingStates.${report.evidenceProcessingStatus}`)}
-              </dd>
+              </span>
+              {report.widthPx && report.heightPx ? (
+                <span className="text-muted tabular-nums">
+                  {report.widthPx} x {report.heightPx} px
+                  {report.fileSizeBytes !== null
+                    ? ` (${Math.round(report.fileSizeBytes / 1024)} KB)`
+                    : ""}
+                </span>
+              ) : null}
             </div>
-          </dl>
+            <div className="flex items-center gap-2">
+              {isAutoPolling ? (
+                <LoadingIndicator label={t("myReports.detail.autoRefreshing")} />
+              ) : isEvidencePending ? (
+                <Button type="button" variant="outline" size="sm" onClick={handleRetryDetail}>
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("myReports.actions.refreshStatus")}</span>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {isEvidencePending && !isAutoPolling ? (
+            <p className="text-xs text-muted">{t("myReports.detail.fallbackCheckNote")}</p>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -296,10 +352,6 @@ export function MyReportDetailPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-xs">
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <dt className="text-muted">{t("myReports.detail.referenceIdLabel")}</dt>
-              <dd className="font-mono text-foreground">{report.reportId}</dd>
-            </div>
             <div>
               <dt className="text-muted">{t("myReports.detail.coordinatesLabel")}</dt>
               <dd className="font-mono text-foreground tabular-nums">

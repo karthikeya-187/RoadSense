@@ -59,13 +59,6 @@ export function MapLegendPanel({ pilotMetadata }: MapLegendPanelProps) {
             />
             <span className="text-foreground">{t("map.legend.userLocation")}</span>
           </li>
-          <li className="flex items-center gap-2 sm:col-span-2">
-            <span
-              className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-dashed border-accent bg-accent/10"
-              aria-hidden="true"
-            />
-            <span className="text-foreground">{t("map.legend.pilotCoverageArea")}</span>
-          </li>
         </ul>
 
         <div className="flex items-start gap-2 rounded-[6px] border border-border bg-subtle/40 p-2.5 leading-relaxed">

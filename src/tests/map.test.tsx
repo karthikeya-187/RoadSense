@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "@/app/router";
 import {
+  INDIA_CAMERA_CENTER,
   MAX_BBOX_SPAN_DEGREES,
-  NELLORE_CAMERA_CENTER,
   OPENFREEMAP_STYLES,
 } from "@/features/map/config/mapConfig";
 import { useBrowserGeolocation } from "@/features/map/hooks/useBrowserGeolocation";
@@ -78,16 +78,16 @@ const ISOLATED_TEST_CATEGORIES: HazardCategoryRow[] = [
 
 const ISOLATED_PILOT_META: PilotCoverageMetadata = {
   id: "33333333-3333-3333-3333-333333333333",
-  code: "nellore_ap_in",
-  nameEn: "Nellore",
-  nameTe: "నెల్లూరు",
+  code: "india_in",
+  nameEn: "India",
+  nameTe: "భారతదేశం",
   isActive: true,
   reportingEnabled: false,
-  boundaryEnforcementActive: false,
-  coverageMode: "radius",
-  coverageCenterLat: 14.4493717,
-  coverageCenterLng: 79.9873763,
-  coverageRadiusMeters: 10000,
+  boundaryEnforcementActive: true,
+  coverageMode: "verified_polygon",
+  coverageCenterLat: INDIA_CAMERA_CENTER[1],
+  coverageCenterLng: INDIA_CAMERA_CENTER[0],
+  coverageRadiusMeters: 0,
 };
 
 const ISOLATED_HAZARD_FIXTURES: PublishedHazardMapRecord[] = [
@@ -199,8 +199,8 @@ describe("Phase 5 Interactive Hazard Map", () => {
   });
 
   it("enforces [longitude, latitude] ordering, safe bbox clamping, and GeoJSON fixture serialization", () => {
-    expect(NELLORE_CAMERA_CENTER[0]).toBeGreaterThan(79);
-    expect(NELLORE_CAMERA_CENTER[1]).toBeLessThan(15);
+    expect(INDIA_CAMERA_CENTER[0]).toBeGreaterThan(78);
+    expect(INDIA_CAMERA_CENTER[1]).toBeGreaterThan(20);
     expect(OPENFREEMAP_STYLES.light).toBe("https://tiles.openfreemap.org/styles/liberty");
     expect(OPENFREEMAP_STYLES.dark).toBe("https://tiles.openfreemap.org/styles/fiord");
 
@@ -223,14 +223,13 @@ describe("Phase 5 Interactive Hazard Map", () => {
       accuracyMeters: 120,
       capturedAt: "2026-12-03T07:00:00Z",
       isLowAccuracy: false,
-      approximateDistanceFromNelloreKm: 0,
-      outsideReferenceRadius: false,
+      withinIndiaCoverage: true,
     });
     expect(accuracyPoly.features).toHaveLength(1);
     expect(accuracyPoly.features[0]?.geometry.coordinates[0]?.length).toBeGreaterThan(10);
   });
 
-  it("displays an honest empty map state when no published hazards exist in Nellore", async () => {
+  it("displays an honest empty map state across India coverage when no published hazards match", async () => {
     mockFetchPublishedHazardsInBbox.mockResolvedValue({
       ok: true,
       data: { hazards: [], totalMatching: 0, isTruncated: false },
@@ -249,9 +248,7 @@ describe("Phase 5 Interactive Hazard Map", () => {
       ).length,
     ).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getByText(
-        /Official Nellore municipal corporation boundary verification remains pending/i,
-      ),
+      screen.getByText(/Nationwide India coverage is active using a verified national boundary/i),
     ).toBeInTheDocument();
   });
 
@@ -300,14 +297,19 @@ describe("Phase 5 Interactive Hazard Map", () => {
       await screen.findByText(/Result limit reached: displaying 3 of 510 matching records/i),
     ).toBeInTheDocument();
 
-    // Select a stale fixture item and verify honest 'Unavailable' and stale disclaimer render cleanly
+    // Select a stale fixture item and verify omitted null metrics, no advisory score, stale notice, and visible disabled verification controls
     await user.click(screen.getByRole("button", { name: /Road crack/i }));
     expect(
       screen.getByText(
         "Marked stale due to age or inactivity. Do not treat stale records as currently confirmed active hazards.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Unavailable").length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText("Unavailable")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Advisory evidence score/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText("3 of 2 confirmations").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("button", { name: "Hazard still exists" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Report incorrect information" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Report a Repair" })).toBeDisabled();
 
     // Filter to Pothole category and repair_verified status
     await user.selectOptions(
@@ -360,7 +362,7 @@ describe("Phase 5 Interactive Hazard Map", () => {
       reason: "permission_denied",
     });
 
-    // Test granted low-accuracy reading far from Nellore without persisting anything
+    // Test granted low-accuracy reading in Hyderabad (inside India coverage) without persisting anything
     getCurrentPosition.mockImplementationOnce((success) => {
       success({
         coords: {
@@ -383,7 +385,7 @@ describe("Phase 5 Interactive Hazard Map", () => {
     expect(result.current.locationState.status).toBe("granted");
     if (result.current.locationState.status === "granted") {
       expect(result.current.locationState.reading.isLowAccuracy).toBe(true);
-      expect(result.current.locationState.reading.outsideReferenceRadius).toBe(true);
+      expect(result.current.locationState.reading.withinIndiaCoverage).toBe(true);
     }
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);

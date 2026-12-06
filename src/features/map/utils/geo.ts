@@ -85,17 +85,7 @@ export function buildHazardsFeatureCollection(
   };
 }
 
-export function isWithinCoverageRadius(
-  longitude: number,
-  latitude: number,
-  centerLongitude: number,
-  centerLatitude: number,
-  radiusMeters: number,
-): boolean {
-  return (
-    haversineDistanceMeters(longitude, latitude, centerLongitude, centerLatitude) <= radiusMeters
-  );
-}
+export { isPointWithinIndiaCoverage } from "@/features/map/utils/indiaCoverage";
 
 export function buildPointFeatureCollection(
   longitude: number,

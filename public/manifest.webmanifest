@@ -1,7 +1,7 @@
 {
   "name": "RoadSense | Road Hazard Intelligence & Repair Verification",
   "short_name": "RoadSense",
-  "description": "Report potholes and damaged road infrastructure, contribute evidence, and follow repair updates in Nellore.",
+  "description": "Report potholes and damaged road infrastructure, contribute evidence, and follow repair updates across India.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

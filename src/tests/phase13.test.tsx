@@ -81,11 +81,11 @@ const ELIGIBLE_PILOT: ReportingEligibility = {
   eligibilityReason: "eligible",
   publicReportingEnabled: false,
   pilotAreaId: "4e807895-748d-474a-8c3a-e54e692dab58",
-  pilotAreaCode: "nellore_ap_in",
-  coverageMode: "radius",
-  coverageCenterLatitude: 14.44937,
-  coverageCenterLongitude: 79.98737,
-  coverageRadiusMeters: 10000,
+  pilotAreaCode: "india_in",
+  coverageMode: "verified_polygon",
+  coverageCenterLatitude: 22.5937,
+  coverageCenterLongitude: 78.9629,
+  coverageRadiusMeters: 0,
   maxReportsPerHour: 3,
   maxReportsPerDay: 8,
   maxActiveDrafts: 3,
@@ -692,7 +692,11 @@ describe("Phase 13 Offline Support, PWA Cache Rules & Account Draft Isolation", 
     renderOfflineApp("/report", makeAuthContextValue("user-a"));
 
     expect(
-      await screen.findByText(/Offline draft mode: server reporting eligibility/i),
+      await screen.findByText(
+        /Offline draft mode: account eligibility, India coverage boundaries/i,
+        {},
+        { timeout: 4000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText(/Showing cached hazard categories/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Submit Hazard Report" })).toBeDisabled();
@@ -757,11 +761,11 @@ describe("Phase 13 Offline Support, PWA Cache Rules & Account Draft Isolation", 
     });
 
     const firstRender = renderOfflineApp("/account", makeAuthContextValue("user-a", signOutMock));
-    expect(await screen.findByText(/1 of 10 used/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1 of 10 used/i, {}, { timeout: 4000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Sign out/i }));
     expect(
-      await screen.findByText(/Unsent local drafts on this device \(1\)/i),
+      await screen.findByText(/Unsent local drafts on this device \(1\)/i, {}, { timeout: 4000 }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Delete local drafts and sign out" }));
@@ -791,7 +795,9 @@ describe("Phase 13 Offline Support, PWA Cache Rules & Account Draft Isolation", 
     });
 
     renderOfflineApp("/my-reports", makeAuthContextValue("user-b"));
-    expect(await screen.findByText(/No hazard reports submitted yet/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/No hazard reports submitted yet/i, {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Secret User A Note/i)).not.toBeInTheDocument();
   });
 

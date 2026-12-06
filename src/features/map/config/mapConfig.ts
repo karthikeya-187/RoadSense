@@ -1,28 +1,28 @@
 import type { MapThemeMode, PublicHazardLifecycleStatus } from "@/features/map/types";
 
 /**
- * Nellore pilot center coordinates (matching pilot_areas.coverage_center for nellore_ap_in).
- * Explicitly an application-defined test coverage center, NOT an official municipal boundary.
- * Longitude, latitude ordering is used strictly throughout MapLibre calls.
+ * India-wide initial camera center [longitude, latitude] used cleanly when geolocation
+ * permission has not been granted.
  */
-export const PILOT_COVERAGE_CENTER: readonly [number, number] = [79.9873763, 14.4493717];
-export const PILOT_COVERAGE_RADIUS_METERS = 10_000;
-export const NELLORE_CAMERA_CENTER: readonly [number, number] = PILOT_COVERAGE_CENTER;
-export const NELLORE_DEFAULT_ZOOM = 13;
-export const NELLORE_MIN_ZOOM = 9;
-export const NELLORE_MAX_ZOOM = 19;
+export const INDIA_CAMERA_CENTER: readonly [number, number] = [78.9629, 22.5937];
+export const INDIA_DEFAULT_ZOOM = 3.5;
+export const INDIA_MIN_ZOOM = 3.0;
+export const INDIA_MAX_ZOOM = 19;
 
 /**
- * Must remain <= the PostGIS RPC bound guard (15.0 degrees in migration 20261203140001).
+ * Bounded national overview bounding box (30.5 deg x 31.3 deg <= MAX_BBOX_SPAN_DEGREES).
+ * Must remain <= the PostGIS RPC bound guard (45.0 degrees in migration 20261206120001).
  */
-export const MAX_BBOX_SPAN_DEGREES = 14.5;
+export const MAX_BBOX_SPAN_DEGREES = 44.0;
+export const INDIA_OVERVIEW_BOUNDS = {
+  minLng: 67.5,
+  minLat: 6.2,
+  maxLng: 98.0,
+  maxLat: 37.5,
+} as const;
 export const MAP_QUERY_LIMIT = 500;
 export const MAP_FETCH_DEBOUNCE_MS = 350;
 
-/**
- * Legacy reference threshold preserved for informational browser GPS distance helpers.
- */
-export const REFERENCE_CITY_RADIUS_METERS = PILOT_COVERAGE_RADIUS_METERS;
 export const LOW_ACCURACY_THRESHOLD_METERS = 150;
 
 export const OPENFREEMAP_STYLES: Record<MapThemeMode, string> = {

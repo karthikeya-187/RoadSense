@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAP_FETCH_DEBOUNCE_MS, NELLORE_CAMERA_CENTER } from "@/features/map/config/mapConfig";
+import { INDIA_OVERVIEW_BOUNDS, MAP_FETCH_DEBOUNCE_MS } from "@/features/map/config/mapConfig";
 import {
   fetchHazardCategories,
   fetchPilotCoverageMetadata,
@@ -16,12 +16,7 @@ import type {
   PublishedHazardMapRecord,
 } from "@/features/map/types";
 
-const DEFAULT_INITIAL_BOUNDS: MapBoundingBox = {
-  minLng: NELLORE_CAMERA_CENTER[0] - 0.08,
-  minLat: NELLORE_CAMERA_CENTER[1] - 0.06,
-  maxLng: NELLORE_CAMERA_CENTER[0] + 0.08,
-  maxLat: NELLORE_CAMERA_CENTER[1] + 0.06,
-};
+const DEFAULT_INITIAL_BOUNDS: MapBoundingBox = INDIA_OVERVIEW_BOUNDS;
 
 export function useHazardMapData() {
   const [categories, setCategories] = useState<HazardCategoryRow[]>([]);

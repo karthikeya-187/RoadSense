@@ -36,6 +36,8 @@ import {
 } from "@/features/reporting/utils/reportStatus";
 
 const PAGE_SIZE = 10;
+const LIST_POLL_INTERVAL_MS = 4000;
+const MAX_LIST_POLL_ATTEMPTS = 6;
 
 export interface MyReportsPageProps {
   devEmptyOverride?: boolean;
@@ -62,6 +64,10 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
 
   const [page, setPage] = useState(0);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [listPollState, setListPollState] = useState<{ page: number; count: number }>({
+    page: 0,
+    count: 0,
+  });
   const [fetchedPage, setFetchedPage] = useState<{
     page: number;
     reports: MyHazardReportRecord[];
@@ -79,8 +85,57 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
 
   const loadReports = useCallback(() => {
     setFetchedPage(null);
+    setListPollState({ page, count: 0 });
     setRefreshNonce((n) => n + 1);
-  }, []);
+  }, [page]);
+
+  const currentListPollCount = listPollState.page === page ? listPollState.count : 0;
+  const hasPendingEvidenceInList =
+    !devEmptyOverride &&
+    reports.some(
+      (r) =>
+        r.evidenceProcessingStatus === "pending" || r.evidenceProcessingStatus === "processing",
+    );
+  const isListPolling =
+    !devEmptyOverride &&
+    !isLoading &&
+    errorText === null &&
+    hasPendingEvidenceInList &&
+    currentListPollCount < MAX_LIST_POLL_ATTEMPTS;
+
+  useEffect(() => {
+    if (!isListPolling) {
+      return;
+    }
+    let active = true;
+    const timerId = window.setTimeout(() => {
+      void (async () => {
+        const result = await fetchMyReports(PAGE_SIZE, page * PAGE_SIZE);
+        if (!active) {
+          return;
+        }
+        if (!result.ok || !result.data) {
+          setListPollState({ page, count: MAX_LIST_POLL_ATTEMPTS });
+          return;
+        }
+        setFetchedPage({
+          page,
+          reports: result.data.reports,
+          totalCount: result.data.totalCount,
+          errorText: null,
+        });
+        setListPollState((prev) => ({
+          page,
+          count: prev.page === page ? prev.count + 1 : 1,
+        }));
+      })();
+    }, LIST_POLL_INTERVAL_MS);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timerId);
+    };
+  }, [isListPolling, page, currentListPollCount]);
 
   useEffect(() => {
     if (devEmptyOverride) {

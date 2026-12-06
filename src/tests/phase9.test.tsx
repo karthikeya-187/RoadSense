@@ -257,7 +257,7 @@ describe("Phase 9 Evidence Binary Inspector, Assessment Display & Community Veri
       categoryNameEn: "Pothole",
       categoryNameTe: "రహదారి గుంత",
       pilotAreaId: "4e807895-748d-474a-8c3a-e54e692dab58",
-      pilotAreaCode: "nellore_ap_in",
+      pilotAreaCode: "india_in",
       reportedLatitude: 14.44937,
       reportedLongitude: 79.98737,
       locationSource: "manual_pin",
@@ -300,9 +300,9 @@ describe("Phase 9 Evidence Binary Inspector, Assessment Display & Community Veri
 
     renderPhase9Route(`/my-reports/${reportId}`, true);
 
-    expect(await screen.findByText("Held for Verification Review")).toBeInTheDocument();
+    expect(await screen.findByText("Kept private for review")).toBeInTheDocument();
     expect(
-      screen.getByText(/Embedded EXIF or XMP metadata was still detected/i),
+      screen.getByText(/Hidden camera metadata could not be removed from this image/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -401,23 +401,23 @@ describe("Phase 9 Evidence Binary Inspector, Assessment Display & Community Veri
       screen.getByLabelText("Optional observation note"),
       "Water pooling in the crater",
     );
-    await user.click(screen.getByRole("button", { name: "Still exists" }));
+    await user.click(screen.getByRole("button", { name: "Hazard still exists" }));
 
     expect(
       await screen.findByText(
-        /Feedback recorded\. Consequential confirmation requires an eligible account \(48\+ hours, prior valid contribution\) and a distinct fresh photo\./i,
+        /Feedback saved\. Your vote counts toward confirmation once your account is 48\+ hours old, has 1 prior valid contribution, and includes a fresh photo\./i,
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/Your recorded stance: Confirmed still present/i)).toBeInTheDocument();
 
     // Rapid second toggle hits cooldown feedback cleanly
-    await user.click(screen.getByRole("button", { name: "Incorrect info" }));
+    await user.click(screen.getByRole("button", { name: "Report incorrect information" }));
     expect(
-      await screen.findByText(/Please wait briefly before updating your verification stance/i),
+      await screen.findByText(/Wait at least 30 seconds before updating this hazard again/i),
     ).toBeInTheDocument();
     firstRender.unmount();
 
-    // 2. Original reporter sees clear self-confirmation restriction without actionable controls
+    // 2. Original reporter sees disabled confirmation actions alongside clear self-confirmation explanation
     mockFetchHazardVerificationSummary.mockResolvedValueOnce({
       ok: true,
       errorCode: null,
@@ -442,7 +442,9 @@ describe("Phase 9 Evidence Binary Inspector, Assessment Display & Community Veri
         /You cannot verify a hazard associated with your own report submission/i,
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Still exists" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hazard still exists" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Report incorrect information" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Report a Repair" })).toBeInTheDocument();
     selfRender.unmount();
 
     // 3. Unauthenticated visitor sees sign-in prompt and switches cleanly to Telugu
@@ -472,5 +474,6 @@ describe("Phase 9 Evidence Binary Inspector, Assessment Display & Community Veri
     expect(
       screen.getByText(/ఈ ప్రమాదం ఇంకా ఉందో లేదో లేదా సమీక్ష అవసరమో తెలియజేయడానికి లాగిన్ చేయండి/i),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "లాగిన్" })).toHaveAttribute("href", "/login");
   });
 });
