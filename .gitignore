@@ -64,7 +64,8 @@ tmp/
 *.jwk
 
 # Local un-optimized landing source video and cancelled media experiments
-# (Deployment-ready copies live in public/assets/landing/videos/)
+# (Deployment-ready copies live in public/assets/landing/videos/ and public/assets/landing/images/)
 /CL/
 /Clips/
+/Pic/
 /Vid/

@@ -1,0 +1,29 @@
+{
+  "p1": {
+    "sourceFile": "P1.png",
+    "sourceBytes": 2535678,
+    "src": "/assets/landing/images/p1.webp",
+    "width": 960,
+    "height": 960,
+    "bytes": 222742,
+    "alt": "Road hazard warning sign framed in a field viewfinder"
+  },
+  "p2": {
+    "sourceFile": "P2.png",
+    "sourceBytes": 2321375,
+    "src": "/assets/landing/images/p2.webp",
+    "width": 960,
+    "height": 960,
+    "bytes": 170430,
+    "alt": "Damaged concrete road divider captured at night"
+  },
+  "p3": {
+    "sourceFile": "P3.png",
+    "sourceBytes": 2236826,
+    "src": "/assets/landing/images/p3.webp",
+    "width": 960,
+    "height": 960,
+    "bytes": 187080,
+    "alt": "Deep asphalt pothole reflecting evening sky along a highway"
+  }
+}

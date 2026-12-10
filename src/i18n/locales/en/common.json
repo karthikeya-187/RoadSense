@@ -1672,6 +1672,12 @@
       "description": "Every observation helps build a clearer picture of the roads we travel.",
       "preLaunchNote": "Pre-launch status: public hazard map viewing across India is active while new submissions remain restricted to authorized pre-launch accounts."
     },
+    "showcase": {
+      "ariaLabel": "Road hazard visual field capture showcase",
+      "p1Alt": "Damaged road warning sign viewed through a field camera frame",
+      "p2Alt": "Fractured highway concrete barrier captured at night",
+      "p3Alt": "Roadway pothole reflecting twilight along an urban highway"
+    },
     "footer": {
       "disclaimer": "Independent citizen-driven civic platform across India. Not affiliated with or endorsed by any government authority, and not an emergency service.",
       "preLaunchStatus": "Submitted observations remain community-contributed records and never guarantee physical road repair or road safety."

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LANDING_SHOWCASE_IMAGES } from "@/features/landing/config/imageConfig";
 import {
   LANDING_VIDEO_META,
   resolveLandingHardwareProfile,
@@ -373,5 +374,62 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     expect(glassContainer).toHaveAttribute("data-glass-fallback", "true");
     // Single video element remains intact without unmounting/restarting
     expect(container.querySelectorAll("video")).toHaveLength(1);
+  });
+
+  it("renders the lazy-loaded P2-P1-P3 showcase section after Chapter 04 with Create Account and Sign In CTAs", () => {
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440 });
+
+    expect(LANDING_SHOWCASE_IMAGES.p1.src).toBe("/assets/landing/images/p1.webp");
+    expect(LANDING_SHOWCASE_IMAGES.p2.src).toBe("/assets/landing/images/p2.webp");
+    expect(LANDING_SHOWCASE_IMAGES.p3.src).toBe("/assets/landing/images/p3.webp");
+    expect(LANDING_SHOWCASE_IMAGES.p1.width).toBe(960);
+
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const fanSection = container.querySelector("section.rs-fan-scroll-wrapper") as HTMLElement;
+    expect(fanSection).not.toBeNull();
+    expect(fanSection).toHaveAttribute("aria-label", "Road hazard visual field capture showcase");
+
+    // Verify order inside fanned section stage: Create Account (left), P2/P1/P3 triad (center), Sign In (right)
+    const stageChildren = Array.from(fanSection.querySelector(".rs-fan-stage")!.children);
+    expect(stageChildren).toHaveLength(3);
+    expect(
+      within(stageChildren[0] as HTMLElement).getByRole("link", { name: "Create Account" }),
+    ).toHaveAttribute("href", "/register");
+    expect(
+      within(stageChildren[2] as HTMLElement).getByRole("link", { name: "Sign In" }),
+    ).toHaveAttribute("href", "/login");
+
+    const triadImgs = Array.from(stageChildren[1]!.querySelectorAll("img"));
+    expect(triadImgs).toHaveLength(3);
+    expect(triadImgs.map((img) => img.getAttribute("src"))).toEqual([
+      "/assets/landing/images/p2.webp",
+      "/assets/landing/images/p3.webp",
+      "/assets/landing/images/p1.webp",
+    ]);
+    for (const img of triadImgs) {
+      expect(img).toHaveAttribute("loading", "lazy");
+    }
+  });
+
+  it("shows the static final fanned showcase immediately under prefers-reduced-motion", () => {
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440, reducedMotion: true });
+
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const fanStage = container.querySelector(".rs-fan-stage") as HTMLElement;
+    expect(fanStage).toHaveAttribute("data-fan-ready", "true");
   });
 });

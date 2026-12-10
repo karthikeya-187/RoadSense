@@ -13,6 +13,7 @@ export default defineConfig({
       ignored: [
         "**/Clips/**",
         "**/CL/**",
+        "**/Pic/**",
         "**/Vid/**",
         "**/dist/**",
         "**/public/assets/landing/videos/**",

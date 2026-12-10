@@ -7,6 +7,7 @@ import {
   LandingHeader,
   type LandingActiveChapter,
 } from "@/features/landing/components/LandingHeader";
+import { LandingShowcaseFan } from "@/features/landing/components/LandingShowcaseFan";
 import { LiquidGlassCanvas } from "@/features/landing/components/LiquidGlassCanvas";
 import {
   LANDING_CHAPTER_ANCHORS,
@@ -560,6 +561,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <LandingShowcaseFan reducedMotion={reducedMotion} />
       </main>
 
       <LandingFooter
