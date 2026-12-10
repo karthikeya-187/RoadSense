@@ -49,7 +49,7 @@ All application routes are declared in a single typed registry at `src/config/ro
 
 The shell (`AppShell.tsx`) adapts cleanly across desktop, tablet, and mobile breakpoints without horizontal overflow:
 
-- **Desktop (`>= 1024px`, `lg:`):** Compact `60px` (`min-h-15`) top `Header` (brand mark, Nellore pilot badge, compact account navigation, ThemeSwitcher, LanguageSwitcher) paired with a fixed `248px` (`lg:w-[248px]`) left `Sidebar` containing `Platform` links, non-interactive `Planned Modules`, and reactive `Account` links (`Sign In` / `Create Account` for guests, `Account` when signed in).
+- **Desktop (`>= 1024px`, `lg:`):** Compact `60px` (`min-h-15`) top `Header` (brand mark, India coverage badge, compact account navigation, circular Ink Bleed ThemeSwitcher, LanguageSwitcher) paired with a fixed `248px` (`lg:w-[248px]`) left `Sidebar` containing `Platform` links, non-interactive `Planned Modules`, and reactive `Account` links (`Sign In` / `Create Account` for guests, `Account` when signed in).
 - **Tablet (`768px` to `1023px`, `md:`):** Compact horizontal navigation strip (`hidden md:block lg:hidden`) inside `Header` displaying available primary links with flex wrapping to accommodate longer Telugu labels cleanly.
 - **Mobile (`< 768px`, including `360px`, `390px`, and `1440px` at `200%` zoom = `720px` CSS width):** Accessible `MobileNavigation` drawer powered by `radix-ui` `Dialog` displaying compact connection/draft status and optional PWA install action:
   - Clearly labeled `"Menu"` / `"మెను"` trigger button with `aria-expanded` and `aria-controls`.

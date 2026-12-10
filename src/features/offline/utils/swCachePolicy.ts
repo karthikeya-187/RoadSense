@@ -4,6 +4,7 @@ export type SwCacheClassification =
   | "ignore_cross_origin"
   | "ignore_private_api"
   | "ignore_dev_asset"
+  | "ignore_landing_media"
   | "navigation_shell"
   | "static_asset";
 
@@ -17,6 +18,7 @@ const PRIVATE_PATH_PREFIXES = [
 ] as const;
 
 const DEV_RUNTIME_PREFIXES = ["/@vite", "/@react-refresh", "/src/", "/node_modules/"] as const;
+const LANDING_MEDIA_PREFIX = "/assets/landing/";
 
 const SENSITIVE_QUERY_KEYS = [
   "token",
@@ -66,6 +68,10 @@ export function classifyRequestForSwCache(params: {
 
   if (DEV_RUNTIME_PREFIXES.some((prefix) => lowerPath.startsWith(prefix))) {
     return "ignore_dev_asset";
+  }
+
+  if (lowerPath.startsWith(LANDING_MEDIA_PREFIX)) {
+    return "ignore_landing_media";
   }
 
   if (PRIVATE_PATH_PREFIXES.some((prefix) => lowerPath.startsWith(prefix))) {

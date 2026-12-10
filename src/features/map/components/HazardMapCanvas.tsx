@@ -214,7 +214,7 @@ export function HazardMapCanvas({
         source: SOURCE_USER_POINT,
         paint: {
           "circle-radius": 11,
-          "circle-color": isDark ? "#0B1220" : "#FFFFFF",
+          "circle-color": isDark ? "#0B0B0F" : "#FFFFFF",
           "circle-opacity": 0.92,
         },
       });
@@ -252,10 +252,10 @@ export function HazardMapCanvas({
         source: SOURCE_HAZARDS,
         filter: ["has", "point_count"],
         paint: {
-          "circle-color": isDark ? "#1E3A5F" : "#142E4C",
+          "circle-color": isDark ? "#18181F" : "#142E4C",
           "circle-radius": ["step", ["get", "point_count"], 17, 15, 22, 50, 27],
           "circle-stroke-width": 2,
-          "circle-stroke-color": isDark ? "#93B4DE" : "#FFFFFF",
+          "circle-stroke-color": isDark ? "#F2EFE8" : "#FFFFFF",
         },
       });
     }
@@ -290,7 +290,7 @@ export function HazardMapCanvas({
           "circle-radius": 13,
           "circle-color": "transparent",
           "circle-stroke-width": 3,
-          "circle-stroke-color": isDark ? "#93B4DE" : "#142E4C",
+          "circle-stroke-color": isDark ? "#F2EFE8" : "#142E4C",
         },
       });
     }
@@ -314,7 +314,7 @@ export function HazardMapCanvas({
           "circle-opacity": ["match", ["get", "lifecycleStatus"], "stale", 0.72, 0.96],
           "circle-color": buildStatusColorMatchExpression(activeTheme),
           "circle-stroke-width": 2,
-          "circle-stroke-color": isDark ? "#0B1220" : "#FFFFFF",
+          "circle-stroke-color": isDark ? "#0B0B0F" : "#FFFFFF",
         },
       });
     }

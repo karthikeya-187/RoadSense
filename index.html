@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,24 +13,30 @@
       name="description"
       content="Report potholes and damaged road infrastructure, contribute evidence, and follow repair updates across India."
     />
-    <meta name="theme-color" content="#142E4C" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <style>
+      html[data-theme="light"] {
+        background: #f8fafc;
+      }
+      html[data-theme="dark"] {
+        background: #0b0b0f;
+      }
+    </style>
     <script>
       (function () {
         try {
           var themeKey = "roadsense.theme";
           var storedTheme = window.localStorage.getItem(themeKey);
-          var preference =
-            storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
-              ? storedTheme
-              : "system";
-          var prefersDark =
-            typeof window.matchMedia === "function" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var resolved = preference === "system" ? (prefersDark ? "dark" : "light") : preference;
+          var resolved = storedTheme === "light" || storedTheme === "dark" ? storedTheme : "dark";
           var root = document.documentElement;
           root.classList.toggle("dark", resolved === "dark");
           root.style.colorScheme = resolved;
-          root.dataset.themePreference = preference;
+          root.dataset.theme = resolved;
+          root.dataset.themePreference = resolved;
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", resolved === "dark" ? "#0b0b0f" : "#142E4C");
+          }
 
           var langKey = "roadsense.language";
           var storedLang = window.localStorage.getItem(langKey);

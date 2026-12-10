@@ -99,7 +99,7 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     vi.restoreAllMocks();
   });
 
-  it("handles missing or unsafe Supabase client configuration cleanly without crashing public pages", () => {
+  it("handles missing or unsafe Supabase client configuration cleanly without crashing public pages", async () => {
     expect(initializeSupabaseClient("", "")).toEqual({
       client: null,
       errorCode: "missing_config",
@@ -138,10 +138,14 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     );
 
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Report road hazards. Track verified repairs.",
-      }),
+      await screen.findByRole(
+        "heading",
+        {
+          level: 1,
+          name: "Every road matters.",
+        },
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
   });
 
@@ -363,7 +367,7 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
       route: "/",
       authValue: { status: "unauthenticated" },
     });
-    const guestAccountNav = screen.getByRole("navigation", { name: "Account navigation" });
+    const guestAccountNav = await screen.findByRole("navigation", { name: "Account navigation" });
     expect(within(guestAccountNav).getByRole("link", { name: "Sign In" })).toHaveAttribute(
       "href",
       ROUTE_PATHS.login,
@@ -398,7 +402,9 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
 
     const userAccountNav = screen.getByRole("navigation", { name: "Account navigation" });
     expect(within(userAccountNav).getByRole("link", { name: "Account" })).toBeInTheDocument();
-    expect(await screen.findByText("verified@example.com")).toBeInTheDocument();
+    expect(
+      await screen.findByText("verified@example.com", undefined, { timeout: 5_000 }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Citizen contributor")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: /role/i })).not.toBeInTheDocument();
 
@@ -456,7 +462,9 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     expect(
       await screen.findByRole("heading", { level: 1, name: "Sign in to RoadSense" }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Dark" }));
+    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     await user.selectOptions(screen.getByLabelText("Language"), "te");
     expect(document.documentElement.lang).toBe("te");

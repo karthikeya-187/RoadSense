@@ -6,9 +6,13 @@ import { RouteErrorBoundary } from "@/components/layout/RouteErrorBoundary";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PLANNED_PUBLIC_ROUTES, ROUTE_PATHS } from "@/config/routes";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { useOptionalAuth } from "@/features/auth/hooks/useAuth";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
+const LandingPage = lazy(() =>
+  import("@/pages/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
 const AboutPage = lazy(() => import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage })));
 const GuidePage = lazy(() => import("@/pages/GuidePage").then((m) => ({ default: m.GuidePage })));
 const HazardMapPage = lazy(() =>
@@ -82,6 +86,33 @@ const DevMyReportsPreviewPage = import.meta.env.DEV
 export function AppRoutes() {
   const { t } = useTranslation("common");
   const location = useLocation();
+  const auth = useOptionalAuth();
+  const status = auth?.status ?? "unauthenticated";
+  const isRootRoute = location.pathname === ROUTE_PATHS.home;
+
+  if (isRootRoute && status === "initializing") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0B0F] px-4 text-[#F2EFE8]">
+        <LoadingIndicator label={t("common.loading")} />
+      </div>
+    );
+  }
+
+  if (isRootRoute && status !== "authenticated" && status !== "password_recovery") {
+    return (
+      <RouteErrorBoundary resetKey={location.pathname}>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#0B0B0F] px-4 text-[#F2EFE8]">
+              <LoadingIndicator label={t("common.loading")} />
+            </div>
+          }
+        >
+          <LandingPage />
+        </Suspense>
+      </RouteErrorBoundary>
+    );
+  }
 
   return (
     <AppShell>

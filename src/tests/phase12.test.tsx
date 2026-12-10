@@ -400,7 +400,9 @@ describe("Phase 12 Analytics Dashboard and Recurring Hazard Insights", () => {
       await screen.findByText("Key Civic Metrics", {}, { timeout: 5_000 }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Dark" }));
+    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     await user.selectOptions(screen.getByLabelText("Language"), "te");
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);

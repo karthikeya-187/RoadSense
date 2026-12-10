@@ -2,46 +2,64 @@ import { STORAGE_KEYS } from "@/config/constants";
 import { readStorageItem, writeStorageItem } from "@/lib/storage";
 import type { ResolvedTheme, ThemePreference } from "@/types/theme";
 
-const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
+const THEME_META_COLOR: Record<ResolvedTheme, string> = {
+  dark: "#0b0b0f",
+  light: "#142E4C",
+};
 
 export function isThemePreference(value: string | null): value is ThemePreference {
-  return value === "light" || value === "dark" || value === "system";
+  return value === "light" || value === "dark";
 }
 
 export function getStoredThemePreference(): ThemePreference {
   const stored = readStorageItem(STORAGE_KEYS.theme);
-  return isThemePreference(stored) ? stored : "system";
+  return isThemePreference(stored) ? stored : "dark";
 }
 
 export function persistThemePreference(preference: ThemePreference): void {
   writeStorageItem(STORAGE_KEYS.theme, preference);
 }
 
-export function getSystemTheme(): ResolvedTheme {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "light";
-  }
-  return window.matchMedia(DARK_MEDIA_QUERY).matches ? "dark" : "light";
-}
-
 export function resolveTheme(preference: ThemePreference): ResolvedTheme {
-  return preference === "system" ? getSystemTheme() : preference;
+  return preference;
 }
 
-export function applyThemeToDocument(preference: ThemePreference): ResolvedTheme {
+export interface ApplyThemeOptions {
+  /** Skip the temporary transition-suppressing stylesheet (e.g. during CSS cross-fade). */
+  skipTransitionSuppression?: boolean;
+}
+
+export function applyThemeToDocument(
+  preference: ThemePreference,
+  options?: ApplyThemeOptions,
+): ResolvedTheme {
   const resolved = resolveTheme(preference);
   if (typeof document !== "undefined") {
     const root = document.documentElement;
     const isDark = resolved === "dark";
-    const themeChanged = root.classList.contains("dark") !== isDark;
+    const themeChanged =
+      root.classList.contains("dark") !== isDark || root.dataset.theme !== resolved;
 
     const updateRoot = () => {
       root.classList.toggle("dark", isDark);
       root.style.colorScheme = resolved;
-      root.dataset.themePreference = preference;
+      root.dataset.theme = resolved;
+      root.dataset.themePreference = resolved;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", THEME_META_COLOR[resolved]);
+      }
     };
 
-    if (themeChanged && document.head && document.body && typeof window !== "undefined") {
+    const suppress = !options?.skipTransitionSuppression;
+    if (
+      suppress &&
+      themeChanged &&
+      !root.classList.contains("theme-fade") &&
+      document.head &&
+      document.body &&
+      typeof window !== "undefined"
+    ) {
       const style = document.createElement("style");
       style.appendChild(
         document.createTextNode(
@@ -59,22 +77,4 @@ export function applyThemeToDocument(preference: ThemePreference): ResolvedTheme
     }
   }
   return resolved;
-}
-
-export function subscribeToSystemTheme(onChange: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-
-  const mediaQuery = window.matchMedia(DARK_MEDIA_QUERY);
-  const handleChange = () => {
-    onChange();
-  };
-
-  if (typeof mediaQuery.addEventListener === "function") {
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }
-
-  return () => {};
 }

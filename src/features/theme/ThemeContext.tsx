@@ -3,11 +3,9 @@ import { ThemeContext, type ThemeContextValue } from "@/features/theme/themeCont
 import {
   applyThemeToDocument,
   getStoredThemePreference,
-  getSystemTheme,
   persistThemePreference,
-  subscribeToSystemTheme,
 } from "@/lib/theme";
-import type { ResolvedTheme, ThemePreference } from "@/types/theme";
+import type { ThemePreference } from "@/types/theme";
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -17,19 +15,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
     getStoredThemePreference(),
   );
-  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
-
-  const resolvedTheme: ResolvedTheme = preference === "system" ? systemTheme : preference;
 
   useEffect(() => {
     applyThemeToDocument(preference);
-  }, [preference, systemTheme]);
-
-  useEffect(() => {
-    return subscribeToSystemTheme(() => {
-      setSystemTheme(getSystemTheme());
-    });
-  }, []);
+  }, [preference]);
 
   const setPreference = useCallback((nextPreference: ThemePreference) => {
     setPreferenceState(nextPreference);
@@ -40,10 +29,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const value = useMemo<ThemeContextValue>(
     () => ({
       preference,
-      resolvedTheme,
+      resolvedTheme: preference,
       setPreference,
     }),
-    [preference, resolvedTheme, setPreference],
+    [preference, setPreference],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -9,7 +9,8 @@
     "themeLabel": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "System",
+    "themeSwitchToLight": "Switch to light mode",
+    "themeSwitchToDark": "Switch to dark mode",
     "languageLabel": "Language",
     "languageEnglish": "English",
     "languageTelugu": "తెలుగు"
@@ -1618,5 +1619,60 @@
     "offlineDescription": "This view has not been cached for offline use yet. Reconnect to the internet and retry, or return to a cached page such as Overview.",
     "unexpectedTitle": "Could not load this view",
     "unexpectedDescription": "An unexpected display error occurred while loading this page. Try again or return to Overview."
+  },
+  "landing": {
+    "nav": {
+      "about": "About",
+      "howItWorks": "How It Works",
+      "map": "Explore Map",
+      "mobileDrawerDescription": "Navigate RoadSense chapters, explore the hazard map, switch language, or access your account."
+    },
+    "stageAriaLabel": "RoadSense liquid glass showcase",
+    "controls": {
+      "pauseVideo": "Pause background video",
+      "playVideo": "Play background video",
+      "pauseLabel": "Pause video",
+      "playLabel": "Play video"
+    },
+    "c1": {
+      "eyebrow": "CHAPTER 01 : INTRODUCTION",
+      "headline": "Every road matters.",
+      "description": "Report road hazards, contribute to community verification, and track repairs across India.",
+      "primaryAction": "Get Started",
+      "secondaryAction": "Explore Hazard Map"
+    },
+    "c2": {
+      "eyebrow": "CHAPTER 02 : ABOUT ROADSENSE",
+      "headline": "Make the unseen visible.",
+      "description": "RoadSense is an independent, community-driven platform that brings road hazards into public awareness through photographs, locations, and citizen observations."
+    },
+    "c3": {
+      "eyebrow": "CHAPTER 03 : HOW IT WORKS",
+      "headline": "See it. Report it.",
+      "steps": {
+        "one": {
+          "title": "Report a hazard",
+          "description": "Capture a photograph and mark its location."
+        },
+        "two": {
+          "title": "Verify together",
+          "description": "Support reports through independent community observations."
+        },
+        "three": {
+          "title": "Track repairs",
+          "description": "Follow reported hazards as their conditions change."
+        }
+      }
+    },
+    "c4": {
+      "eyebrow": "CHAPTER 04 : COMMUNITY",
+      "headline": "Better roads begin with us.",
+      "description": "Every observation helps build a clearer picture of the roads we travel.",
+      "preLaunchNote": "Pre-launch status: public hazard map viewing across India is active while new submissions remain restricted to authorized pre-launch accounts."
+    },
+    "footer": {
+      "disclaimer": "Independent citizen-driven civic platform across India. Not affiliated with or endorsed by any government authority, and not an emergency service.",
+      "preLaunchStatus": "Submitted observations remain community-contributed records and never guarantee physical road repair or road safety."
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { Footer } from "@/components/layout/Footer";
@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
 
   const pageTitle = t(resolveTitleKeyForPath(location.pathname));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = pageTitle;
   }, [i18n.resolvedLanguage, pageTitle]);
 

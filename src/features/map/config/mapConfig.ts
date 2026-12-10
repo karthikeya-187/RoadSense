@@ -59,7 +59,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#D97706",
     markerColorDark: "#FBBF24",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "pending_verification",
   },
   verified_active: {
@@ -68,7 +68,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#DC2626",
     markerColorDark: "#F87171",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "hazard",
   },
   reopened: {
@@ -77,7 +77,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#B91C1C",
     markerColorDark: "#FCA5A5",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "hazard",
   },
   repair_reported: {
@@ -86,7 +86,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#2563EB",
     markerColorDark: "#60A5FA",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "info",
   },
   awaiting_verification: {
@@ -95,7 +95,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#D97706",
     markerColorDark: "#FBBF24",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "pending_verification",
   },
   repair_verified: {
@@ -104,7 +104,7 @@ export const HAZARD_STATUS_VISUALS: Record<PublicHazardLifecycleStatus, HazardSt
     markerColorLight: "#15803D",
     markerColorDark: "#4ADE80",
     strokeColorLight: "#FFFFFF",
-    strokeColorDark: "#0B1220",
+    strokeColorDark: "#0B0B0F",
     badgeVariant: "verified_repair",
   },
   stale: {

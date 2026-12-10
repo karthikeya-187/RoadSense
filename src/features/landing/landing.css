@@ -1,0 +1,457 @@
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+
+.rs-landing-root {
+  color-scheme: dark;
+  --rs-bg-page: #0b0b0f;
+  --rs-bg-card: #121218;
+  --rs-bg-subtle: #18181f;
+  --rs-text-primary: #f2efe8;
+  --rs-text-secondary: #a1a1aa;
+  --rs-border: #26262e;
+  --rs-border-strong: #3a3a45;
+  --rs-interactive-accent: #ff681f;
+  --rs-focus-ring: #ff681f;
+  --rs-landing-nav-h: 4rem;
+
+  min-height: 100vh;
+  background-color: #0b0b0f;
+  color: #f2efe8;
+  overflow-x: clip;
+}
+
+/* Minimal fixed full-width header kept visually outside and above the liquid glass container */
+.rs-landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--rs-landing-nav-h);
+  border-bottom: 1px solid #26262e;
+  background-color: #0b0b0f;
+}
+
+.rs-landing-wordmark {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f2efe8;
+}
+
+.rs-landing-nav-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #a1a1aa;
+  transition: color 150ms ease;
+}
+
+.rs-landing-nav-link:hover {
+  color: #f2efe8;
+}
+
+.rs-landing-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #ff681f;
+  background-color: #ff681f;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0b0b0f;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.rs-landing-btn-primary:hover {
+  background-color: #ff7e40;
+  border-color: #ff7e40;
+}
+
+.rs-landing-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid rgba(242, 239, 232, 0.28);
+  background-color: rgba(11, 11, 15, 0.64);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f2efe8;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.rs-landing-btn-secondary:hover {
+  border-color: #f2efe8;
+  background-color: #16161d;
+}
+
+.rs-landing-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid #26262e;
+  background-color: transparent;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #f2efe8;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.rs-landing-btn-ghost:hover {
+  border-color: #a1a1aa;
+}
+
+.rs-landing-main {
+  padding-top: var(--rs-landing-nav-h);
+}
+
+/* Tall native document scroll wrapper; height adjusts dynamically via inline style to text height. */
+.rs-glass-scroll-wrapper {
+  position: relative;
+  width: 100%;
+  background-color: #0b0b0f;
+}
+
+/* Sticky stage holding the liquid glass container centered with generous perimeter margins on all 4 sides (~95% desktop width). */
+.rs-glass-sticky-band {
+  position: sticky;
+  top: var(--rs-landing-nav-h);
+  height: calc(100vh - var(--rs-landing-nav-h));
+  height: calc(100svh - var(--rs-landing-nav-h));
+  width: 100%;
+  padding: clamp(0.75rem, 2vh, 1.35rem) clamp(1.1rem, 2.5vw, 2.25rem);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.rs-glass-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  background-color: #0b0b0f;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+}
+
+/* Lightweight optical glass fallback when WebGL is disabled, lost, or reduced-motion */
+.rs-glass-container[data-glass-fallback="true"] {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 28px rgba(255, 255, 255, 0.06),
+    0 28px 80px rgba(0, 0, 0, 0.78);
+}
+
+/* Horizontally mirrored continuous video & poster filling container edge-to-edge */
+.rs-glass-video-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: scaleX(-1);
+  display: block;
+}
+
+/* Soft atmospheric fog-like blur concentrated strictly behind left 35-40% text column,
+   dissolving naturally into clear sharp right-side video with zero rectangular edge or border line. */
+.rs-glass-fog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(13, 15, 22, 0.76) 0%,
+    rgba(16, 18, 26, 0.64) 24%,
+    rgba(19, 22, 31, 0.36) 35%,
+    rgba(22, 26, 36, 0.1) 42%,
+    rgba(22, 26, 36, 0) 48%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(112%);
+  backdrop-filter: blur(22px) saturate(112%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 27%,
+    rgba(0, 0, 0, 0.56) 37%,
+    rgba(0, 0, 0, 0.14) 44%,
+    rgba(0, 0, 0, 0) 50%
+  );
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 27%,
+    rgba(0, 0, 0, 0.56) 37%,
+    rgba(0, 0, 0, 0.14) 44%,
+    rgba(0, 0, 0, 0) 50%
+  );
+}
+
+/* Clipped vertical text viewport restricted to left ~39% of liquid glass container,
+   safely inset inside the top/bottom optical bevel perimeter. */
+.rs-glass-text-viewport {
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: 0;
+  z-index: 3;
+  width: 39%;
+  max-width: 35rem;
+  min-width: 22rem;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 1) 5%,
+    rgba(0, 0, 0, 1) 93%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 1) 5%,
+    rgba(0, 0, 0, 1) 93%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.rs-glass-chapters-flow {
+  position: relative;
+  pointer-events: auto;
+  will-change: transform;
+  padding: clamp(2.75rem, 7vh, 4.75rem) 1.5rem clamp(3.5rem, 9vh, 6rem)
+    clamp(2.5rem, 4.2vw, 4.25rem);
+}
+
+.rs-glass-chapter {
+  padding-bottom: clamp(28rem, 62vh, 42rem);
+}
+
+.rs-glass-chapter--last {
+  padding-bottom: 0;
+}
+
+.rs-landing-kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #ff681f;
+  margin-bottom: 0.85rem;
+}
+
+.rs-landing-display {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #f2efe8;
+}
+
+html:lang(te) .rs-landing-display {
+  font-family: "Noto Sans Telugu", "Archivo", "Inter", system-ui, sans-serif;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.rs-landing-step-title {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: #f2efe8;
+}
+
+html:lang(te) .rs-landing-step-title {
+  font-family: "Noto Sans Telugu", "Archivo", "Inter", system-ui, sans-serif;
+  line-height: 1.35;
+}
+
+.rs-landing-body {
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.62;
+  color: #e4e4e7;
+}
+
+.rs-landing-muted {
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
+  line-height: 1.55;
+  color: #a1a1aa;
+}
+
+/* Tablet breakpoint: keep horizontal split proportional */
+@media (max-width: 1023px) {
+  .rs-glass-text-viewport {
+    width: 48%;
+    min-width: 19rem;
+  }
+
+  .rs-glass-fog-overlay {
+    background: linear-gradient(
+      to right,
+      rgba(13, 15, 22, 0.82) 0%,
+      rgba(16, 18, 26, 0.7) 36%,
+      rgba(19, 22, 31, 0.34) 47%,
+      rgba(22, 26, 36, 0) 58%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 40%,
+      rgba(0, 0, 0, 0.5) 49%,
+      rgba(0, 0, 0, 0) 60%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 40%,
+      rgba(0, 0, 0, 0.5) 49%,
+      rgba(0, 0, 0, 0) 60%
+    );
+  }
+}
+
+/* Mobile portrait breakpoint: upper atmospheric fog behind readable text while keeping lower road video sharp */
+@media (max-width: 767px) {
+  .rs-glass-sticky-band {
+    padding: 0.625rem 0.65rem;
+  }
+
+  .rs-glass-container {
+    border-radius: 22px;
+  }
+
+  .rs-glass-video-media {
+    object-position: center center;
+  }
+
+  .rs-glass-fog-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(13, 15, 22, 0.84) 0%,
+      rgba(16, 18, 26, 0.72) 52%,
+      rgba(19, 22, 31, 0.28) 68%,
+      rgba(22, 26, 36, 0) 80%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 54%,
+      rgba(0, 0, 0, 0) 78%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.96) 54%,
+      rgba(0, 0, 0, 0) 78%
+    );
+  }
+
+  .rs-glass-text-viewport {
+    top: 20px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    bottom: 24%;
+  }
+
+  .rs-glass-chapters-flow {
+    padding: 1.5rem 2rem 2.25rem 2rem;
+    text-shadow: 0 1px 12px rgba(11, 11, 15, 0.78);
+  }
+
+  .rs-glass-chapter {
+    padding-bottom: clamp(16rem, 42svh, 24rem);
+  }
+
+  .rs-landing-display {
+    font-size: clamp(1.7rem, 7.2vw, 2.25rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .rs-landing-header .rs-landing-wordmark {
+    font-size: 0.875rem;
+  }
+
+  .rs-landing-header .rs-landing-btn-primary,
+  .rs-landing-header .rs-landing-btn-ghost {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+}
+
+/* Reduced-motion accessibility: unpin transformed vertical scrubbing into natural readable static flow */
+@media (prefers-reduced-motion: reduce) {
+  .rs-glass-scroll-wrapper {
+    height: auto !important;
+  }
+
+  .rs-glass-sticky-band {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .rs-glass-container {
+    height: auto;
+    min-height: calc(100vh - var(--rs-landing-nav-h) - 2rem);
+  }
+
+  .rs-glass-text-viewport {
+    position: relative;
+    overflow: visible;
+    bottom: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .rs-glass-chapters-flow {
+    transform: none !important;
+  }
+}

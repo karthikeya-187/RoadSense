@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -31,11 +31,22 @@ const guestAuthValue: AuthContextValue = {
   retryAuthInitialization: () => {},
 };
 
-function renderApp(initialRoute = "/") {
+const authenticatedAuthValue: AuthContextValue = {
+  ...guestAuthValue,
+  status: "authenticated",
+  user: {
+    id: "nav-user-1",
+    email: "nav@example.com",
+    email_confirmed_at: "2026-12-02T10:00:00Z",
+    created_at: "2026-12-02T09:50:00Z",
+  } as never,
+};
+
+function renderApp(initialRoute = "/", authValue: AuthContextValue = authenticatedAuthValue) {
   return render(
     <I18nextProvider i18n={i18n}>
       <ThemeProvider>
-        <AuthContext.Provider value={guestAuthValue}>
+        <AuthContext.Provider value={authValue}>
           <MemoryRouter initialEntries={[initialRoute]}>
             <AppRoutes />
           </MemoryRouter>
@@ -88,7 +99,9 @@ describe("Phase 2 Application Layout, Navigation, Pages, and Accessibility", () 
     expect(
       await screen.findByRole("heading", { level: 1, name: "About RoadSense" }, { timeout: 5_000 }),
     ).toBeInTheDocument();
-    expect(document.title).toBe("About RoadSense | RoadSense");
+    await waitFor(() => {
+      expect(document.title).toBe("About RoadSense | RoadSense");
+    });
     expect(within(primaryNav).getByRole("link", { name: "About RoadSense" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -102,7 +115,9 @@ describe("Phase 2 Application Layout, Navigation, Pages, and Accessibility", () 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Reporting Guide" }, { timeout: 5_000 }),
     ).toBeInTheDocument();
-    expect(document.title).toBe("Reporting Guide | RoadSense");
+    await waitFor(() => {
+      expect(document.title).toBe("Reporting Guide | RoadSense");
+    });
     expect(within(primaryNav).getByRole("link", { name: "Reporting Guide" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -115,30 +130,42 @@ describe("Phase 2 Application Layout, Navigation, Pages, and Accessibility", () 
   });
 
   it("renders public legal pages directly and returns 404 for removed /admin routes", async () => {
-    const privacyRender = renderApp("/privacy");
+    const privacyRender = renderApp("/privacy", guestAuthValue);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "RoadSense Privacy Policy" }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "RoadSense Privacy Policy" },
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
     expect(document.title).toBe("Privacy Policy | RoadSense");
     privacyRender.unmount();
 
-    const termsRender = renderApp("/terms");
+    const termsRender = renderApp("/terms", guestAuthValue);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "RoadSense Terms and Conditions" }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "RoadSense Terms and Conditions" },
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
     expect(document.title).toBe("Terms and Conditions | RoadSense");
     termsRender.unmount();
 
-    const guidelinesRender = renderApp("/community-guidelines");
+    const guidelinesRender = renderApp("/community-guidelines", guestAuthValue);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "RoadSense Community Guidelines" }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "RoadSense Community Guidelines" },
+        { timeout: 5_000 },
+      ),
     ).toBeInTheDocument();
     expect(document.title).toBe("Community Guidelines | RoadSense");
     guidelinesRender.unmount();
 
-    const adminRender = renderApp("/admin");
+    const adminRender = renderApp("/admin", guestAuthValue);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+      await screen.findByRole("heading", { level: 1, name: "Page not found" }, { timeout: 5_000 }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Moderation|Admin/i })).not.toBeInTheDocument();
     adminRender.unmount();
@@ -173,7 +200,9 @@ describe("Phase 2 Application Layout, Navigation, Pages, and Accessibility", () 
     const user = userEvent.setup();
     renderApp("/");
 
-    await user.click(screen.getByRole("button", { name: "Dark" }));
+    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     await user.selectOptions(screen.getByLabelText("Language"), "te");
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);

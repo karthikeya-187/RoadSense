@@ -5,6 +5,20 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  optimizeDeps: {
+    entries: ["index.html"],
+  },
+  server: {
+    watch: {
+      ignored: [
+        "**/Clips/**",
+        "**/CL/**",
+        "**/Vid/**",
+        "**/dist/**",
+        "**/public/assets/landing/videos/**",
+      ],
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

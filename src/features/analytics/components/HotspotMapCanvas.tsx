@@ -160,7 +160,7 @@ export function HotspotMapCanvas({
           ],
           "circle-opacity": 0.88,
           "circle-stroke-width": 2,
-          "circle-stroke-color": isDark ? "#0B1220" : "#FFFFFF",
+          "circle-stroke-color": isDark ? "#0B0B0F" : "#FFFFFF",
         },
       });
     }
@@ -175,7 +175,7 @@ export function HotspotMapCanvas({
           "text-size": 11,
         },
         paint: {
-          "text-color": isDark ? "#0B1220" : "#FFFFFF",
+          "text-color": isDark ? "#0B0B0F" : "#FFFFFF",
         },
       });
     }

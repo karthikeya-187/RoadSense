@@ -1,52 +1,84 @@
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+// Adapted from Ink Bleed (Copyright (c) 2026 Codemure, MIT License).
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/Button";
+import { InkTransition } from "@/features/theme/ink/inkTransition";
 import { useTheme } from "@/hooks/useTheme";
-import { cn } from "@/lib/cn";
-import type { ThemePreference } from "@/types/theme";
-
-interface ThemeOption {
-  value: ThemePreference;
-  labelKey: "controls.themeLight" | "controls.themeDark" | "controls.themeSystem";
-  Icon: LucideIcon;
-}
-
-const THEME_OPTIONS: readonly ThemeOption[] = [
-  { value: "light", labelKey: "controls.themeLight", Icon: Sun },
-  { value: "dark", labelKey: "controls.themeDark", Icon: Moon },
-  { value: "system", labelKey: "controls.themeSystem", Icon: Monitor },
-];
 
 export function ThemeSwitcher() {
   const { t } = useTranslation("common");
-  const { preference, setPreference } = useTheme();
+  const { resolvedTheme, setPreference } = useTheme();
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const inkRef = useRef<InkTransition | null>(null);
+  const setPreferenceRef = useRef(setPreference);
+
+  useEffect(() => {
+    setPreferenceRef.current = setPreference;
+  }, [setPreference]);
+
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) {
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "rs-ink-overlay";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.append(canvas);
+
+    const initialTheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    const ink = new InkTransition(canvas, button, initialTheme, (nextTheme) => {
+      setPreferenceRef.current(nextTheme);
+    });
+    inkRef.current = ink;
+
+    return () => {
+      ink.destroy();
+      inkRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    inkRef.current?.syncTheme(resolvedTheme);
+  }, [resolvedTheme]);
+
+  const isDark = resolvedTheme === "dark";
+  const actionLabel = isDark ? t("controls.themeSwitchToLight") : t("controls.themeSwitchToDark");
 
   return (
-    <div
-      role="group"
-      aria-label={t("controls.themeLabel")}
-      className="inline-flex flex-wrap items-center gap-1 rounded-[6px] border border-border bg-subtle p-1"
-    >
-      {THEME_OPTIONS.map(({ value, labelKey, Icon }) => {
-        const isActive = preference === value;
-        return (
-          <Button
-            key={value}
-            type="button"
-            variant={isActive ? "primary" : "ghost"}
-            size="sm"
-            aria-pressed={isActive}
-            onClick={() => setPreference(value)}
-            className={cn(
-              "min-h-8 px-2.5 py-1 text-xs font-medium",
-              !isActive && "text-muted hover:text-foreground",
-            )}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t(labelKey)}</span>
-          </Button>
+    <button
+      ref={buttonRef}
+      type="button"
+      className="rs-theme-toggle"
+      aria-label={actionLabel}
+      aria-pressed={isDark}
+      title={actionLabel}
+      onClick={(event) => {
+        // detail === 0 means a keyboard-activated click (Enter/Space): spread from the toggle center.
+        inkRef.current?.toggle(
+          event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY },
         );
-      })}
-    </div>
+      }}
+    >
+      <svg
+        className="rs-theme-toggle__icon"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        aria-hidden="true"
+      >
+        <path className="rs-theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
+        <g className="rs-theme-toggle__rays">
+          <line x1="12" y1="1.5" x2="12" y2="3.5" />
+          <line x1="12" y1="20.5" x2="12" y2="22.5" />
+          <line x1="1.5" y1="12" x2="3.5" y2="12" />
+          <line x1="20.5" y1="12" x2="22.5" y2="12" />
+          <line x1="4.58" y1="4.58" x2="6" y2="6" />
+          <line x1="18" y1="18" x2="19.42" y2="19.42" />
+          <line x1="4.58" y1="19.42" x2="6" y2="18" />
+          <line x1="18" y1="6" x2="19.42" y2="4.58" />
+        </g>
+      </svg>
+    </button>
   );
 }

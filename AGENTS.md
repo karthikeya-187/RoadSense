@@ -53,7 +53,7 @@ RoadSense must feel like a trustworthy, engineered civic infrastructure platform
 ### Strictly Prohibited
 
 - Purple gradients.
-- Pill-shaped buttons (`rounded-full` buttons).
+- Pill-shaped buttons (`rounded-full` buttons, except the circular Ink Bleed theme toggle button).
 - Excessive border radii.
 - Fake reviews, testimonials, ratings, or endorsements.
 - Fake metrics, counters, hazard counts, or fabricated repair statistics.
@@ -82,13 +82,13 @@ RoadSense must feel like a trustworthy, engineered civic infrastructure platform
   - Pending verification accent: `#D97706` (text paired with `#B45309` / `#92400E` for WCAG AA contrast)
   - Verified repair: `#15803D`
 - **Dark Theme Palette:**
-  - Page background: `#0B1220`
-  - Card background: `#111C2D`
-  - Primary text: `#F1F5F9`
-  - Secondary text: `#94A3B8`
-  - Borders: `#263548`
-  - Interactive accent: `#93B4DE`
-- **Themes:** Support Light, Dark, and System modes, persisted locally, with pre-paint initialization in `index.html` to prevent theme flash (FOUC).
+  - Page background: `#0B0B0F`
+  - Card background: `#121218`
+  - Primary text: `#F2EFE8`
+  - Secondary text: `#A1A1AA`
+  - Borders: `#26262E`
+  - Interactive accent: `#E4E4E7`
+- **Themes:** Support Dark (default) and Light modes persisted locally, switched via the Ink Bleed theme toggle (`src/features/theme/`), with pre-paint initialization in `index.html` to prevent theme flash (FOUC).
 - **Typography:** Locally bundled `Inter` (with system sans-serif fallback) for English and locally bundled `Noto Sans Telugu` (with Telugu-compatible system fallbacks) for Telugu. Ensure Telugu vowel signs, conjuncts, and line-heights render cleanly without vertical or horizontal clipping.
 - **Components:** Rectangular buttons (`6px` corner radius), restrained spacing scale, minimal shadows, thin subtle borders, Lucide icons only, visible keyboard focus indicators (`focus-visible`), accessible `<label>` associations, responsive layouts, and status indicators that always pair text or icons with color.
 

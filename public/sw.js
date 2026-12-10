@@ -20,6 +20,7 @@ const PRIVATE_PATH_PREFIXES = [
 ];
 
 const DEV_RUNTIME_PREFIXES = ["/@vite", "/@react-refresh", "/src/", "/node_modules/"];
+const LANDING_MEDIA_PREFIX = "/assets/landing/";
 const SENSITIVE_QUERY_KEYS = [
   "token",
   "access_token",
@@ -56,6 +57,10 @@ function classifyRequest(request) {
   const lowerPath = parsed.pathname.toLowerCase();
 
   if (DEV_RUNTIME_PREFIXES.some((prefix) => lowerPath.startsWith(prefix))) {
+    return "ignore";
+  }
+
+  if (lowerPath.startsWith(LANDING_MEDIA_PREFIX)) {
     return "ignore";
   }
 

@@ -54,16 +54,16 @@ describe("Internationalization (English and Telugu)", () => {
       </I18nextProvider>,
     );
 
+    const languageSelect = await screen.findByLabelText("Language");
     expect(document.documentElement.lang).toBe("en");
-    const languageSelect = screen.getByLabelText("Language");
     await user.selectOptions(languageSelect, "te");
 
     expect(document.documentElement.lang).toBe("te");
     expect(window.localStorage.getItem(STORAGE_KEYS.language)).toBe("te");
     expect(
-      screen.getByRole("heading", {
+      await screen.findByRole("heading", {
         level: 1,
-        name: "రహదారి ప్రమాదాలను నివేదించండి. ధృవీకరించిన మరమ్మతులను అనుసరించండి.",
+        name: "ప్రతి రహదారి ముఖ్యమే.",
       }),
     ).toBeInTheDocument();
 
@@ -71,9 +71,9 @@ describe("Internationalization (English and Telugu)", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(window.localStorage.getItem(STORAGE_KEYS.language)).toBe("en");
     expect(
-      screen.getByRole("heading", {
+      await screen.findByRole("heading", {
         level: 1,
-        name: "Report road hazards. Track verified repairs.",
+        name: "Every road matters.",
       }),
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\{\{.+?\}\}/);
