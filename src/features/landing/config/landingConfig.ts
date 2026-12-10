@@ -80,8 +80,8 @@ export function selectPreferredLandingVideoSrc(): string {
 }
 
 /**
- * Optical liquid-glass shader tuning matching Pic 1 ("Material, Edge & Lighting")
- * with cobalt blue GlassTint (#1246C8) and active Follow Cursor Light.
+ * Optical liquid-glass shader tuning with neutral-black obsidian crystal tint (#141414)
+ * and silver-white edge reflections matching the Velvet Crystal glass system.
  */
 export const VELVET_GLASS_CONFIG = {
   ior: 1.54,
@@ -91,13 +91,13 @@ export const VELVET_GLASS_CONFIG = {
   frost: 0.04,
   caustic: 1.25,
   lensZoom: 1.2,
-  tintHex: "#1246C8",
-  tint: [18 / 255, 70 / 255, 200 / 255] as const,
-  tintDensity: 0.66,
-  cardVeil: 0.26,
-  edgeBorder: 0.24,
-  specular: 0.24,
-  fresnel: 0.02,
+  tintHex: "#141414",
+  tint: [20 / 255, 20 / 255, 20 / 255] as const,
+  tintDensity: 0.44,
+  cardVeil: 0.16,
+  edgeBorder: 0.34,
+  specular: 0.32,
+  fresnel: 0.22,
   lightAzimuthDeg: 275,
   lightElevationDeg: 18,
   followCursorLight: true,
@@ -108,4 +108,5 @@ export const LANDING_CHAPTER_ANCHORS = {
   about: "chapter-about",
   howItWorks: "chapter-how-it-works",
   community: "chapter-community",
+  mapPreview: "landing-map-preview",
 } as const;

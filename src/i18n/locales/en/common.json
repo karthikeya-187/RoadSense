@@ -1672,6 +1672,41 @@
       "description": "Every observation helps build a clearer picture of the roads we travel.",
       "preLaunchNote": "Pre-launch status: public hazard map viewing across India is active while new submissions remain restricted to authorized pre-launch accounts."
     },
+    "mapPreview": {
+      "eyebrow": "NATIONAL COVERAGE PREVIEW",
+      "headline": "Explore road hazard reports across India.",
+      "description": "A fixed static view illustrating how unconfirmed reports, community confirmations, and verified repairs appear along major Indian road corridors.",
+      "demoLabel": "Illustrative map · Demo reports",
+      "mapAriaLabel": "Static non-interactive dark map of India displaying {{count}} illustrative demonstration road hazard markers",
+      "attribution": "Map boundary: Survey of India / DataMeet (CC-BY-SA-2.5)",
+      "legend": {
+        "ariaLabel": "Legend for demonstration hazard statuses and categories",
+        "statusTitle": "Status",
+        "statuses": {
+          "unconfirmed": "Unconfirmed",
+          "confirmed": "Community Confirmed",
+          "resolved": "Community Resolved"
+        },
+        "categoryTitle": "Hazard Types",
+        "categories": {
+          "pothole": "Potholes",
+          "road_crack": "Road cracks",
+          "damaged_divider": "Damaged dividers",
+          "damaged_road_sign": "Damaged road signs"
+        }
+      },
+      "cities": {
+        "demo-delhi": "New Delhi",
+        "demo-guwahati": "Guwahati",
+        "demo-ahmedabad": "Ahmedabad",
+        "demo-kolkata": "Kolkata",
+        "demo-mumbai": "Mumbai",
+        "demo-hyderabad": "Hyderabad",
+        "demo-nellore": "Nellore",
+        "demo-bengaluru": "Bengaluru",
+        "demo-kochi": "Kochi"
+      }
+    },
     "showcase": {
       "ariaLabel": "Road hazard visual field capture showcase",
       "p1Alt": "Damaged road warning sign viewed through a field camera frame",

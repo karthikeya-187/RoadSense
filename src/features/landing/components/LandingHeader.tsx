@@ -13,7 +13,8 @@ import {
 } from "@/features/landing/utils/liquidGlassPointer";
 import { LanguageSwitcher } from "@/features/language/LanguageSwitcher";
 
-export type LandingActiveChapter = "intro" | "about" | "howItWorks" | "community" | null;
+export type LandingActiveChapter =
+  "intro" | "about" | "howItWorks" | "community" | "mapPreview" | null;
 
 interface LandingHeaderProps {
   onNavigateChapter?: (chapterId: string) => void;
@@ -81,6 +82,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
 
   const isAboutActive = activeChapter === "about";
   const isHowActive = activeChapter === "howItWorks" || activeChapter === "community";
+  const isMapActive = activeChapter === "mapPreview";
 
   return (
     <header
@@ -125,9 +127,14 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
             >
               <span>{t("landing.nav.howItWorks")}</span>
             </a>
-            <Link to={ROUTE_PATHS.map} className="rs-nav-glass-item">
+            <a
+              href={`#${LANDING_CHAPTER_ANCHORS.mapPreview}`}
+              onClick={(e) => handleAnchorClick(e, LANDING_CHAPTER_ANCHORS.mapPreview)}
+              aria-current={isMapActive ? "location" : undefined}
+              className={`rs-nav-glass-item ${isMapActive ? "is-active" : ""}`}
+            >
               <span>{t("landing.nav.map")}</span>
-            </Link>
+            </a>
           </nav>
 
           <div className="rs-lg-surface rs-nav-glass-lang">
@@ -203,13 +210,13 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
                   >
                     {t("landing.nav.howItWorks")}
                   </a>
-                  <Link
-                    to={ROUTE_PATHS.map}
-                    onClick={() => setMobileMenuOpen(false)}
+                  <a
+                    href={`#${LANDING_CHAPTER_ANCHORS.mapPreview}`}
+                    onClick={(e) => handleAnchorClick(e, LANDING_CHAPTER_ANCHORS.mapPreview)}
                     className="border-b border-[#26262E] py-3 text-base font-medium text-[#F2EFE8]"
                   >
                     {t("landing.nav.map")}
-                  </Link>
+                  </a>
                 </nav>
 
                 <div className="mt-2 border-b border-[#26262E] pb-5">

@@ -146,16 +146,17 @@ void main() {
     col = col * exp(-(1.0 - tint) * op * 2.8) + tint * (op * 0.22);
   }
   if (va > 0.001) {
-    vec3 veilCol = mix(vec3(0.04, 0.05, 0.08), tint, 0.22);
+    vec3 veilCol = mix(vec3(0.043, 0.043, 0.045), tint, 0.22);
     col = mix(col, veilCol, va * (1.0 - ed) * (1.0 - fogWeight * 0.65) * 0.72);
   }
 
   vec3 L = normalize(ld);
   vec3 H = normalize(L + V);
   float rm = smoothstep(0.09, 0.0, abs(ed - 0.045));
-  col += pow(max(dot(N, H), 0.0), 64.0) * 1.05 * spc + pow(1.0 - max(dot(N, V), 0.0), 3.0) * fres * 0.52;
-  col += vec3(1.0) * rm * eb * 0.55;
-  col += pow(max(dot(N, normalize(vec3(-L.xy, 0.45))), 0.0), 6.0) * (1.0 - ed) * 0.28 * cst * 0.4;
+  vec3 silver = vec3(0.95, 0.96, 0.98);
+  col += silver * (pow(max(dot(N, H), 0.0), 64.0) * 1.05 * spc + pow(1.0 - max(dot(N, V), 0.0), 3.0) * fres * 0.56);
+  col += silver * rm * eb * 0.58;
+  col += silver * pow(max(dot(N, normalize(vec3(-L.xy, 0.45))), 0.0), 6.0) * (1.0 - ed) * 0.28 * cst * 0.4;
 
   float rimFade = 1.0 - smoothstep(0.74, 1.0, ed);
   float outAlpha = al * rimFade;

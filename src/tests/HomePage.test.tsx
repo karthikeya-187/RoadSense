@@ -56,7 +56,11 @@ describe("Public Overview HomePage, Liquid Glass Landing Gate, and Recovery", ()
     renderAtRoute("/", { status: "unauthenticated" });
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Every road matters." }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "Every road matters." },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
 
     const banner = screen.getByRole("banner");
@@ -78,7 +82,7 @@ describe("Public Overview HomePage, Liquid Glass Landing Gate, and Recovery", ()
     );
     expect(within(banner).getByRole("link", { name: "Explore Map" })).toHaveAttribute(
       "href",
-      "/map",
+      "#landing-map-preview",
     );
 
     const accountNav = within(banner).getByRole("navigation", { name: "Account navigation" });

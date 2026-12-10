@@ -445,13 +445,14 @@
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
 }
 
-/* Lightweight optical glass approximation when WebGL is unavailable, constrained, or reduced-motion */
+/* Lightweight neutral-black crystal glass approximation when WebGL is unavailable, constrained, or reduced-motion */
 .rs-glass-container[data-glass-fallback="true"] {
-  border: 1px solid rgba(72, 134, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(205, 228, 255, 0.34),
-    inset 0 -1px 0 rgba(72, 148, 255, 0.2),
-    0 28px 80px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 24px rgba(0, 0, 0, 0.58),
+    0 28px 80px rgba(0, 0, 0, 0.82);
 }
 
 .rs-glass-container[data-glass-fallback="true"]::after {
@@ -461,13 +462,23 @@
   z-index: 4;
   pointer-events: none;
   border-radius: inherit;
-  border: 1px solid rgba(90, 150, 255, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(210, 232, 255, 0.32),
-    inset 1px 0 1px rgba(90, 150, 255, 0.16),
-    inset -1px 0 1px rgba(90, 150, 255, 0.12),
-    inset 0 -3px 10px -2px rgba(36, 108, 255, 0.34),
-    inset 0 0 22px rgba(18, 70, 200, 0.16);
+  padding: 1.5px;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(255, 255, 255, 0.12) 22%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.14) 78%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
 .rs-glass-container[data-glass-fallback="true"] canvas {
@@ -852,7 +863,206 @@ html:lang(te) .rs-landing-step-title {
   }
 }
 
-/* Scroll-driven fanned photograph showcase after Chapter 04 and before footer */
+/* Static non-interactive dark India map preview between hero video glass stage and showcase fan */
+.rs-map-preview-section {
+  position: relative;
+  width: 100%;
+  background-color: #0b0b0f;
+  border-top: 1px solid #18181f;
+  padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(2.5rem, 6vh, 4rem);
+  scroll-margin-top: var(--rs-landing-nav-h);
+}
+
+.rs-map-preview-heading {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  color: #f2efe8;
+}
+
+html:lang(te) .rs-map-preview-heading {
+  font-family: "Noto Sans Telugu", "Archivo", "Inter", system-ui, sans-serif;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.rs-map-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid #26262e;
+  background-color: #121218;
+  padding: 0.35rem 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #a1a1aa;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.rs-map-frame {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #090a0e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 70px rgba(0, 0, 0, 0.72);
+}
+
+.rs-map-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 60vh, 580px);
+  background-color: #090a0e;
+  pointer-events: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.rs-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rs-map-graticule line {
+  stroke: #151722;
+  stroke-width: 0.85;
+}
+
+.rs-map-graticule text {
+  fill: #52525b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.rs-map-land {
+  fill: #13151e;
+  stroke: #313545;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.rs-map-corridors path {
+  fill: none;
+  stroke: #282c3c;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rs-map-city-label {
+  fill: #d4d4d8;
+  font-family: "Inter", "Noto Sans Telugu", system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  stroke: #090a0e;
+  stroke-width: 3px;
+  paint-order: stroke;
+  letter-spacing: 0.01em;
+}
+
+.rs-map-attribution {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  margin: 0;
+  border-radius: 4px;
+  background-color: rgba(9, 10, 14, 0.82);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  color: #71717a;
+}
+
+.rs-map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.75rem;
+  border-top: 1px solid #26262e;
+  background-color: #0e0f15;
+  padding: 0.95rem 1.35rem;
+}
+
+.rs-map-legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.95rem;
+}
+
+.rs-map-legend-group-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.rs-map-legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: #e4e4e7;
+}
+
+.rs-map-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .rs-map-viewport {
+    height: auto;
+    aspect-ratio: 1000 / 760;
+    min-height: 270px;
+  }
+
+  .rs-map-frame {
+    border-radius: 16px;
+  }
+
+  .rs-map-attribution {
+    right: 0.6rem;
+    bottom: 0.45rem;
+    font-size: 0.625rem;
+  }
+
+  .rs-map-legend-bar {
+    padding: 0.85rem 1rem;
+  }
+
+  .rs-map-legend-item {
+    font-size: 0.75rem;
+  }
+}
+
+/* Scroll-driven fanned photograph showcase after map preview and before footer */
 .rs-fan-scroll-wrapper {
   position: relative;
   width: 100%;

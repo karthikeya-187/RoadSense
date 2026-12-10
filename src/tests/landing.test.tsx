@@ -5,11 +5,13 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LANDING_SHOWCASE_IMAGES } from "@/features/landing/config/imageConfig";
 import {
+  LANDING_CHAPTER_ANCHORS,
   LANDING_VIDEO_META,
   resolveLandingHardwareProfile,
   selectPreferredLandingVideoSrc,
   VELVET_GLASS_CONFIG,
 } from "@/features/landing/config/landingConfig";
+import { DEMO_MAP_MARKERS } from "@/features/landing/config/staticMapData";
 import i18n from "@/i18n";
 import { LandingPage } from "@/pages/LandingPage";
 
@@ -87,12 +89,14 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
 
     expect(VELVET_GLASS_CONFIG.ior).toBe(1.54);
     expect(VELVET_GLASS_CONFIG.dispersion).toBe(0.65);
-    expect(VELVET_GLASS_CONFIG.tintHex).toBe("#1246C8");
-    expect(VELVET_GLASS_CONFIG.tintDensity).toBe(0.66);
-    expect(VELVET_GLASS_CONFIG.cardVeil).toBe(0.26);
-    expect(VELVET_GLASS_CONFIG.edgeBorder).toBe(0.24);
-    expect(VELVET_GLASS_CONFIG.specular).toBe(0.24);
-    expect(VELVET_GLASS_CONFIG.fresnel).toBe(0.02);
+    expect(VELVET_GLASS_CONFIG.tintHex).toBe("#141414");
+    expect(VELVET_GLASS_CONFIG.tint[0]).toBe(VELVET_GLASS_CONFIG.tint[1]);
+    expect(VELVET_GLASS_CONFIG.tint[1]).toBe(VELVET_GLASS_CONFIG.tint[2]);
+    expect(VELVET_GLASS_CONFIG.tintDensity).toBe(0.44);
+    expect(VELVET_GLASS_CONFIG.cardVeil).toBe(0.16);
+    expect(VELVET_GLASS_CONFIG.edgeBorder).toBe(0.34);
+    expect(VELVET_GLASS_CONFIG.specular).toBe(0.32);
+    expect(VELVET_GLASS_CONFIG.fresnel).toBe(0.22);
     expect(VELVET_GLASS_CONFIG.lightAzimuthDeg).toBe(275);
     expect(VELVET_GLASS_CONFIG.lightElevationDeg).toBe(18);
     expect(VELVET_GLASS_CONFIG.followCursorLight).toBe(true);
@@ -153,6 +157,8 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     const header = screen.getByRole("banner");
     expect(header.querySelector(".rs-nav-glass-cluster")).not.toBeNull();
     expect(header.querySelector(".rs-nav-glass-lang")).not.toBeNull();
+    const headerExploreMap = within(header).getByRole("link", { name: "Explore Map" });
+    expect(headerExploreMap).toHaveAttribute("href", `#${LANDING_CHAPTER_ANCHORS.mapPreview}`);
     const headerSignIn = within(header).getByRole("link", { name: "Sign In" });
     expect(headerSignIn.className).toContain("rs-nav-glass-btn");
     expect(headerSignIn.className).toContain("rs-lg-surface");
@@ -183,9 +189,18 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     expect(getStarted.className).toContain("rs-lg-surface--orange");
 
     const exploreMap = within(glassContainer).getByRole("link", { name: "Explore Hazard Map" });
-    expect(exploreMap).toHaveAttribute("href", "/map");
+    expect(exploreMap).toHaveAttribute("href", `#${LANDING_CHAPTER_ANCHORS.mapPreview}`);
     expect(exploreMap.className).toContain("rs-lg-surface");
     expect(exploreMap.className).not.toContain("rs-lg-surface--orange");
+
+    // Clicking header or hero Explore Map links scrolls smoothly to #landing-map-preview
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    await user.click(exploreMap);
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        behavior: "smooth",
+      }),
+    );
 
     const videos = container.querySelectorAll("video");
     expect(videos).toHaveLength(1);
@@ -416,6 +431,46 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     for (const img of triadImgs) {
       expect(img).toHaveAttribute("loading", "lazy");
     }
+  });
+
+  it("renders the static non-interactive Explore Map preview between the glass stage and 3-image showcase", () => {
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440 });
+
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const mainEl = screen.getByRole("main");
+    const mainSections = Array.from(mainEl.querySelectorAll(":scope > section"));
+    expect(mainSections.map((el) => el.id || el.className)).toEqual([
+      "rs-glass-scroll-wrapper",
+      "landing-map-preview",
+      "rs-fan-scroll-wrapper",
+    ]);
+
+    const mapSection = container.querySelector("#landing-map-preview") as HTMLElement;
+    expect(mapSection).not.toBeNull();
+    expect(within(mapSection).getByText("Illustrative map · Demo reports")).toBeInTheDocument();
+    expect(
+      within(mapSection).getByText("Map boundary: Survey of India / DataMeet (CC-BY-SA-2.5)"),
+    ).toBeInTheDocument();
+    expect(within(mapSection).getByText("Unconfirmed")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Community Confirmed")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Community Resolved")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Potholes")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Road cracks")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Damaged dividers")).toBeInTheDocument();
+    expect(within(mapSection).getByText("Damaged road signs")).toBeInTheDocument();
+
+    // Verify 14 strictly non-interactive demo markers with zero buttons or clickable controls inside .rs-map-frame
+    expect(DEMO_MAP_MARKERS).toHaveLength(14);
+    const mapFrame = mapSection.querySelector(".rs-map-frame") as HTMLElement;
+    expect(within(mapFrame).queryAllByRole("button")).toHaveLength(0);
+    expect(within(mapFrame).queryAllByRole("link")).toHaveLength(0);
   });
 
   it("shows the static final fanned showcase immediately under prefers-reduced-motion", () => {

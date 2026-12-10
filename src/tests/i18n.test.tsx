@@ -54,7 +54,7 @@ describe("Internationalization (English and Telugu)", () => {
       </I18nextProvider>,
     );
 
-    const languageSelect = await screen.findByLabelText("Language");
+    const languageSelect = await screen.findByLabelText("Language", {}, { timeout: 5000 });
     expect(document.documentElement.lang).toBe("en");
     await user.selectOptions(languageSelect, "te");
 

@@ -115,10 +115,11 @@ All Telugu strings in `src/i18n/locales/te/common.json` have been drafted for fo
 
 ## Pre-Deployment Nationwide Coverage & Citizen Language Refinements
 
-| Key Scope                                                                          | Current Telugu Focus                                                       | Review Focus                                                                                                                        |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `app.pilotBadge`, `home.*`, `about.*`, `map.*`, `report.location.*`, `analytics.*` | `భారతదేశ విస్తీర్ణం`, `భారతదేశం అంతటా`, `భారతదేశ కవరేజీ పరిధిలో ఉంది`, `భారతదేశ మ్యాప్‌కు వెళ్ళండి` | Confirm natural Telugu wording for India-wide civic coverage while accurately referencing historical Nellore initial field testing. |
-| `myReports.*`, `map.verification.*`, `hazardDetail.recordTitle`                    | `మీ నివేదికను తనిఖీ చేస్తోంది`, `నివేదిక అందింది`, `ప్రమాదం ఇంకా ఉంది`, `తప్పు సమాచారాన్ని నివేదించండి` | Confirm non-technical citizen comprehensibility without developer/database jargon, and clean button wrapping at `360px` width.      |
+| Key Scope                                                                          | Current Telugu Focus                                                           | Review Focus                                                                                                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `app.pilotBadge`, `home.*`, `about.*`, `map.*`, `report.location.*`, `analytics.*` | `భారతదేశ విస్తీర్ణం`, `భారతదేశం అంతటా`, `భారతదేశ కవరేజీ పరిధిలో ఉంది`, `భారతదేశ మ్యాప్‌కు వెళ్ళండి`     | Confirm natural Telugu wording for India-wide civic coverage while accurately referencing historical Nellore initial field testing. |
+| `landing.mapPreview.*`, `landing.showcase.*`                                       | `జాతీయ విస్తీర్ణ ప్రదర్శన`, `ఉదాహరణ మ్యాప్ · నమూనా నివేదికలు`, `సముదాయం పరిష్కరించింది`, city labels | Confirm natural Telugu readability across static India map legend chips, city names, and demo disclaimer banner at `360px` width.   |
+| `myReports.*`, `map.verification.*`, `hazardDetail.recordTitle`                    | `మీ నివేదికను తనిఖీ చేస్తోంది`, `నివేదిక అందింది`, `ప్రమాదం ఇంకా ఉంది`, `తప్పు సమాచారాన్ని నివేదించండి`     | Confirm non-technical citizen comprehensibility without developer/database jargon, and clean button wrapping at `360px` width.      |
 
 ## Liquid Glass Unauthenticated Landing Page Additions
 

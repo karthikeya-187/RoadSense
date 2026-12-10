@@ -7,6 +7,7 @@ import {
   LandingHeader,
   type LandingActiveChapter,
 } from "@/features/landing/components/LandingHeader";
+import { LandingMapPreview } from "@/features/landing/components/LandingMapPreview";
 import { LandingShowcaseFan } from "@/features/landing/components/LandingShowcaseFan";
 import { LiquidGlassCanvas } from "@/features/landing/components/LiquidGlassCanvas";
 import {
@@ -126,6 +127,15 @@ export function LandingPage() {
     const clamped = Math.max(0, Math.min(travelPx, scrollDelta));
     flowEl.style.transform = `translate3d(0, ${(-clamped).toFixed(2)}px, 0)`;
 
+    const mapPreviewEl = document.getElementById(LANDING_CHAPTER_ANCHORS.mapPreview);
+    if (mapPreviewEl) {
+      const mapRect = mapPreviewEl.getBoundingClientRect();
+      if (mapRect.top <= window.innerHeight * 0.45 && mapRect.bottom >= 140) {
+        setActiveChapter((prev) => (prev === "mapPreview" ? prev : "mapPreview"));
+        return;
+      }
+    }
+
     const viewportEl = textViewportRef.current;
     const viewportFocusY = clamped + (viewportEl ? viewportEl.clientHeight * 0.35 : 220);
     const communityEl = document.getElementById(LANDING_CHAPTER_ANCHORS.community);
@@ -148,6 +158,15 @@ export function LandingPage() {
       return;
     }
     const wrapperEl = scrollWrapperRef.current;
+    const mapPreviewEl = document.getElementById(LANDING_CHAPTER_ANCHORS.mapPreview);
+    if (mapPreviewEl) {
+      const mapRect = mapPreviewEl.getBoundingClientRect();
+      if (mapRect.top <= window.innerHeight * 0.45 && mapRect.bottom >= 140) {
+        setActiveChapter((prev) => (prev === "mapPreview" ? prev : "mapPreview"));
+        return;
+      }
+    }
+
     const viewportEl = textViewportRef.current;
     const flowEl = textFlowRef.current;
     const glassEl = glassContainerRef.current;
@@ -299,6 +318,18 @@ export function LandingPage() {
     (chapterId: string) => {
       const targetEl = document.getElementById(chapterId);
       if (!targetEl) {
+        return;
+      }
+      const isInsideScrubFlow = Boolean(
+        textFlowRef.current && textFlowRef.current.contains(targetEl),
+      );
+      if (!isInsideScrubFlow) {
+        const navHeight = 64;
+        const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
         return;
       }
       if (reducedMotion || metricsRef.current.travelPx <= 0) {
@@ -465,12 +496,16 @@ export function LandingPage() {
                       >
                         <span>{t("landing.c1.primaryAction")}</span>
                       </Link>
-                      <Link
-                        to={ROUTE_PATHS.map}
+                      <a
+                        href={`#${LANDING_CHAPTER_ANCHORS.mapPreview}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigateChapter(LANDING_CHAPTER_ANCHORS.mapPreview);
+                        }}
                         className="rs-lg-surface rs-lg-surface--interactive rs-landing-btn-secondary"
                       >
                         <span>{t("landing.c1.secondaryAction")}</span>
-                      </Link>
+                      </a>
                     </div>
                   </article>
 
@@ -561,6 +596,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <LandingMapPreview />
 
         <LandingShowcaseFan reducedMotion={reducedMotion} />
       </main>
