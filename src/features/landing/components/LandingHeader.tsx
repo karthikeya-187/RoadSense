@@ -5,10 +5,12 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { RoadSenseMark } from "@/assets/RoadSenseMark";
 import { ROUTE_PATHS } from "@/config/routes";
+import { LANDING_CHAPTER_ANCHORS } from "@/features/landing/config/landingConfig";
 import {
-  LANDING_CHAPTER_ANCHORS,
-  VELVET_GLASS_CONFIG,
-} from "@/features/landing/config/landingConfig";
+  canTrackLiquidGlassPointer,
+  resetLiquidGlassPointerLight,
+  syncLiquidGlassPointerLight,
+} from "@/features/landing/utils/liquidGlassPointer";
 import { LanguageSwitcher } from "@/features/language/LanguageSwitcher";
 
 export type LandingActiveChapter = "intro" | "about" | "howItWorks" | "community" | null;
@@ -45,11 +47,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
   }, []);
 
   const handleHeaderPointerMove = useCallback((event: React.PointerEvent<HTMLElement>) => {
-    if (!VELVET_GLASS_CONFIG.followCursorLight || event.pointerType === "touch") {
-      return;
-    }
-    const header = headerRef.current;
-    if (!header) {
+    if (!canTrackLiquidGlassPointer() || event.pointerType === "touch") {
       return;
     }
     const { clientX, clientY } = event;
@@ -58,34 +56,16 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
     }
     cursorRafRef.current = window.requestAnimationFrame(() => {
       cursorRafRef.current = 0;
-      const surfaces = header.querySelectorAll<HTMLElement>(".rs-nav-glass-surface");
-      surfaces.forEach((surface) => {
-        const rect = surface.getBoundingClientRect();
-        if (rect.width < 2 || rect.height < 2) {
-          return;
-        }
-        const lx = Math.max(-24, Math.min(rect.width + 24, clientX - rect.left));
-        const ly = Math.max(-16, Math.min(rect.height + 16, clientY - rect.top));
-        surface.style.setProperty("--lg-lx", `${lx.toFixed(1)}px`);
-        surface.style.setProperty("--lg-ly", `${ly.toFixed(1)}px`);
-      });
+      syncLiquidGlassPointerLight(headerRef.current, clientX, clientY);
     });
   }, []);
 
   const handleHeaderPointerLeave = useCallback(() => {
-    const header = headerRef.current;
-    if (!header) {
-      return;
-    }
     if (cursorRafRef.current) {
       window.cancelAnimationFrame(cursorRafRef.current);
       cursorRafRef.current = 0;
     }
-    const surfaces = header.querySelectorAll<HTMLElement>(".rs-nav-glass-surface");
-    surfaces.forEach((surface) => {
-      surface.style.removeProperty("--lg-lx");
-      surface.style.removeProperty("--lg-ly");
-    });
+    resetLiquidGlassPointerLight(headerRef.current);
   }, []);
 
   const handleAnchorClick = (event: React.MouseEvent<HTMLAnchorElement>, chapterId: string) => {
@@ -123,11 +103,11 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
           <span className="rs-landing-wordmark">{t("app.brand")}</span>
         </Link>
 
-        {/* Blue Liquid Glass navigation cluster + language capsule outside video stage */}
+        {/* Dark Velvet Crystal Liquid Glass cluster + language capsule outside video stage */}
         <div className="hidden items-center gap-2.5 lg:flex xl:gap-3.5">
           <nav
             aria-label={t("nav.primaryAriaLabel")}
-            className="rs-nav-glass-surface rs-nav-glass-cluster"
+            className="rs-lg-surface rs-lg-surface--cluster rs-nav-glass-cluster"
           >
             <a
               href={`#${LANDING_CHAPTER_ANCHORS.about}`}
@@ -135,7 +115,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
               aria-current={isAboutActive ? "location" : undefined}
               className={`rs-nav-glass-item ${isAboutActive ? "is-active" : ""}`}
             >
-              {t("landing.nav.about")}
+              <span>{t("landing.nav.about")}</span>
             </a>
             <a
               href={`#${LANDING_CHAPTER_ANCHORS.howItWorks}`}
@@ -143,19 +123,19 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
               aria-current={isHowActive ? "location" : undefined}
               className={`rs-nav-glass-item ${isHowActive ? "is-active" : ""}`}
             >
-              {t("landing.nav.howItWorks")}
+              <span>{t("landing.nav.howItWorks")}</span>
             </a>
             <Link to={ROUTE_PATHS.map} className="rs-nav-glass-item">
-              {t("landing.nav.map")}
+              <span>{t("landing.nav.map")}</span>
             </Link>
           </nav>
 
-          <div className="rs-nav-glass-surface rs-nav-glass-lang">
+          <div className="rs-lg-surface rs-nav-glass-lang">
             <LanguageSwitcher />
           </div>
         </div>
 
-        {/* Blue Liquid Glass Sign In / Create Account buttons + circular mobile trigger */}
+        {/* Dark Sign In + Ignite Orange Create Account liquid glass buttons */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <nav
             aria-label={t("nav.accountAriaLabel")}
@@ -163,15 +143,15 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
           >
             <Link
               to={ROUTE_PATHS.login}
-              className="rs-nav-glass-surface rs-nav-glass-btn whitespace-nowrap"
+              className="rs-lg-surface rs-lg-surface--interactive rs-nav-glass-btn whitespace-nowrap"
             >
-              {t("routes.login.label")}
+              <span>{t("routes.login.label")}</span>
             </Link>
             <Link
               to={ROUTE_PATHS.register}
-              className="rs-nav-glass-surface rs-nav-glass-btn rs-nav-glass-btn--primary whitespace-nowrap"
+              className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-nav-glass-btn rs-nav-glass-btn--primary whitespace-nowrap"
             >
-              {t("routes.register.label")}
+              <span>{t("routes.register.label")}</span>
             </Link>
           </nav>
 
@@ -179,7 +159,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
             <Dialog.Trigger asChild>
               <button
                 type="button"
-                className="rs-nav-glass-surface rs-nav-glass-icon-btn lg:hidden"
+                className="rs-lg-surface rs-lg-surface--interactive rs-nav-glass-icon-btn lg:hidden"
                 aria-label={t("nav.openMenuAria")}
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +176,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
                   <Dialog.Close asChild>
                     <button
                       type="button"
-                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[#3B82F6]/30 bg-[#0A1842] text-[#F2EFE8]"
+                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[#26262E] bg-[#121218] text-[#F2EFE8]"
                       aria-label={t("nav.closeMenuAria")}
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
@@ -240,16 +220,16 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
                   <Link
                     to={ROUTE_PATHS.login}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rs-nav-glass-surface rs-nav-glass-btn w-full justify-center text-center"
+                    className="rs-lg-surface rs-lg-surface--interactive rs-nav-glass-btn w-full justify-center text-center"
                   >
-                    {t("routes.login.label")}
+                    <span>{t("routes.login.label")}</span>
                   </Link>
                   <Link
                     to={ROUTE_PATHS.register}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rs-nav-glass-surface rs-nav-glass-btn rs-nav-glass-btn--primary w-full justify-center text-center"
+                    className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-nav-glass-btn rs-nav-glass-btn--primary w-full justify-center text-center"
                   >
-                    {t("routes.register.label")}
+                    <span>{t("routes.register.label")}</span>
                   </Link>
                 </div>
               </Dialog.Content>

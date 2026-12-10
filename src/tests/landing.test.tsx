@@ -148,16 +148,18 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     // Zero playback control buttons inside the liquid glass container during normal use
     expect(within(glassContainer).queryByRole("button")).toBeNull();
 
-    // Header hosts the three sapphire-blue Liquid Glass control groups
+    // Header hosts neutral dark Velvet Crystal controls plus ignite-orange Create Account CTA
     const header = screen.getByRole("banner");
     expect(header.querySelector(".rs-nav-glass-cluster")).not.toBeNull();
     expect(header.querySelector(".rs-nav-glass-lang")).not.toBeNull();
-    expect(within(header).getByRole("link", { name: "Sign In" }).className).toContain(
-      "rs-nav-glass-btn",
-    );
-    expect(within(header).getByRole("link", { name: "Create Account" }).className).toContain(
-      "rs-nav-glass-btn--primary",
-    );
+    const headerSignIn = within(header).getByRole("link", { name: "Sign In" });
+    expect(headerSignIn.className).toContain("rs-nav-glass-btn");
+    expect(headerSignIn.className).toContain("rs-lg-surface");
+    expect(headerSignIn.className).not.toContain("rs-lg-surface--orange");
+
+    const headerCreateAccount = within(header).getByRole("link", { name: "Create Account" });
+    expect(headerCreateAccount.className).toContain("rs-nav-glass-btn--primary");
+    expect(headerCreateAccount.className).toContain("rs-lg-surface--orange");
 
     // Expanded Chapter 01 copy + About RoadSense section + CTAs inside left container
     expect(
@@ -173,13 +175,16 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
         /RoadSense is an independent, community-driven platform that connects citizens through shared observations of road conditions/i,
       ),
     ).toBeInTheDocument();
-    expect(within(glassContainer).getByRole("link", { name: "Get Started" })).toHaveAttribute(
-      "href",
-      "/register",
-    );
-    expect(
-      within(glassContainer).getByRole("link", { name: "Explore Hazard Map" }),
-    ).toHaveAttribute("href", "/map");
+
+    // Hero CTAs match ignite-orange and neutral-dark liquid glass styling
+    const getStarted = within(glassContainer).getByRole("link", { name: "Get Started" });
+    expect(getStarted).toHaveAttribute("href", "/register");
+    expect(getStarted.className).toContain("rs-lg-surface--orange");
+
+    const exploreMap = within(glassContainer).getByRole("link", { name: "Explore Hazard Map" });
+    expect(exploreMap).toHaveAttribute("href", "/map");
+    expect(exploreMap.className).toContain("rs-lg-surface");
+    expect(exploreMap.className).not.toContain("rs-lg-surface--orange");
 
     const videos = container.querySelectorAll("video");
     expect(videos).toHaveLength(1);

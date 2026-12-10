@@ -13,6 +13,11 @@ import {
   LANDING_VIDEO_META,
   selectPreferredLandingVideoSrc,
 } from "@/features/landing/config/landingConfig";
+import {
+  canTrackLiquidGlassPointer,
+  resetLiquidGlassPointerLight,
+  syncLiquidGlassPointerLight,
+} from "@/features/landing/utils/liquidGlassPointer";
 import "@/features/landing/landing.css";
 
 function getPrefersReducedMotion(): boolean {
@@ -49,6 +54,7 @@ export function LandingPage() {
   const textFlowRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const posterImgRef = useRef<HTMLImageElement | null>(null);
+  const ctaPointerRafRef = useRef(0);
 
   const metricsRef = useRef({
     wrapperTop: 0,
@@ -325,11 +331,45 @@ export function LandingPage() {
     setUserPaused((prev) => !prev);
   }, []);
 
+  const handleCtaGroupPointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (!canTrackLiquidGlassPointer() || event.pointerType === "touch") {
+      return;
+    }
+    const groupEl = event.currentTarget;
+    const { clientX, clientY } = event;
+    if (ctaPointerRafRef.current) {
+      window.cancelAnimationFrame(ctaPointerRafRef.current);
+    }
+    ctaPointerRafRef.current = window.requestAnimationFrame(() => {
+      ctaPointerRafRef.current = 0;
+      syncLiquidGlassPointerLight(groupEl, clientX, clientY);
+    });
+  }, []);
+
+  const handleCtaGroupPointerLeave = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (ctaPointerRafRef.current) {
+      window.cancelAnimationFrame(ctaPointerRafRef.current);
+      ctaPointerRafRef.current = 0;
+    }
+    resetLiquidGlassPointerLight(event.currentTarget);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (ctaPointerRafRef.current) {
+        window.cancelAnimationFrame(ctaPointerRafRef.current);
+      }
+    };
+  }, []);
+
   const showStaticPoster = !hasPosterError && (reducedMotion || hasVideoError || !isVideoReady);
   const renderVideoElement = !reducedMotion && !hasVideoError;
 
   return (
-    <div className="rs-landing-root">
+    <div
+      className="rs-landing-root"
+      data-glass-lite={!webglActive || reducedMotion ? "true" : "false"}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#FF681F] focus:bg-[#0B0B0F] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#F2EFE8]"
@@ -413,12 +453,22 @@ export function LandingPage() {
                         {t("landing.c1.aboutText")}
                       </p>
                     </div>
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <Link to={ROUTE_PATHS.register} className="rs-landing-btn-primary">
-                        {t("landing.c1.primaryAction")}
+                    <div
+                      onPointerMove={handleCtaGroupPointerMove}
+                      onPointerLeave={handleCtaGroupPointerLeave}
+                      className="mt-6 flex flex-wrap items-center gap-3"
+                    >
+                      <Link
+                        to={ROUTE_PATHS.register}
+                        className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-landing-btn-primary"
+                      >
+                        <span>{t("landing.c1.primaryAction")}</span>
                       </Link>
-                      <Link to={ROUTE_PATHS.map} className="rs-landing-btn-secondary">
-                        {t("landing.c1.secondaryAction")}
+                      <Link
+                        to={ROUTE_PATHS.map}
+                        className="rs-lg-surface rs-lg-surface--interactive rs-landing-btn-secondary"
+                      >
+                        <span>{t("landing.c1.secondaryAction")}</span>
                       </Link>
                     </div>
                   </article>
@@ -475,12 +525,22 @@ export function LandingPage() {
                     <p className="rs-landing-muted mt-5 border-l-2 border-[#FF681F] pl-3.5">
                       {t("landing.c4.preLaunchNote")}
                     </p>
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                      <Link to={ROUTE_PATHS.register} className="rs-landing-btn-primary">
-                        {t("routes.register.label")}
+                    <div
+                      onPointerMove={handleCtaGroupPointerMove}
+                      onPointerLeave={handleCtaGroupPointerLeave}
+                      className="mt-7 flex flex-wrap items-center gap-3"
+                    >
+                      <Link
+                        to={ROUTE_PATHS.register}
+                        className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-landing-btn-primary"
+                      >
+                        <span>{t("routes.register.label")}</span>
                       </Link>
-                      <Link to={ROUTE_PATHS.login} className="rs-landing-btn-secondary">
-                        {t("routes.login.label")}
+                      <Link
+                        to={ROUTE_PATHS.login}
+                        className="rs-lg-surface rs-lg-surface--interactive rs-landing-btn-secondary"
+                      >
+                        <span>{t("routes.login.label")}</span>
                       </Link>
                     </div>
                   </article>
