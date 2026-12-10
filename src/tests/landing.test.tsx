@@ -86,7 +86,15 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
 
     expect(VELVET_GLASS_CONFIG.ior).toBe(1.54);
     expect(VELVET_GLASS_CONFIG.dispersion).toBe(0.65);
-    expect(VELVET_GLASS_CONFIG.fresnel).toBe(0.48);
+    expect(VELVET_GLASS_CONFIG.tintHex).toBe("#1246C8");
+    expect(VELVET_GLASS_CONFIG.tintDensity).toBe(0.66);
+    expect(VELVET_GLASS_CONFIG.cardVeil).toBe(0.26);
+    expect(VELVET_GLASS_CONFIG.edgeBorder).toBe(0.24);
+    expect(VELVET_GLASS_CONFIG.specular).toBe(0.24);
+    expect(VELVET_GLASS_CONFIG.fresnel).toBe(0.02);
+    expect(VELVET_GLASS_CONFIG.lightAzimuthDeg).toBe(275);
+    expect(VELVET_GLASS_CONFIG.lightElevationDeg).toBe(18);
+    expect(VELVET_GLASS_CONFIG.followCursorLight).toBe(true);
   });
 
   it("selects 720p video and lightweight glass automatically for resource-constrained hardware or mobile", () => {
@@ -139,6 +147,17 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
 
     // Zero playback control buttons inside the liquid glass container during normal use
     expect(within(glassContainer).queryByRole("button")).toBeNull();
+
+    // Header hosts the three sapphire-blue Liquid Glass control groups
+    const header = screen.getByRole("banner");
+    expect(header.querySelector(".rs-nav-glass-cluster")).not.toBeNull();
+    expect(header.querySelector(".rs-nav-glass-lang")).not.toBeNull();
+    expect(within(header).getByRole("link", { name: "Sign In" }).className).toContain(
+      "rs-nav-glass-btn",
+    );
+    expect(within(header).getByRole("link", { name: "Create Account" }).className).toContain(
+      "rs-nav-glass-btn--primary",
+    );
 
     // Expanded Chapter 01 copy + About RoadSense section + CTAs inside left container
     expect(

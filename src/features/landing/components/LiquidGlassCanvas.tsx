@@ -35,7 +35,7 @@ varying vec2 v;
 uniform sampler2D bg;
 uniform vec2 sz;
 uniform vec2 coverScale;
-uniform float cornerPx, ior, thk, bev, dsp, frs, cst, zoom, td, spc, fres, eb, fogSplit, simpleOptics;
+uniform float cornerPx, ior, thk, bev, dsp, frs, cst, zoom, td, spc, fres, eb, va, fogSplit, simpleOptics;
 uniform vec3 tint, ld;
 
 float smax(float a, float b, float k) {
@@ -144,6 +144,10 @@ void main() {
   float op = mix(0.18, 1.0, pow(1.0 - ed, 1.45)) * td;
   if (op > 0.001) {
     col = col * exp(-(1.0 - tint) * op * 2.8) + tint * (op * 0.22);
+  }
+  if (va > 0.001) {
+    vec3 veilCol = mix(vec3(0.04, 0.05, 0.08), tint, 0.22);
+    col = mix(col, veilCol, va * (1.0 - ed) * (1.0 - fogWeight * 0.65) * 0.72);
   }
 
   vec3 L = normalize(ld);
@@ -316,6 +320,7 @@ export function LiquidGlassCanvas({
       spc: gl.getUniformLocation(program, "spc"),
       fres: gl.getUniformLocation(program, "fres"),
       eb: gl.getUniformLocation(program, "eb"),
+      va: gl.getUniformLocation(program, "va"),
       fogSplit: gl.getUniformLocation(program, "fogSplit"),
       simpleOptics: gl.getUniformLocation(program, "simpleOptics"),
       tint: gl.getUniformLocation(program, "tint"),
@@ -324,16 +329,18 @@ export function LiquidGlassCanvas({
 
     const az = (VELVET_GLASS_CONFIG.lightAzimuthDeg * Math.PI) / 180;
     const el = (VELVET_GLASS_CONFIG.lightElevationDeg * Math.PI) / 180;
-    const lightDir: [number, number, number] = [
+    const baseLightDir: [number, number, number] = [
       Math.cos(az) * Math.cos(el),
       Math.sin(az) * Math.cos(el),
       Math.max(0.15, Math.sin(el)),
     ];
+    let lightDir: [number, number, number] = [...baseLightDir];
 
     onWebglStateChange(true);
 
     let rafId = 0;
     let rvfcId = 0;
+    let cursorRafId = 0;
     let cancelled = false;
     let contextLost = false;
     let fallbackTriggered = false;
@@ -427,6 +434,7 @@ export function LiquidGlassCanvas({
       gl.uniform1f(uniforms.spc, VELVET_GLASS_CONFIG.specular);
       gl.uniform1f(uniforms.fres, VELVET_GLASS_CONFIG.fresnel);
       gl.uniform1f(uniforms.eb, VELVET_GLASS_CONFIG.edgeBorder);
+      gl.uniform1f(uniforms.va, VELVET_GLASS_CONFIG.cardVeil);
       gl.uniform1f(uniforms.fogSplit, isMobileFog);
       gl.uniform1f(uniforms.simpleOptics, hwProfile.useSimpleShaderOptics ? 1.0 : 0.0);
       gl.uniform3f(
@@ -443,6 +451,10 @@ export function LiquidGlassCanvas({
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
+      }
+      if (cursorRafId) {
+        window.cancelAnimationFrame(cursorRafId);
+        cursorRafId = 0;
       }
       const videoEl = videoRef.current;
       if (rvfcId && videoEl && typeof videoEl.cancelVideoFrameCallback === "function") {
@@ -581,9 +593,56 @@ export function LiquidGlassCanvas({
       }
     };
 
+    const scheduleCursorRedraw = () => {
+      if (
+        cancelled ||
+        contextLost ||
+        fallbackTriggered ||
+        document.hidden ||
+        cursorRafId ||
+        !stateRef.current.hasTexture
+      ) {
+        return;
+      }
+      cursorRafId = window.requestAnimationFrame(() => {
+        cursorRafId = 0;
+        drawGlassFrame();
+      });
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!VELVET_GLASS_CONFIG.followCursorLight || event.pointerType === "touch") {
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) {
+        return;
+      }
+      const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+      const blendX = baseLightDir[0] * 0.28 + nx * 0.82;
+      const blendY = baseLightDir[1] * 0.28 - ny * 0.82;
+      const z = baseLightDir[2];
+      const mag = Math.hypot(blendX, blendY, z) || 1;
+      lightDir = [blendX / mag, blendY / mag, z / mag];
+      scheduleCursorRedraw();
+    };
+
+    const handlePointerReset = () => {
+      if (!VELVET_GLASS_CONFIG.followCursorLight) {
+        return;
+      }
+      lightDir = [...baseLightDir];
+      scheduleCursorRedraw();
+    };
+
     canvas.addEventListener("webglcontextlost", handleContextLost);
     window.addEventListener("resize", handleResize, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityOrWake);
+    if (VELVET_GLASS_CONFIG.followCursorLight) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.addEventListener("pointerleave", handlePointerReset);
+    }
 
     const videoEl = videoRef.current;
     const posterEl = posterImgRef.current;
@@ -609,6 +668,10 @@ export function LiquidGlassCanvas({
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityOrWake);
+      if (VELVET_GLASS_CONFIG.followCursorLight) {
+        window.removeEventListener("pointermove", handlePointerMove);
+        document.removeEventListener("pointerleave", handlePointerReset);
+      }
       videoEl?.removeEventListener("loadeddata", handleMediaReady);
       videoEl?.removeEventListener("canplay", handleMediaReady);
       videoEl?.removeEventListener("playing", handleMediaReady);

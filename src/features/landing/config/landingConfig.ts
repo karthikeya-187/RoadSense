@@ -80,8 +80,8 @@ export function selectPreferredLandingVideoSrc(): string {
 }
 
 /**
- * Optical liquid-glass shader tuning adapted from Velvet Crystal (`liquid-glass-btn-velvet-snippet.html`)
- * for a full-stage rounded container over live mirrored road footage.
+ * Optical liquid-glass shader tuning matching Pic 1 ("Material, Edge & Lighting")
+ * with cobalt blue GlassTint (#1246C8) and active Follow Cursor Light.
  */
 export const VELVET_GLASS_CONFIG = {
   ior: 1.54,
@@ -91,13 +91,16 @@ export const VELVET_GLASS_CONFIG = {
   frost: 0.04,
   caustic: 1.25,
   lensZoom: 1.2,
-  tint: [17 / 255, 17 / 255, 22 / 255] as const,
-  tintDensity: 0.05,
+  tintHex: "#1246C8",
+  tint: [18 / 255, 70 / 255, 200 / 255] as const,
+  tintDensity: 0.66,
+  cardVeil: 0.26,
   edgeBorder: 0.24,
-  specular: 0.55,
-  fresnel: 0.48,
-  lightAzimuthDeg: 315,
-  lightElevationDeg: 42,
+  specular: 0.24,
+  fresnel: 0.02,
+  lightAzimuthDeg: 275,
+  lightElevationDeg: 18,
+  followCursorLight: true,
 } as const;
 
 export const LANDING_CHAPTER_ANCHORS = {

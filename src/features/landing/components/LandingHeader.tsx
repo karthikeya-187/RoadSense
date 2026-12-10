@@ -1,20 +1,28 @@
 import { Menu, X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { RoadSenseMark } from "@/assets/RoadSenseMark";
 import { ROUTE_PATHS } from "@/config/routes";
-import { LANDING_CHAPTER_ANCHORS } from "@/features/landing/config/landingConfig";
+import {
+  LANDING_CHAPTER_ANCHORS,
+  VELVET_GLASS_CONFIG,
+} from "@/features/landing/config/landingConfig";
 import { LanguageSwitcher } from "@/features/language/LanguageSwitcher";
+
+export type LandingActiveChapter = "intro" | "about" | "howItWorks" | "community" | null;
 
 interface LandingHeaderProps {
   onNavigateChapter?: (chapterId: string) => void;
+  activeChapter?: LandingActiveChapter;
 }
 
-export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
+export function LandingHeader({ onNavigateChapter, activeChapter = null }: LandingHeaderProps) {
   const { t } = useTranslation("common");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const cursorRafRef = useRef(0);
 
   useEffect(() => {
     const handleResize = () => {
@@ -28,6 +36,58 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (cursorRafRef.current) {
+        window.cancelAnimationFrame(cursorRafRef.current);
+      }
+    };
+  }, []);
+
+  const handleHeaderPointerMove = useCallback((event: React.PointerEvent<HTMLElement>) => {
+    if (!VELVET_GLASS_CONFIG.followCursorLight || event.pointerType === "touch") {
+      return;
+    }
+    const header = headerRef.current;
+    if (!header) {
+      return;
+    }
+    const { clientX, clientY } = event;
+    if (cursorRafRef.current) {
+      window.cancelAnimationFrame(cursorRafRef.current);
+    }
+    cursorRafRef.current = window.requestAnimationFrame(() => {
+      cursorRafRef.current = 0;
+      const surfaces = header.querySelectorAll<HTMLElement>(".rs-nav-glass-surface");
+      surfaces.forEach((surface) => {
+        const rect = surface.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) {
+          return;
+        }
+        const lx = Math.max(-24, Math.min(rect.width + 24, clientX - rect.left));
+        const ly = Math.max(-16, Math.min(rect.height + 16, clientY - rect.top));
+        surface.style.setProperty("--lg-lx", `${lx.toFixed(1)}px`);
+        surface.style.setProperty("--lg-ly", `${ly.toFixed(1)}px`);
+      });
+    });
+  }, []);
+
+  const handleHeaderPointerLeave = useCallback(() => {
+    const header = headerRef.current;
+    if (!header) {
+      return;
+    }
+    if (cursorRafRef.current) {
+      window.cancelAnimationFrame(cursorRafRef.current);
+      cursorRafRef.current = 0;
+    }
+    const surfaces = header.querySelectorAll<HTMLElement>(".rs-nav-glass-surface");
+    surfaces.forEach((surface) => {
+      surface.style.removeProperty("--lg-lx");
+      surface.style.removeProperty("--lg-ly");
+    });
+  }, []);
+
   const handleAnchorClick = (event: React.MouseEvent<HTMLAnchorElement>, chapterId: string) => {
     event.preventDefault();
     setMobileMenuOpen(false);
@@ -39,9 +99,17 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const isAboutActive = activeChapter === "about";
+  const isHowActive = activeChapter === "howItWorks" || activeChapter === "community";
+
   return (
-    <header className="rs-landing-header">
-      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-10">
+    <header
+      ref={headerRef}
+      onPointerMove={handleHeaderPointerMove}
+      onPointerLeave={handleHeaderPointerLeave}
+      className="rs-landing-header"
+    >
+      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
         <Link
           to={ROUTE_PATHS.home}
           onClick={() => {
@@ -55,43 +123,54 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
           <span className="rs-landing-wordmark">{t("app.brand")}</span>
         </Link>
 
-        {/* Desktop navigation links outside liquid glass container */}
-        <div className="hidden items-center gap-6 lg:flex">
-          <nav aria-label={t("nav.primaryAriaLabel")} className="flex items-center gap-6">
+        {/* Blue Liquid Glass navigation cluster + language capsule outside video stage */}
+        <div className="hidden items-center gap-2.5 lg:flex xl:gap-3.5">
+          <nav
+            aria-label={t("nav.primaryAriaLabel")}
+            className="rs-nav-glass-surface rs-nav-glass-cluster"
+          >
             <a
               href={`#${LANDING_CHAPTER_ANCHORS.about}`}
               onClick={(e) => handleAnchorClick(e, LANDING_CHAPTER_ANCHORS.about)}
-              className="rs-landing-nav-link"
+              aria-current={isAboutActive ? "location" : undefined}
+              className={`rs-nav-glass-item ${isAboutActive ? "is-active" : ""}`}
             >
               {t("landing.nav.about")}
             </a>
             <a
               href={`#${LANDING_CHAPTER_ANCHORS.howItWorks}`}
               onClick={(e) => handleAnchorClick(e, LANDING_CHAPTER_ANCHORS.howItWorks)}
-              className="rs-landing-nav-link"
+              aria-current={isHowActive ? "location" : undefined}
+              className={`rs-nav-glass-item ${isHowActive ? "is-active" : ""}`}
             >
               {t("landing.nav.howItWorks")}
             </a>
-            <Link to={ROUTE_PATHS.map} className="rs-landing-nav-link">
+            <Link to={ROUTE_PATHS.map} className="rs-nav-glass-item">
               {t("landing.nav.map")}
             </Link>
           </nav>
 
-          <div className="h-4 w-px bg-[#26262E]" aria-hidden="true" />
-
-          <LanguageSwitcher />
+          <div className="rs-nav-glass-surface rs-nav-glass-lang">
+            <LanguageSwitcher />
+          </div>
         </div>
 
-        {/* Persistent account actions across all breakpoints + responsive mobile drawer */}
+        {/* Blue Liquid Glass Sign In / Create Account buttons + circular mobile trigger */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <nav
             aria-label={t("nav.accountAriaLabel")}
             className="flex items-center gap-1.5 sm:gap-2.5"
           >
-            <Link to={ROUTE_PATHS.login} className="rs-landing-btn-ghost whitespace-nowrap">
+            <Link
+              to={ROUTE_PATHS.login}
+              className="rs-nav-glass-surface rs-nav-glass-btn whitespace-nowrap"
+            >
               {t("routes.login.label")}
             </Link>
-            <Link to={ROUTE_PATHS.register} className="rs-landing-btn-primary whitespace-nowrap">
+            <Link
+              to={ROUTE_PATHS.register}
+              className="rs-nav-glass-surface rs-nav-glass-btn rs-nav-glass-btn--primary whitespace-nowrap"
+            >
               {t("routes.register.label")}
             </Link>
           </nav>
@@ -100,7 +179,7 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
             <Dialog.Trigger asChild>
               <button
                 type="button"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#26262E] bg-[#0B0B0F] text-[#F2EFE8] hover:border-[#A1A1AA] sm:min-h-9 sm:min-w-9 lg:hidden"
+                className="rs-nav-glass-surface rs-nav-glass-icon-btn lg:hidden"
                 aria-label={t("nav.openMenuAria")}
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
@@ -117,7 +196,7 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
                   <Dialog.Close asChild>
                     <button
                       type="button"
-                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border border-[#26262E] bg-[#121218] text-[#F2EFE8]"
+                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[#3B82F6]/30 bg-[#0A1842] text-[#F2EFE8]"
                       aria-label={t("nav.closeMenuAria")}
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
@@ -161,14 +240,14 @@ export function LandingHeader({ onNavigateChapter }: LandingHeaderProps) {
                   <Link
                     to={ROUTE_PATHS.login}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rs-landing-btn-ghost w-full justify-center text-center"
+                    className="rs-nav-glass-surface rs-nav-glass-btn w-full justify-center text-center"
                   >
                     {t("routes.login.label")}
                   </Link>
                   <Link
                     to={ROUTE_PATHS.register}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rs-landing-btn-primary w-full justify-center text-center"
+                    className="rs-nav-glass-surface rs-nav-glass-btn rs-nav-glass-btn--primary w-full justify-center text-center"
                   >
                     {t("routes.register.label")}
                   </Link>

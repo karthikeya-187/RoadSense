@@ -53,7 +53,7 @@ RoadSense must feel like a trustworthy, engineered civic infrastructure platform
 ### Strictly Prohibited
 
 - Purple gradients.
-- Pill-shaped buttons (`rounded-full` buttons, except the circular Ink Bleed theme toggle button).
+- Pill-shaped buttons (`rounded-full` buttons, except the circular Ink Bleed theme toggle button and the blue Liquid Glass navigation controls inside `src/features/landing/components/LandingHeader.tsx`).
 - Excessive border radii.
 - Fake reviews, testimonials, ratings, or endorsements.
 - Fake metrics, counters, hazard counts, or fabricated repair statistics.

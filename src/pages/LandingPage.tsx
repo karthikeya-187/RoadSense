@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ROUTE_PATHS } from "@/config/routes";
 import { LandingFooter } from "@/features/landing/components/LandingFooter";
-import { LandingHeader } from "@/features/landing/components/LandingHeader";
+import {
+  LandingHeader,
+  type LandingActiveChapter,
+} from "@/features/landing/components/LandingHeader";
 import { LiquidGlassCanvas } from "@/features/landing/components/LiquidGlassCanvas";
 import {
   LANDING_CHAPTER_ANCHORS,
@@ -54,6 +57,7 @@ export function LandingPage() {
   });
 
   const [videoSrc] = useState<string>(() => selectPreferredLandingVideoSrc());
+  const [activeChapter, setActiveChapter] = useState<LandingActiveChapter>("intro");
   const [wrapperHeightPx, setWrapperHeightPx] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => getPrefersReducedMotion());
   const [userPaused, setUserPaused] = useState<boolean>(false);
@@ -114,6 +118,22 @@ export function LandingPage() {
     const scrollDelta = window.scrollY - wrapperTop;
     const clamped = Math.max(0, Math.min(travelPx, scrollDelta));
     flowEl.style.transform = `translate3d(0, ${(-clamped).toFixed(2)}px, 0)`;
+
+    const viewportEl = textViewportRef.current;
+    const viewportFocusY = clamped + (viewportEl ? viewportEl.clientHeight * 0.35 : 220);
+    const communityEl = document.getElementById(LANDING_CHAPTER_ANCHORS.community);
+    const howEl = document.getElementById(LANDING_CHAPTER_ANCHORS.howItWorks);
+    const aboutEl = document.getElementById(LANDING_CHAPTER_ANCHORS.about);
+
+    let nextChapter: LandingActiveChapter = "intro";
+    if (communityEl && viewportFocusY >= communityEl.offsetTop) {
+      nextChapter = "community";
+    } else if (howEl && viewportFocusY >= howEl.offsetTop) {
+      nextChapter = "howItWorks";
+    } else if (aboutEl && viewportFocusY >= aboutEl.offsetTop) {
+      nextChapter = "about";
+    }
+    setActiveChapter((prev) => (prev === nextChapter ? prev : nextChapter));
   }, [reducedMotion]);
 
   const measureAndSyncLayout = useCallback(() => {
@@ -317,7 +337,7 @@ export function LandingPage() {
         {t("app.skipToContent")}
       </a>
 
-      <LandingHeader onNavigateChapter={handleNavigateChapter} />
+      <LandingHeader onNavigateChapter={handleNavigateChapter} activeChapter={activeChapter} />
 
       <main id="main-content" tabIndex={-1} className="rs-landing-main focus:outline-none">
         <section
