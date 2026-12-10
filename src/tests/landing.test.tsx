@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -421,7 +421,14 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
       within(stageChildren[2] as HTMLElement).getByRole("link", { name: "Sign In" }),
     ).toHaveAttribute("href", "/login");
 
-    const triadImgs = Array.from(stageChildren[1]!.querySelectorAll("img"));
+    const triadEl = stageChildren[1] as HTMLElement;
+    const wordmark = triadEl.querySelector(".rs-fan-backdrop-wordmark") as HTMLElement;
+    expect(wordmark).not.toBeNull();
+    expect(wordmark).toHaveTextContent("RoadSense");
+    expect(wordmark).toHaveAttribute("aria-hidden", "true");
+    expect(triadEl.firstElementChild).toBe(wordmark);
+
+    const triadImgs = Array.from(triadEl.querySelectorAll("img"));
     expect(triadImgs).toHaveLength(3);
     expect(triadImgs.map((img) => img.getAttribute("src"))).toEqual([
       "/assets/landing/images/p2.webp",
@@ -473,7 +480,7 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
     expect(within(mapFrame).queryAllByRole("link")).toHaveLength(0);
   });
 
-  it("shows the static final fanned showcase immediately under prefers-reduced-motion", () => {
+  it("shows the static final fanned showcase immediately under prefers-reduced-motion", async () => {
     mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440, reducedMotion: true });
 
     const { container } = render(
@@ -486,5 +493,8 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
 
     const fanStage = container.querySelector(".rs-fan-stage") as HTMLElement;
     expect(fanStage).toHaveAttribute("data-fan-ready", "true");
+    await waitFor(() => {
+      expect(fanStage.style.getPropertyValue("--rs-fan-wordmark")).toBe("1");
+    });
   });
 });

@@ -1,15 +1,21 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "@/app/router";
 import { ROUTE_PATHS } from "@/config/routes";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import {
+  AUTH_POST_CALLBACK_WELCOME_MS,
+  AUTH_VAPOUR_DURATION_MS,
+  AUTH_WELCOME_HOLD_MS,
+} from "@/features/auth/config/authVideoConfig";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { AuthContext, type AuthContextValue } from "@/features/auth/context/authContextStore";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import * as authService from "@/features/auth/services/authService";
+import { markPostCallbackWelcomePending } from "@/features/auth/utils/authTransitionState";
 import { sanitizeReturnTo } from "@/features/auth/utils/redirect";
 import {
   validateEmail,
@@ -97,6 +103,10 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     document.documentElement.classList.remove("dark");
     await i18n.changeLanguage("en");
     vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("handles missing or unsafe Supabase client configuration cleanly without crashing public pages", async () => {
@@ -458,20 +468,31 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
 
     expect(collectLeafKeys(enCommon)).toEqual(collectLeafKeys(teCommon));
 
-    const { unmount: unmountThemeTest } = renderWithProviders(<AppRoutes />, { route: "/login" });
+    const { unmount: unmountThemeTest } = renderWithProviders(<AppRoutes />, {
+      route: "/forgot-password",
+    });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Sign in to RoadSense" }),
+      await screen.findByRole("heading", { level: 1, name: "Reset your password" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+    unmountThemeTest();
+
+    const { unmount: unmountLoginLangTest } = renderWithProviders(<AppRoutes />, {
+      route: "/login",
+    });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Sign in to RoadSense" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Switch to light mode" })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Language"), "te");
     expect(document.documentElement.lang).toBe("te");
     expect(
       await screen.findByRole("heading", { level: 1, name: "RoadSense లోకి లాగిన్ అవ్వండి" }),
     ).toBeInTheDocument();
-    unmountThemeTest();
+    unmountLoginLangTest();
   });
 
   it("allows permitted profile field updates on /account without exposing role editing", async () => {
@@ -639,5 +660,248 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     window.history.replaceState({}, "", "/");
     window.localStorage.setItem("sb-faquosrouhllgxumhxlz-auth-token", "{}");
     expect(shouldEagerLoadAuthClient()).toBe(true);
+  });
+
+  it("renders standalone Vid2 cinema login without liquid glass cards and supports reduced-motion fallback", async () => {
+    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { container: reducedContainer, unmount: unmountReduced } = renderWithProviders(
+      <AppRoutes />,
+      { route: "/login" },
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Sign in to RoadSense" }),
+    ).toBeInTheDocument();
+    expect(reducedContainer.querySelector(".rs-lg-surface")).toBeNull();
+    expect(reducedContainer.querySelector("img.rs-auth-bg-media")).toHaveAttribute(
+      "src",
+      "/assets/landing/videos/vid2-poster.webp",
+    );
+    expect(reducedContainer.querySelector("video.rs-auth-bg-media")).toBeNull();
+    unmountReduced();
+
+    matchMediaSpy.mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { container: videoContainer, unmount: unmountVideo } = renderWithProviders(
+      <AppRoutes />,
+      { route: "/register" },
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Create a RoadSense Account" }),
+    ).toBeInTheDocument();
+    expect(videoContainer.querySelector(".rs-lg-surface")).toBeNull();
+    const bgVideo = videoContainer.querySelector("video.rs-auth-bg-media") as HTMLVideoElement;
+    expect(bgVideo).not.toBeNull();
+    expect(bgVideo.getAttribute("src")).toBe("/assets/landing/videos/Vid2.mp4");
+    expect(bgVideo.muted).toBe(true);
+    expect(bgVideo.loop).toBe(true);
+    expect(bgVideo.hasAttribute("controls")).toBe(false);
+    unmountVideo();
+  });
+
+  it("plays vapour dissolve, welcome stage, and navigates once after fresh email login without replaying on session restore", async () => {
+    // 1. Existing session restoration on /login navigates immediately without showing welcome stage
+    const { unmount: unmountRestored } = renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/account" element={<h1>Authenticated Account Target</h1>} />
+      </Routes>,
+      {
+        route: "/login",
+        authValue: { status: "authenticated" },
+      },
+    );
+    expect(
+      screen.getByRole("heading", { name: "Authenticated Account Target" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
+    unmountRestored();
+
+    // 2. Fresh login runs Stage 1 (vapour) -> Stage 2 (Welcome to RoadSense) -> Stage 3 (navigate)
+    vi.spyOn(authService, "signInWithEmailPassword").mockResolvedValue({
+      ok: true,
+      errorKey: null,
+      data: { user: { id: "u-fresh" } } as never,
+    });
+
+    vi.useFakeTimers();
+
+    const { container } = renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/account" element={<h1>Authenticated Account Target</h1>} />
+      </Routes>,
+      {
+        route: "/login",
+        authValue: { status: "unauthenticated" },
+      },
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "fresh@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "validpassword12" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const card = container.querySelector(".rs-auth-matte-card") as HTMLElement;
+    expect(card).toHaveAttribute("data-auth-phase", "vapour");
+    expect(card).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_VAPOUR_DURATION_MS);
+    });
+    expect(card).toHaveAttribute("data-auth-phase", "welcome");
+    expect(screen.getByText("Welcome to")).toBeInTheDocument();
+    expect(screen.getAllByText("RoadSense").length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.queryByRole("heading", { name: "Authenticated Account Target" }),
+    ).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_WELCOME_HOLD_MS);
+    });
+    expect(
+      screen.getByRole("heading", { name: "Authenticated Account Target" }),
+    ).toBeInTheDocument();
+  });
+
+  it("defers post-callback Welcome to RoadSense overlay until legal onboarding completes and runs only once", () => {
+    vi.useFakeTimers();
+    markPostCallbackWelcomePending();
+
+    const authBase = buildAuthValue({
+      status: "authenticated",
+      user: { id: "u-oauth", email: "oauth@example.com" } as never,
+      isAccountLoading: false,
+      profile: {
+        id: "u-oauth",
+        displayName: "OAuth Citizen",
+        preferredLanguage: "en",
+        createdAt: "2026-12-03T00:00:00Z",
+        updatedAt: "2026-12-03T00:00:00Z",
+        needsLegalOnboarding: true,
+      },
+    });
+
+    const view = render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider value={authBase}>
+            <MemoryRouter initialEntries={["/account"]}>
+              <ProtectedRoute>
+                <div>Private Protected Body</div>
+              </ProtectedRoute>
+            </MemoryRouter>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+
+    // Legal onboarding blocks both welcome animation and private body
+    expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
+    expect(screen.queryByText("Private Protected Body")).not.toBeInTheDocument();
+
+    // Once onboarding clears, welcome screen runs cleanly once
+    view.rerender(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider
+            value={buildAuthValue({
+              status: "authenticated",
+              user: { id: "u-oauth", email: "oauth@example.com" } as never,
+              isAccountLoading: false,
+              profile: {
+                id: "u-oauth",
+                displayName: "OAuth Citizen",
+                preferredLanguage: "en",
+                createdAt: "2026-12-03T00:00:00Z",
+                updatedAt: "2026-12-03T00:00:00Z",
+                needsLegalOnboarding: false,
+              },
+            })}
+          >
+            <MemoryRouter initialEntries={["/account"]}>
+              <ProtectedRoute>
+                <div>Private Protected Body</div>
+              </ProtectedRoute>
+            </MemoryRouter>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(32);
+    });
+    expect(screen.getByText("Welcome to")).toBeInTheDocument();
+    expect(screen.queryByText("Private Protected Body")).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_POST_CALLBACK_WELCOME_MS);
+    });
+    expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
+    expect(screen.getByText("Private Protected Body")).toBeInTheDocument();
+    view.unmount();
+
+    // Remounting simulates page refresh: welcome must NOT replay
+    render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider
+            value={buildAuthValue({
+              status: "authenticated",
+              user: { id: "u-oauth", email: "oauth@example.com" } as never,
+              isAccountLoading: false,
+              profile: {
+                id: "u-oauth",
+                displayName: "OAuth Citizen",
+                preferredLanguage: "en",
+                createdAt: "2026-12-03T00:00:00Z",
+                updatedAt: "2026-12-03T00:00:00Z",
+                needsLegalOnboarding: false,
+              },
+            })}
+          >
+            <MemoryRouter initialEntries={["/account"]}>
+              <ProtectedRoute>
+                <div>Private Protected Body</div>
+              </ProtectedRoute>
+            </MemoryRouter>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(32);
+    });
+    expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
+    expect(screen.getByText("Private Protected Body")).toBeInTheDocument();
   });
 });

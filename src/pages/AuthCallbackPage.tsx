@@ -14,6 +14,7 @@ import {
   initializeSdkCallbackSession,
   mapAuthErrorToKey,
 } from "@/features/auth/services/authService";
+import { markPostCallbackWelcomePending } from "@/features/auth/utils/authTransitionState";
 
 const processedPkceCodes = new Set<string>();
 
@@ -135,6 +136,7 @@ export function AuthCallbackPage() {
       }
 
       const nextPath = consumeAuthReturnTo(ROUTE_PATHS.account);
+      markPostCallbackWelcomePending();
       if (isMounted) {
         void navigate(nextPath, { replace: true });
       }

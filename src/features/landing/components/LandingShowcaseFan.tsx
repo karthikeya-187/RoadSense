@@ -40,6 +40,7 @@ export function LandingShowcaseFan({ reducedMotion }: LandingShowcaseFanProps) {
     if (reducedMotion) {
       stage.style.setProperty("--rs-fan-rise", "1");
       stage.style.setProperty("--rs-fan-spread", "1");
+      stage.style.setProperty("--rs-fan-wordmark", "1");
       stage.style.setProperty("--rs-fan-cta", "1");
       stage.dataset.fanReady = "true";
       return;
@@ -59,10 +60,12 @@ export function LandingShowcaseFan({ reducedMotion }: LandingShowcaseFanProps) {
 
     const rise = smoothstep(0.0, 0.36, rawProgress);
     const spread = smoothstep(0.28, 0.8, rawProgress);
+    const wordmark = smoothstep(0.24, 0.74, rawProgress);
     const cta = smoothstep(0.68, 0.94, rawProgress);
 
     stage.style.setProperty("--rs-fan-rise", rise.toFixed(4));
     stage.style.setProperty("--rs-fan-spread", spread.toFixed(4));
+    stage.style.setProperty("--rs-fan-wordmark", wordmark.toFixed(4));
     stage.style.setProperty("--rs-fan-cta", cta.toFixed(4));
     stage.dataset.fanReady = cta > 0.2 ? "true" : "false";
   }, [reducedMotion]);
@@ -150,6 +153,10 @@ export function LandingShowcaseFan({ reducedMotion }: LandingShowcaseFanProps) {
           </div>
 
           <div className="rs-fan-triad">
+            <div className="rs-fan-backdrop-wordmark" aria-hidden="true">
+              <span>{t("app.brand")}</span>
+            </div>
+
             <figure className="rs-fan-card rs-fan-card--left">
               <img
                 src={LANDING_SHOWCASE_IMAGES.p2.src}

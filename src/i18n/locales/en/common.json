@@ -364,6 +364,10 @@
       "preLaunchLegalTitle": "Legal Policies & Consent",
       "preLaunchLegalBody": "Draft Privacy Policy, Terms and Conditions, and Community Guidelines reflect current RoadSense behavior and require formal legal review prior to public launch."
     },
+    "welcome": {
+      "eyebrow": "Welcome to",
+      "brand": "RoadSense"
+    },
     "fields": {
       "displayNameOptionalLabel": "Display name (optional)",
       "displayNameHint": "2 to 80 characters if provided. Leave blank to omit.",

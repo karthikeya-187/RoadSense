@@ -9,25 +9,32 @@ interface GoogleSignInButtonProps {
   returnTo?: string;
   disabled?: boolean;
   onError?: (errorKey: string) => void;
+  variant?: "default" | "cinema";
 }
 
 export function GoogleSignInButton({
   returnTo,
   disabled = false,
   onError,
+  variant = "default",
 }: GoogleSignInButtonProps) {
   const { t } = useTranslation("common");
   const { isGoogleOAuthAvailable, isGoogleOAuthChecking } = useAuth();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
+  const buttonClassName =
+    variant === "cinema"
+      ? "rs-auth-google-btn"
+      : "inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[6px] border border-border-strong bg-white px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-55 dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:bg-[#1F242D]";
+
+  const loadingClassName =
+    variant === "cinema"
+      ? "rs-auth-google-btn cursor-wait opacity-70"
+      : "inline-flex min-h-10 w-full cursor-wait items-center justify-center gap-2.5 rounded-[6px] border border-border-strong bg-white px-4 py-2 text-sm font-medium text-slate-900 opacity-70 dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3]";
+
   if (isGoogleOAuthChecking) {
     return (
-      <button
-        type="button"
-        disabled
-        aria-busy="true"
-        className="inline-flex min-h-10 w-full cursor-wait items-center justify-center gap-2.5 rounded-[6px] border border-border-strong bg-white px-4 py-2 text-sm font-medium text-slate-900 opacity-70 dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3]"
-      >
+      <button type="button" disabled aria-busy="true" className={loadingClassName}>
         <GoogleBrandMark className="h-4 w-4 shrink-0" />
         <span>{t("auth.google.continueButton")}</span>
       </button>
@@ -55,7 +62,7 @@ export function GoogleSignInButton({
       type="button"
       onClick={() => void handleGoogleSignIn()}
       disabled={disabled || isRedirecting}
-      className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[6px] border border-border-strong bg-white px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-55 dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:bg-[#1F242D]"
+      className={buttonClassName}
     >
       <GoogleBrandMark className="h-4 w-4 shrink-0" />
       <span>{isRedirecting ? t("auth.google.redirecting") : t("auth.google.continueButton")}</span>

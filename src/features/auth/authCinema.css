@@ -1,0 +1,520 @@
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+
+.rs-auth-cinema-root {
+  color-scheme: dark;
+  --rs-bg-page: #0b0b0f;
+  --rs-bg-card: #09090d;
+  --rs-bg-subtle: #151519;
+  --rs-text-primary: #f2efe8;
+  --rs-text-secondary: #a1a1aa;
+  --rs-border: #26262e;
+  --rs-border-strong: #3a3a45;
+  --rs-brand-primary: #ff681f;
+  --rs-brand-primary-hover: #e25410;
+  --rs-brand-primary-foreground: #0b0b0f;
+  --rs-interactive-accent: #ff9b56;
+  --rs-focus-ring: #ff681f;
+  --rs-status-hazard-accent: #f87171;
+  --rs-status-hazard-text: #fca5a5;
+  --rs-status-hazard-bg: #2a1215;
+  --rs-status-hazard-border: #7f1d1d;
+  --rs-status-pending-accent: #fbbf24;
+  --rs-status-pending-text: #fcd34d;
+  --rs-status-pending-bg: #271e0b;
+  --rs-status-pending-border: #78350f;
+  --rs-status-verified-accent: #4ade80;
+  --rs-status-verified-text: #86efac;
+  --rs-status-verified-bg: #0d2618;
+  --rs-status-verified-border: #14532d;
+  --rs-status-info-accent: #e4e4e7;
+  --rs-status-info-text: #f2efe8;
+  --rs-status-info-bg: #15151a;
+  --rs-status-info-border: #2e2e38;
+
+  --rs-auth-bg: #0b0b0f;
+  --rs-auth-surface: #0e0e14;
+  --rs-auth-input: #09090d;
+  --rs-auth-border: #26262e;
+  --rs-auth-border-strong: #3a3a45;
+  --rs-auth-text: #f2efe8;
+  --rs-auth-muted: #a1a1aa;
+  --rs-auth-accent: #ff681f;
+  --rs-auth-accent-hover: #e25410;
+  --rs-auth-accent-active: #b83d08;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--rs-auth-bg);
+  color: var(--rs-auth-text);
+  overflow-x: clip;
+}
+
+.rs-auth-cinema-root--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.rs-auth-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #0b0b0f;
+  pointer-events: none;
+  user-select: none;
+}
+
+.rs-auth-bg-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.07);
+  filter: blur(18px) saturate(102%);
+  display: block;
+}
+
+.rs-auth-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(11, 11, 15, 0.38) 0%,
+    rgba(11, 11, 15, 0.62) 100%
+  );
+}
+
+.rs-auth-cinema-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.rs-auth-wordmark {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f2efe8;
+}
+
+.rs-auth-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid #26262e;
+  background-color: rgba(11, 11, 15, 0.86);
+  padding: 0.35rem 0.65rem;
+}
+
+.rs-auth-lang-pill label {
+  color: #d4d4d8;
+  white-space: nowrap;
+}
+
+.rs-auth-lang-pill label svg {
+  color: #a1a1aa;
+}
+
+.rs-auth-lang-pill select {
+  border-radius: 6px;
+  border: 1px solid #3a3a45;
+  background-color: #09090d;
+  color: #f2efe8;
+}
+
+.rs-auth-lang-pill select option {
+  background-color: #0b0b0f;
+  color: #f2efe8;
+}
+
+.rs-auth-cinema-main {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem 3.5rem;
+}
+
+.rs-auth-card-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.rs-auth-card-wrap--sm {
+  max-width: 26.5rem;
+}
+
+.rs-auth-card-wrap--md {
+  max-width: 29.5rem;
+}
+
+/* Strictly matte neutral-black form card (no liquid glass, refraction, gloss, or WebGL shader) */
+.rs-auth-matte-card {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid #26262e;
+  background-color: rgba(12, 12, 17, 0.92);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  padding: 1.65rem 1.5rem;
+  color: #f2efe8;
+  will-change: opacity, transform, filter;
+}
+
+@media (min-width: 640px) {
+  .rs-auth-matte-card {
+    padding: 2rem 1.85rem;
+  }
+}
+
+.rs-auth-heading {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(1.45rem, 2.3vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: #f2efe8;
+}
+
+html:lang(te) .rs-auth-heading {
+  font-family: "Noto Sans Telugu", "Archivo", "Inter", system-ui, sans-serif;
+  line-height: 1.32;
+}
+
+.rs-auth-kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff681f;
+}
+
+.rs-auth-matte-card label {
+  color: #f2efe8;
+}
+
+.rs-auth-matte-card input[type="email"],
+.rs-auth-matte-card input[type="text"],
+.rs-auth-matte-card input[type="password"] {
+  background-color: var(--rs-auth-input);
+  border-color: #2e2e38;
+  color: #f2efe8;
+}
+
+.rs-auth-matte-card input[type="email"]::placeholder,
+.rs-auth-matte-card input[type="text"]::placeholder,
+.rs-auth-matte-card input[type="password"]::placeholder {
+  color: #71717a;
+}
+
+.rs-auth-matte-card input[type="email"]:hover,
+.rs-auth-matte-card input[type="text"]:hover,
+.rs-auth-matte-card input[type="password"]:hover {
+  border-color: #4a4a57;
+}
+
+.rs-auth-matte-card input[type="email"]:focus-visible,
+.rs-auth-matte-card input[type="text"]:focus-visible,
+.rs-auth-matte-card input[type="password"]:focus-visible {
+  outline: 2px solid #ff681f;
+  outline-offset: 1px;
+  border-color: #ff681f;
+}
+
+.rs-auth-primary-submit {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 6px;
+  background-color: var(--rs-auth-accent);
+  color: #0b0b0f;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: background-color 160ms ease;
+}
+
+.rs-auth-primary-submit:hover:not(:disabled) {
+  background-color: var(--rs-auth-accent-hover);
+}
+
+.rs-auth-primary-submit:active:not(:disabled) {
+  background-color: var(--rs-auth-accent-active);
+}
+
+.rs-auth-primary-submit:focus-visible {
+  outline: 2px solid #f2efe8;
+  outline-offset: 2px;
+}
+
+.rs-auth-google-btn {
+  display: inline-flex;
+  min-height: 2.65rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #2e2e38;
+  background-color: #151519;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #f2efe8;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.rs-auth-google-btn:hover:not(:disabled) {
+  background-color: #1d1d24;
+  border-color: #42424a;
+}
+
+.rs-auth-google-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.rs-auth-google-btn:focus-visible {
+  outline: 2px solid #ff681f;
+  outline-offset: 2px;
+}
+
+/* Stage 1: Vapour dissolution animation (upward drift + fading erosion, never shrinking box scale) */
+@keyframes rsAuthVapourDissolve {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  42% {
+    opacity: 0.64;
+    transform: translate3d(0, -14px, 0);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0);
+    filter: blur(9px);
+  }
+}
+
+.rs-auth-matte-card[data-auth-phase="vapour"] {
+  pointer-events: none;
+  user-select: none;
+  animation: rsAuthVapourDissolve 840ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rs-auth-matte-card[data-auth-phase="welcome"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rs-auth-cinema-root[data-cinema-lite="true"] .rs-auth-matte-card[data-auth-phase="vapour"] {
+  filter: none;
+  animation-name: rsAuthVapourDissolveLite;
+}
+
+@keyframes rsAuthVapourDissolveLite {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+}
+
+.rs-auth-vapour-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Stage 2: Centered "Welcome to / RoadSense" reveal */
+@keyframes rsAuthWelcomeReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rs-auth-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  pointer-events: none;
+  text-align: center;
+}
+
+.rs-auth-welcome-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rs-auth-welcome-eyebrow {
+  font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e4e2dc;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+  animation: rsAuthWelcomeReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rs-auth-welcome-brand {
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: #f2efe8;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.78);
+  animation: rsAuthWelcomeReveal 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+html:lang(te) .rs-auth-welcome-eyebrow,
+html:lang(te) .rs-auth-welcome-brand {
+  font-family: "Noto Sans Telugu", "Archivo", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.rs-auth-motion-toggle {
+  position: fixed;
+  right: 1rem;
+  bottom: 0.9rem;
+  z-index: 30;
+  border-radius: 6px;
+  border: 1px solid #26262e;
+  background-color: rgba(11, 11, 15, 0.78);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #d4d4d8;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.rs-auth-motion-toggle:hover {
+  color: #f2efe8;
+  border-color: #3a3a45;
+}
+
+.rs-auth-motion-toggle:focus-visible {
+  outline: 2px solid #ff681f;
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .rs-auth-cinema-topbar {
+    padding: 0.75rem 0.875rem;
+    gap: 0.5rem;
+  }
+
+  .rs-auth-lang-pill {
+    padding: 0.25rem 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .rs-auth-lang-pill > div {
+    gap: 0.35rem;
+  }
+
+  .rs-auth-lang-pill label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .rs-auth-lang-pill .min-w-28 {
+    min-width: 5.75rem;
+  }
+
+  .rs-auth-lang-pill select {
+    padding-left: 0.5rem;
+    padding-right: 1.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .rs-auth-cinema-main {
+    padding: 0.35rem 0.875rem 0.75rem;
+  }
+
+  .rs-auth-motion-toggle {
+    position: static;
+    align-self: flex-end;
+    margin: 0 0.875rem 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-auth-matte-card[data-auth-phase="vapour"] {
+    filter: none;
+    transform: none;
+    animation: none;
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  .rs-auth-welcome-eyebrow,
+  .rs-auth-welcome-brand {
+    animation: none;
+  }
+}

@@ -879,6 +879,7 @@ html:lang(te) .rs-landing-step-title {
   .rs-fan-stage {
     --rs-fan-rise: 1 !important;
     --rs-fan-spread: 1 !important;
+    --rs-fan-wordmark: 1 !important;
     --rs-fan-cta: 1 !important;
   }
 }
@@ -1106,6 +1107,7 @@ html:lang(te) .rs-map-preview-heading {
 .rs-fan-stage {
   --rs-fan-rise: 0;
   --rs-fan-spread: 0;
+  --rs-fan-wordmark: 0;
   --rs-fan-cta: 0;
   --rs-fan-card-w: clamp(158px, 16vw, 232px);
   --rs-fan-spread-x: calc(var(--rs-fan-card-w) * 0.74);
@@ -1129,6 +1131,32 @@ html:lang(te) .rs-map-preview-heading {
   flex-shrink: 0;
   width: calc(var(--rs-fan-card-w) * 2.72);
   height: calc(var(--rs-fan-card-w) * 1.24);
+}
+
+.rs-fan-backdrop-wordmark {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--rs-fan-card-w) * 0.75);
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family:
+    "Archivo",
+    "Inter",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(3.3rem, 7.6vw, 6.9rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #eae7e0;
+  will-change: transform, opacity;
+  opacity: calc(var(--rs-fan-wordmark, 0) * 0.92);
+  transform: translate3d(-50%, calc(42px * (1 - var(--rs-fan-wordmark, 0))), 0)
+    scale(calc(0.92 + 0.08 * var(--rs-fan-wordmark, 0)));
 }
 
 .rs-fan-card {
@@ -1210,6 +1238,11 @@ html:lang(te) .rs-map-preview-heading {
     --rs-fan-card-w: clamp(118px, 16vw, 158px);
     gap: clamp(0.75rem, 1.8vw, 1.4rem);
   }
+
+  .rs-fan-backdrop-wordmark {
+    top: calc(50% - var(--rs-fan-card-w) * 0.74);
+    font-size: clamp(2.5rem, 6.2vw, 4.1rem);
+  }
 }
 
 @media (max-width: 767px) {
@@ -1223,9 +1256,15 @@ html:lang(te) .rs-map-preview-heading {
     --rs-fan-rise-px: clamp(95px, 18svh, 160px);
     --rs-fan-side-drop: clamp(8px, 2vw, 14px);
 
+    padding-top: 2rem;
     flex-wrap: wrap;
     column-gap: 0.75rem;
     row-gap: clamp(1.5rem, 4svh, 2.25rem);
+  }
+
+  .rs-fan-backdrop-wordmark {
+    top: calc(50% - var(--rs-fan-card-w) * 0.76);
+    font-size: clamp(2.15rem, 11vw, 3.6rem);
   }
 
   .rs-fan-triad {

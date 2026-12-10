@@ -88,7 +88,11 @@ export function AppRoutes() {
   const location = useLocation();
   const auth = useOptionalAuth();
   const status = auth?.status ?? "unauthenticated";
-  const isRootRoute = location.pathname === ROUTE_PATHS.home;
+  const normalizedPath =
+    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, "") : location.pathname;
+  const isRootRoute = normalizedPath === ROUTE_PATHS.home;
+  const isAuthCinemaRoute =
+    normalizedPath === ROUTE_PATHS.login || normalizedPath === ROUTE_PATHS.register;
 
   if (isRootRoute && status === "initializing") {
     return (
@@ -109,6 +113,25 @@ export function AppRoutes() {
           }
         >
           <LandingPage />
+        </Suspense>
+      </RouteErrorBoundary>
+    );
+  }
+
+  if (isAuthCinemaRoute) {
+    return (
+      <RouteErrorBoundary resetKey={location.pathname}>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#0B0B0F] px-4 text-[#F2EFE8]">
+              <LoadingIndicator label={t("common.loading")} />
+            </div>
+          }
+        >
+          <Routes>
+            <Route path={ROUTE_PATHS.login} element={<LoginPage />} />
+            <Route path={ROUTE_PATHS.register} element={<RegisterPage />} />
+          </Routes>
         </Suspense>
       </RouteErrorBoundary>
     );

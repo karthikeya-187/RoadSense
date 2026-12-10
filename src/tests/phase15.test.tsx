@@ -181,5 +181,17 @@ describe("Phase 15 Launch Readiness, Resilience, Deployment Headers & Security T
         appOrigin: origin,
       }),
     ).toBe("ignore_landing_media");
+    expect(
+      classifyRequestForSwCache({
+        requestUrl: `${origin}/assets/landing/videos/Vid2.mp4`,
+        appOrigin: origin,
+      }),
+    ).toBe("ignore_landing_media");
+    expect(
+      classifyRequestForSwCache({
+        requestUrl: `${origin}/assets/landing/videos/vid2-poster.webp`,
+        appOrigin: origin,
+      }),
+    ).toBe("ignore_landing_media");
   });
 });

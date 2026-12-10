@@ -1,0 +1,12 @@
+{
+  "file": "Vid2.mp4",
+  "sourceBytes": 9518164,
+  "optimizedBytes": 9451070,
+  "width": 1920,
+  "height": 1080,
+  "durationSeconds": 7.0,
+  "faststart": true,
+  "videoSrc": "/assets/landing/videos/Vid2.mp4",
+  "posterSrc": "/assets/landing/videos/vid2-poster.webp",
+  "posterBytes": 152214
+}
