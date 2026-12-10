@@ -8,5 +8,9 @@
   "faststart": true,
   "videoSrc": "/assets/landing/videos/Vid1.mp4",
   "posterSrc": "/assets/landing/videos/vid1-poster.webp",
-  "posterBytes": 95814
+  "posterBytes": 95814,
+  "liteVideoSrc": "/assets/landing/videos/Vid1-720p.mp4",
+  "liteWidth": 1280,
+  "liteHeight": 720,
+  "liteBytes": 2171128
 }

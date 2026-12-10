@@ -165,6 +165,12 @@ describe("Phase 15 Launch Readiness, Resilience, Deployment Headers & Security T
     ).toBe("ignore_landing_media");
     expect(
       classifyRequestForSwCache({
+        requestUrl: `${origin}/assets/landing/videos/Vid1-720p.mp4`,
+        appOrigin: origin,
+      }),
+    ).toBe("ignore_landing_media");
+    expect(
+      classifyRequestForSwCache({
         requestUrl: `${origin}/assets/landing/videos/vid1-poster.webp`,
         appOrigin: origin,
       }),

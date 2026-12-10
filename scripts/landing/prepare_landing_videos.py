@@ -160,12 +160,33 @@ def main() -> None:
     if poster_path.exists():
         info["posterBytes"] = poster_path.stat().st_size
 
+    raw_720p = OUT_DIR / "Vid1-720p.raw.mp4"
+    dst_720p = OUT_DIR / "Vid1-720p.mp4"
+    if raw_720p.exists():
+        lite_info = optimize_mp4_faststart(raw_720p, dst_720p)
+        raw_720p.unlink()
+    elif dst_720p.exists():
+        lite_info = optimize_mp4_faststart(dst_720p, dst_720p)
+    else:
+        lite_info = None
+
+    if lite_info is not None:
+        info["liteVideoSrc"] = lite_info["videoSrc"]
+        info["liteWidth"] = lite_info["width"]
+        info["liteHeight"] = lite_info["height"]
+        info["liteBytes"] = lite_info["optimizedBytes"]
+
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     print(
         f"Optimized {info['file']}: {info['sourceBytes']} -> {info['optimizedBytes']} bytes "
         f"({info['width']}x{info['height']}, {info['durationSeconds']}s)"
     )
+    if lite_info is not None:
+        print(
+            f"Optimized {dst_720p.name}: {lite_info['optimizedBytes']} bytes "
+            f"({lite_info['width']}x{lite_info['height']}, {lite_info['durationSeconds']}s)"
+        )
 
 
 if __name__ == "__main__":
