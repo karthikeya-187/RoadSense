@@ -1,4 +1,3 @@
-import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -9,6 +8,7 @@ import { LiquidGlassCanvas } from "@/features/landing/components/LiquidGlassCanv
 import {
   LANDING_CHAPTER_ANCHORS,
   LANDING_VIDEO_META,
+  selectPreferredLandingVideoSrc,
 } from "@/features/landing/config/landingConfig";
 import "@/features/landing/landing.css";
 
@@ -53,6 +53,7 @@ export function LandingPage() {
     stickyBandHeight: 0,
   });
 
+  const [videoSrc] = useState<string>(() => selectPreferredLandingVideoSrc());
   const [wrapperHeightPx, setWrapperHeightPx] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => getPrefersReducedMotion());
   const [userPaused, setUserPaused] = useState<boolean>(false);
@@ -304,6 +305,9 @@ export function LandingPage() {
     setUserPaused((prev) => !prev);
   }, []);
 
+  const showStaticPoster = !hasPosterError && (reducedMotion || hasVideoError || !isVideoReady);
+  const renderVideoElement = !reducedMotion && !hasVideoError;
+
   return (
     <div className="rs-landing-root">
       <a
@@ -328,8 +332,8 @@ export function LandingPage() {
               className="rs-glass-container"
               data-glass-fallback={!webglActive || reducedMotion ? "true" : "false"}
             >
-              {/* Static mirrored poster fallback */}
-              {!hasPosterError ? (
+              {/* Static mirrored poster fallback (rendered when reduced-motion, error, or buffering initial frame) */}
+              {showStaticPoster ? (
                 <img
                   ref={posterImgRef}
                   src={LANDING_VIDEO_META.posterSrc}
@@ -340,11 +344,11 @@ export function LandingPage() {
                 />
               ) : null}
 
-              {/* Single continuous horizontally mirrored video filling the liquid glass container */}
-              {!hasVideoError ? (
+              {/* Single continuous horizontally mirrored video without visible playback controls */}
+              {renderVideoElement ? (
                 <video
                   ref={videoRef}
-                  src={LANDING_VIDEO_META.videoSrc}
+                  src={videoSrc}
                   poster={!hasPosterError ? LANDING_VIDEO_META.posterSrc : undefined}
                   muted
                   loop
@@ -356,17 +360,16 @@ export function LandingPage() {
                   preload="auto"
                   aria-hidden="true"
                   onCanPlay={() => setIsVideoReady(true)}
+                  onPlaying={() => setIsVideoReady(true)}
                   onError={() => setHasVideoError(true)}
-                  className={`rs-glass-video-media z-[1] transition-opacity duration-500 ${
-                    isVideoReady ? "opacity-100" : "opacity-0"
-                  }`}
+                  className="rs-glass-video-media z-[1]"
                 />
               ) : null}
 
-              {/* Left-side atmospheric fog blur dissolving smoothly into clear right video */}
+              {/* Left-side atmospheric fog blur extending flush past left/top/bottom-left corners */}
               <div className="rs-glass-fog-overlay" aria-hidden="true" />
 
-              {/* Left-side vertically scrolling narrative chapters */}
+              {/* Left-side vertically scrolling narrative chapters (~49% desktop width) */}
               <div ref={textViewportRef} className="rs-glass-text-viewport">
                 <div ref={textFlowRef} className="rs-glass-chapters-flow">
                   {/* CHAPTER 01 — INTRODUCTION */}
@@ -379,8 +382,18 @@ export function LandingPage() {
                     <h1 id="landing-c1-heading" className="rs-landing-display">
                       {t("landing.c1.headline")}
                     </h1>
-                    <p className="rs-landing-body mt-5">{t("landing.c1.description")}</p>
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <p className="rs-landing-body mt-4 text-[#F2EFE8]">
+                      {t("landing.c1.description")}
+                    </p>
+                    <div className="mt-5 border-t border-[#F2EFE8]/15 pt-4">
+                      <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-[#FF681F] uppercase">
+                        {t("landing.c1.aboutLabel")}
+                      </p>
+                      <p className="rs-landing-muted mt-1.5 text-[#D4D4D8]">
+                        {t("landing.c1.aboutText")}
+                      </p>
+                    </div>
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
                       <Link to={ROUTE_PATHS.register} className="rs-landing-btn-primary">
                         {t("landing.c1.primaryAction")}
                       </Link>
@@ -464,36 +477,16 @@ export function LandingPage() {
                 reducedMotion={reducedMotion}
                 onWebglStateChange={handleWebglStateChange}
               />
-
-              {/* Accessible video pause control tucked neatly inside lower corner */}
-              <button
-                type="button"
-                onClick={handleTogglePause}
-                aria-pressed={effectivePaused}
-                aria-label={
-                  effectivePaused
-                    ? t("landing.controls.playVideo")
-                    : t("landing.controls.pauseVideo")
-                }
-                className="absolute right-4 bottom-4 z-[5] inline-flex items-center gap-2 rounded-[4px] border border-[#26262E] bg-[#0B0B0F]/85 px-3 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-[#3A3A45] hover:text-[#F2EFE8] sm:right-6 sm:bottom-5"
-              >
-                {effectivePaused ? (
-                  <Play className="h-3.5 w-3.5 text-[#FF681F]" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-3.5 w-3.5 text-[#FF681F]" aria-hidden="true" />
-                )}
-                <span>
-                  {effectivePaused
-                    ? t("landing.controls.playLabel")
-                    : t("landing.controls.pauseLabel")}
-                </span>
-              </button>
             </div>
           </div>
         </section>
       </main>
 
-      <LandingFooter onNavigateChapter={handleNavigateChapter} />
+      <LandingFooter
+        onNavigateChapter={handleNavigateChapter}
+        isVideoPaused={effectivePaused}
+        onToggleVideo={reducedMotion ? undefined : handleTogglePause}
+      />
     </div>
   );
 }

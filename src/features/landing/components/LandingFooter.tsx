@@ -6,9 +6,15 @@ import { LANDING_CHAPTER_ANCHORS } from "@/features/landing/config/landingConfig
 
 interface LandingFooterProps {
   onNavigateChapter?: (chapterId: string) => void;
+  isVideoPaused?: boolean;
+  onToggleVideo?: () => void;
 }
 
-export function LandingFooter({ onNavigateChapter }: LandingFooterProps) {
+export function LandingFooter({
+  onNavigateChapter,
+  isVideoPaused = false,
+  onToggleVideo,
+}: LandingFooterProps) {
   const { t } = useTranslation("common");
 
   const handleAnchorClick = (event: React.MouseEvent<HTMLAnchorElement>, chapterId: string) => {
@@ -70,6 +76,19 @@ export function LandingFooter({ onNavigateChapter }: LandingFooterProps) {
           >
             {t("routes.communityGuidelines.label")}
           </Link>
+          {onToggleVideo ? (
+            <button
+              type="button"
+              onClick={onToggleVideo}
+              aria-pressed={isVideoPaused}
+              aria-label={
+                isVideoPaused ? t("landing.controls.playVideo") : t("landing.controls.pauseVideo")
+              }
+              className="text-xs text-[#A1A1AA] underline-offset-4 hover:text-[#F2EFE8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF681F]"
+            >
+              {isVideoPaused ? t("landing.controls.playVideo") : t("landing.controls.pauseVideo")}
+            </button>
+          ) : null}
         </nav>
       </div>
     </footer>

@@ -158,14 +158,33 @@
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
 }
 
-/* Lightweight optical glass fallback when WebGL is disabled, lost, or reduced-motion */
+/* Lightweight optical glass approximation when WebGL is unavailable, constrained, or reduced-motion */
 .rs-glass-container[data-glass-fallback="true"] {
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 28px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
     0 28px 80px rgba(0, 0, 0, 0.78);
+}
+
+.rs-glass-container[data-glass-fallback="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 1px 0 1px rgba(255, 255, 255, 0.14),
+    inset -1px 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 22px rgba(196, 216, 248, 0.08);
+}
+
+.rs-glass-container[data-glass-fallback="true"] canvas {
+  display: none;
 }
 
 /* Horizontally mirrored continuous video & poster filling container edge-to-edge */
@@ -180,66 +199,76 @@
   display: block;
 }
 
-/* Soft atmospheric fog-like blur concentrated strictly behind left 35-40% text column,
-   dissolving naturally into clear sharp right-side video with zero rectangular edge or border line. */
+/* Soft atmospheric fog-like blur anchored flush past left/top/bottom-left glass edges,
+   dissolving naturally toward center while leaving the right half sharp and unobstructed. */
 .rs-glass-fog-overlay {
   position: absolute;
-  inset: 0;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  width: 60%;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     to right,
-    rgba(13, 15, 22, 0.76) 0%,
-    rgba(16, 18, 26, 0.64) 24%,
-    rgba(19, 22, 31, 0.36) 35%,
-    rgba(22, 26, 36, 0.1) 42%,
-    rgba(22, 26, 36, 0) 48%
+    rgba(12, 15, 23, 0.74) 0%,
+    rgba(14, 18, 28, 0.68) 46%,
+    rgba(17, 21, 32, 0.44) 68%,
+    rgba(20, 24, 36, 0.16) 84%,
+    rgba(20, 24, 36, 0) 96%
   );
-  -webkit-backdrop-filter: blur(22px) saturate(112%);
-  backdrop-filter: blur(22px) saturate(112%);
+  -webkit-backdrop-filter: blur(16px) saturate(110%);
+  backdrop-filter: blur(16px) saturate(110%);
   -webkit-mask-image: linear-gradient(
     to right,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.96) 27%,
-    rgba(0, 0, 0, 0.56) 37%,
-    rgba(0, 0, 0, 0.14) 44%,
-    rgba(0, 0, 0, 0) 50%
+    rgba(0, 0, 0, 1) 52%,
+    rgba(0, 0, 0, 0.86) 68%,
+    rgba(0, 0, 0, 0.44) 82%,
+    rgba(0, 0, 0, 0.12) 92%,
+    rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to right,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.96) 27%,
-    rgba(0, 0, 0, 0.56) 37%,
-    rgba(0, 0, 0, 0.14) 44%,
-    rgba(0, 0, 0, 0) 50%
+    rgba(0, 0, 0, 1) 52%,
+    rgba(0, 0, 0, 0.86) 68%,
+    rgba(0, 0, 0, 0.44) 82%,
+    rgba(0, 0, 0, 0.12) 92%,
+    rgba(0, 0, 0, 0) 100%
   );
 }
 
-/* Clipped vertical text viewport restricted to left ~39% of liquid glass container,
-   safely inset inside the top/bottom optical bevel perimeter. */
+.rs-glass-container[data-glass-fallback="true"] .rs-glass-fog-overlay {
+  -webkit-backdrop-filter: blur(10px) saturate(106%);
+  backdrop-filter: blur(10px) saturate(106%);
+}
+
+/* Clipped vertical text viewport spanning left ~49% of liquid glass container,
+   leaving the right half unobstructed for clear video visibility. */
 .rs-glass-text-viewport {
   position: absolute;
-  top: 26px;
-  bottom: 26px;
+  top: 22px;
+  bottom: 22px;
   left: 0;
   z-index: 3;
-  width: 39%;
-  max-width: 35rem;
-  min-width: 22rem;
+  width: 49%;
+  max-width: 44rem;
+  min-width: 24rem;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 1) 5%,
-    rgba(0, 0, 0, 1) 93%,
+    rgba(0, 0, 0, 1) 4%,
+    rgba(0, 0, 0, 1) 94%,
     rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 1) 5%,
-    rgba(0, 0, 0, 1) 93%,
+    rgba(0, 0, 0, 1) 4%,
+    rgba(0, 0, 0, 1) 94%,
     rgba(0, 0, 0, 0) 100%
   );
 }
@@ -248,12 +277,13 @@
   position: relative;
   pointer-events: auto;
   will-change: transform;
-  padding: clamp(2.75rem, 7vh, 4.75rem) 1.5rem clamp(3.5rem, 9vh, 6rem)
-    clamp(2.5rem, 4.2vw, 4.25rem);
+  padding: clamp(2rem, 4.6vh, 3.5rem) clamp(1.75rem, 3vw, 2.75rem) clamp(3rem, 7vh, 5rem)
+    clamp(2.25rem, 3.8vw, 3.75rem);
 }
 
 .rs-glass-chapter {
-  padding-bottom: clamp(28rem, 62vh, 42rem);
+  max-width: 36rem;
+  padding-bottom: clamp(22rem, 54vh, 34rem);
 }
 
 .rs-glass-chapter--last {
@@ -266,7 +296,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #ff681f;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.7rem;
 }
 
 .rs-landing-display {
@@ -277,9 +307,9 @@
     system-ui,
     -apple-system,
     sans-serif;
-  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  font-size: clamp(1.95rem, 3.3vw, 3.1rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.06;
   letter-spacing: -0.03em;
   color: #f2efe8;
 }
@@ -311,45 +341,48 @@ html:lang(te) .rs-landing-step-title {
 }
 
 .rs-landing-body {
-  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
-  line-height: 1.62;
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.56;
   color: #e4e4e7;
 }
 
 .rs-landing-muted {
-  font-size: clamp(0.84rem, 1vw, 0.94rem);
-  line-height: 1.55;
+  font-size: clamp(0.84rem, 0.96vw, 0.93rem);
+  line-height: 1.54;
   color: #a1a1aa;
 }
 
 /* Tablet breakpoint: keep horizontal split proportional */
 @media (max-width: 1023px) {
   .rs-glass-text-viewport {
-    width: 48%;
+    width: 52%;
     min-width: 19rem;
   }
 
   .rs-glass-fog-overlay {
+    width: 66%;
     background: linear-gradient(
       to right,
-      rgba(13, 15, 22, 0.82) 0%,
-      rgba(16, 18, 26, 0.7) 36%,
-      rgba(19, 22, 31, 0.34) 47%,
-      rgba(22, 26, 36, 0) 58%
+      rgba(12, 15, 23, 0.8) 0%,
+      rgba(14, 18, 28, 0.72) 52%,
+      rgba(17, 21, 32, 0.36) 76%,
+      rgba(20, 24, 36, 0) 98%
     );
     -webkit-mask-image: linear-gradient(
       to right,
       rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.96) 40%,
-      rgba(0, 0, 0, 0.5) 49%,
-      rgba(0, 0, 0, 0) 60%
+      rgba(0, 0, 0, 1) 56%,
+      rgba(0, 0, 0, 0.62) 76%,
+      rgba(0, 0, 0, 0.16) 90%,
+      rgba(0, 0, 0, 0) 100%
     );
     mask-image: linear-gradient(
       to right,
       rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.96) 40%,
-      rgba(0, 0, 0, 0.5) 49%,
-      rgba(0, 0, 0, 0) 60%
+      rgba(0, 0, 0, 1) 56%,
+      rgba(0, 0, 0, 0.62) 76%,
+      rgba(0, 0, 0, 0.16) 90%,
+      rgba(0, 0, 0, 0) 100%
     );
   }
 }
@@ -369,46 +402,69 @@ html:lang(te) .rs-landing-step-title {
   }
 
   .rs-glass-fog-overlay {
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    bottom: auto;
+    width: auto;
+    height: 85%;
     background: linear-gradient(
       to bottom,
-      rgba(13, 15, 22, 0.84) 0%,
-      rgba(16, 18, 26, 0.72) 52%,
-      rgba(19, 22, 31, 0.28) 68%,
-      rgba(22, 26, 36, 0) 80%
+      rgba(12, 15, 23, 0.86) 0%,
+      rgba(14, 18, 28, 0.78) 62%,
+      rgba(17, 21, 32, 0.42) 82%,
+      rgba(20, 24, 36, 0) 98%
     );
     -webkit-mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.96) 54%,
-      rgba(0, 0, 0, 0) 78%
+      rgba(0, 0, 0, 0.98) 68%,
+      rgba(0, 0, 0, 0.58) 84%,
+      rgba(0, 0, 0, 0) 100%
     );
     mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.96) 54%,
-      rgba(0, 0, 0, 0) 78%
+      rgba(0, 0, 0, 0.98) 68%,
+      rgba(0, 0, 0, 0.58) 84%,
+      rgba(0, 0, 0, 0) 100%
     );
   }
 
   .rs-glass-text-viewport {
-    top: 20px;
+    top: 16px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    bottom: 24%;
+    bottom: 22%;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 1) 4%,
+      rgba(0, 0, 0, 1) 80%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 1) 4%,
+      rgba(0, 0, 0, 1) 80%,
+      rgba(0, 0, 0, 0) 100%
+    );
   }
 
   .rs-glass-chapters-flow {
-    padding: 1.5rem 2rem 2.25rem 2rem;
+    padding: 1.35rem 1.75rem 2rem 1.75rem;
     text-shadow: 0 1px 12px rgba(11, 11, 15, 0.78);
   }
 
   .rs-glass-chapter {
-    padding-bottom: clamp(16rem, 42svh, 24rem);
+    max-width: none;
+    padding-bottom: clamp(18rem, 46svh, 24rem);
   }
 
   .rs-landing-display {
-    font-size: clamp(1.7rem, 7.2vw, 2.25rem);
+    font-size: clamp(1.55rem, 6.8vw, 2.1rem);
   }
 }
 

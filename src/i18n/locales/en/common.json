@@ -1637,7 +1637,9 @@
     "c1": {
       "eyebrow": "CHAPTER 01 : INTRODUCTION",
       "headline": "Every road matters.",
-      "description": "Report road hazards, contribute to community verification, and track repairs across India.",
+      "description": "Report road hazards, verify them together, and track repairs across India.",
+      "aboutLabel": "About RoadSense",
+      "aboutText": "RoadSense is an independent, community-driven platform that connects citizens through shared observations of road conditions. From potholes and damaged dividers to unsafe road infrastructure, every report helps make problems visible.",
       "primaryAction": "Get Started",
       "secondaryAction": "Explore Hazard Map"
     },

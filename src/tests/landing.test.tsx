@@ -1,23 +1,75 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LANDING_VIDEO_META, VELVET_GLASS_CONFIG } from "@/features/landing/config/landingConfig";
+import {
+  LANDING_VIDEO_META,
+  resolveLandingHardwareProfile,
+  selectPreferredLandingVideoSrc,
+  VELVET_GLASS_CONFIG,
+} from "@/features/landing/config/landingConfig";
 import i18n from "@/i18n";
 import { LandingPage } from "@/pages/LandingPage";
 
-describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and Footer", () => {
+function mockNavigatorCapabilities(opts: {
+  cores?: number;
+  deviceMemory?: number;
+  saveData?: boolean;
+  effectiveType?: string;
+  innerWidth?: number;
+  coarsePointer?: boolean;
+  reducedMotion?: boolean;
+}) {
+  Object.defineProperty(window, "innerWidth", {
+    configurable: true,
+    writable: true,
+    value: opts.innerWidth ?? 1440,
+  });
+  Object.defineProperty(window.navigator, "hardwareConcurrency", {
+    configurable: true,
+    value: opts.cores ?? 8,
+  });
+  Object.defineProperty(window.navigator, "deviceMemory", {
+    configurable: true,
+    value: opts.deviceMemory ?? 8,
+  });
+  Object.defineProperty(window.navigator, "connection", {
+    configurable: true,
+    value: {
+      saveData: opts.saveData ?? false,
+      effectiveType: opts.effectiveType ?? "4g",
+    },
+  });
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+    matches:
+      (query === "(prefers-reduced-motion: reduce)" && Boolean(opts.reducedMotion)) ||
+      (query === "(pointer: coarse)" && Boolean(opts.coarsePointer)),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
+describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adaptive Perf, and Footer", () => {
   beforeEach(async () => {
     window.localStorage.clear();
     await i18n.changeLanguage("en");
   });
 
   afterEach(() => {
+    delete (HTMLVideoElement.prototype as { requestVideoFrameCallback?: unknown })
+      .requestVideoFrameCallback;
+    delete (HTMLVideoElement.prototype as { cancelVideoFrameCallback?: unknown })
+      .cancelVideoFrameCallback;
     vi.restoreAllMocks();
   });
 
-  it("configures faststart Vid1.mp4 under Cloudflare 25 MiB limit with Velvet Crystal optical parameters", () => {
+  it("configures faststart Vid1.mp4 and hardware-friendly 720p variant under Cloudflare 25 MiB limit", () => {
     const maxIndividualBytes = 25 * 1024 * 1024;
     expect(LANDING_VIDEO_META.file).toBe("Vid1.mp4");
     expect(LANDING_VIDEO_META.faststart).toBe(true);
@@ -27,13 +79,51 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and 
     expect(LANDING_VIDEO_META.videoSrc).toBe("/assets/landing/videos/Vid1.mp4");
     expect(LANDING_VIDEO_META.posterSrc).toBe("/assets/landing/videos/vid1-poster.webp");
 
+    expect(LANDING_VIDEO_META.liteVideoSrc).toBe("/assets/landing/videos/Vid1-720p.mp4");
+    expect(LANDING_VIDEO_META.liteWidth).toBe(1280);
+    expect(LANDING_VIDEO_META.liteHeight).toBe(720);
+    expect(LANDING_VIDEO_META.liteBytes).toBeLessThan(LANDING_VIDEO_META.optimizedBytes);
+
     expect(VELVET_GLASS_CONFIG.ior).toBe(1.54);
     expect(VELVET_GLASS_CONFIG.dispersion).toBe(0.65);
     expect(VELVET_GLASS_CONFIG.fresnel).toBe(0.48);
   });
 
-  it("renders a single continuous mirrored video element inside the glass container with CSS fallback and pause toggle", async () => {
+  it("selects 720p video and lightweight glass automatically for resource-constrained hardware or mobile", () => {
+    mockNavigatorCapabilities({
+      cores: 8,
+      deviceMemory: 8,
+      innerWidth: 1440,
+      saveData: false,
+      coarsePointer: false,
+    });
+    expect(selectPreferredLandingVideoSrc()).toBe("/assets/landing/videos/Vid1.mp4");
+    expect(resolveLandingHardwareProfile().startInLightweightGlass).toBe(false);
+
+    mockNavigatorCapabilities({
+      cores: 2,
+      deviceMemory: 2,
+      innerWidth: 1280,
+      saveData: false,
+      coarsePointer: false,
+    });
+    expect(selectPreferredLandingVideoSrc()).toBe("/assets/landing/videos/Vid1-720p.mp4");
+    expect(resolveLandingHardwareProfile().startInLightweightGlass).toBe(true);
+
+    mockNavigatorCapabilities({
+      cores: 8,
+      deviceMemory: 8,
+      innerWidth: 390,
+      coarsePointer: true,
+    });
+    expect(selectPreferredLandingVideoSrc()).toBe("/assets/landing/videos/Vid1-720p.mp4");
+    expect(resolveLandingHardwareProfile().useSimpleShaderOptics).toBe(true);
+  });
+
+  it("renders expanded Chapter 01 content without playback controls inside the glass container, keeping accessible pause in footer", async () => {
     const user = userEvent.setup();
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440 });
+
     const { container } = render(
       <I18nextProvider i18n={i18n}>
         <MemoryRouter>
@@ -41,6 +131,36 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and 
         </MemoryRouter>
       </I18nextProvider>,
     );
+
+    const glassContainer = container.querySelector(".rs-glass-container") as HTMLElement;
+    expect(glassContainer).not.toBeNull();
+    // In JSDOM without WebGL drivers, CSS glass fallback activates automatically.
+    expect(glassContainer).toHaveAttribute("data-glass-fallback", "true");
+
+    // Zero playback control buttons inside the liquid glass container during normal use
+    expect(within(glassContainer).queryByRole("button")).toBeNull();
+
+    // Expanded Chapter 01 copy + About RoadSense section + CTAs inside left container
+    expect(
+      within(glassContainer).getByRole("heading", { level: 1, name: "Every road matters." }),
+    ).toBeInTheDocument();
+    expect(
+      within(glassContainer).getByText(
+        "Report road hazards, verify them together, and track repairs across India.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(glassContainer).getByText(
+        /RoadSense is an independent, community-driven platform that connects citizens through shared observations of road conditions/i,
+      ),
+    ).toBeInTheDocument();
+    expect(within(glassContainer).getByRole("link", { name: "Get Started" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+    expect(
+      within(glassContainer).getByRole("link", { name: "Explore Hazard Map" }),
+    ).toHaveAttribute("href", "/map");
 
     const videos = container.querySelectorAll("video");
     expect(videos).toHaveLength(1);
@@ -51,20 +171,16 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and 
     expect(video.muted).toBe(true);
     expect(video.playsInline).toBe(true);
     expect(video.controls).toBe(false);
-    expect(video.className).toContain("rs-glass-video-media");
 
-    // In JSDOM without WebGL drivers, CSS glass fallback activates automatically.
-    const glassContainer = container.querySelector(".rs-glass-container");
-    expect(glassContainer).toHaveAttribute("data-glass-fallback", "true");
-
-    const pauseButton = screen.getByRole("button", { name: "Pause background video" });
+    // Accessibility pause toggle lives cleanly outside in the footer
+    const footer = screen.getByRole("contentinfo");
+    const pauseButton = within(footer).getByRole("button", { name: "Pause background video" });
     expect(pauseButton).toHaveAttribute("aria-pressed", "false");
 
     await user.click(pauseButton);
-    const playButton = screen.getByRole("button", { name: "Play background video" });
+    const playButton = within(footer).getByRole("button", { name: "Play background video" });
     expect(playButton).toHaveAttribute("aria-pressed", "true");
 
-    const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "About" })).toHaveAttribute(
       "href",
       "#chapter-about",
@@ -91,17 +207,8 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and 
     );
   });
 
-  it("respects prefers-reduced-motion by pausing video and activating lightweight static glass", () => {
-    vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-      matches: query === "(prefers-reduced-motion: reduce)",
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+  it("respects prefers-reduced-motion with a static poster fallback and lightweight glass", () => {
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440, reducedMotion: true });
 
     const { container, unmount } = render(
       <I18nextProvider i18n={i18n}>
@@ -111,12 +218,136 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, and 
       </I18nextProvider>,
     );
 
-    const playButton = screen.getByRole("button", { name: "Play background video" });
-    expect(playButton).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelectorAll("video")).toHaveLength(0);
+    const posterImg = container.querySelector("img.rs-glass-video-media");
+    expect(posterImg).not.toBeNull();
+    expect(posterImg?.getAttribute("src")).toBe("/assets/landing/videos/vid1-poster.webp");
     expect(container.querySelector(".rs-glass-container")).toHaveAttribute(
       "data-glass-fallback",
       "true",
     );
     unmount();
+  });
+
+  it("uses requestVideoFrameCallback and automatically degrades to CSS glass fallback on sustained lag without unmounting the video", () => {
+    mockNavigatorCapabilities({ cores: 8, deviceMemory: 8, innerWidth: 1440 });
+
+    const rvfcQueue: Array<(now: number, meta: unknown) => void> = [];
+    const mockGl = {
+      VERTEX_SHADER: 35633,
+      FRAGMENT_SHADER: 35632,
+      COMPILE_STATUS: 35713,
+      LINK_STATUS: 35714,
+      ARRAY_BUFFER: 34962,
+      STATIC_DRAW: 35044,
+      FLOAT: 5126,
+      UNPACK_FLIP_Y_WEBGL: 37440,
+      TEXTURE_2D: 3553,
+      TEXTURE_WRAP_S: 10242,
+      TEXTURE_WRAP_T: 10243,
+      CLAMP_TO_EDGE: 33071,
+      TEXTURE_MIN_FILTER: 10241,
+      TEXTURE_MAG_FILTER: 10240,
+      LINEAR: 9729,
+      BLEND: 3042,
+      ONE: 1,
+      ONE_MINUS_SRC_ALPHA: 771,
+      RGBA: 6408,
+      UNSIGNED_BYTE: 5121,
+      COLOR_BUFFER_BIT: 16384,
+      TRIANGLES: 4,
+      createShader: vi.fn(() => ({})),
+      shaderSource: vi.fn(),
+      compileShader: vi.fn(),
+      getShaderParameter: vi.fn(() => true),
+      deleteShader: vi.fn(),
+      createProgram: vi.fn(() => ({})),
+      attachShader: vi.fn(),
+      linkProgram: vi.fn(),
+      getProgramParameter: vi.fn(() => true),
+      deleteProgram: vi.fn(),
+      createBuffer: vi.fn(() => ({})),
+      bindBuffer: vi.fn(),
+      bufferData: vi.fn(),
+      deleteBuffer: vi.fn(),
+      getAttribLocation: vi.fn(() => 0),
+      enableVertexAttribArray: vi.fn(),
+      vertexAttribPointer: vi.fn(),
+      pixelStorei: vi.fn(),
+      createTexture: vi.fn(() => ({})),
+      bindTexture: vi.fn(),
+      texParameteri: vi.fn(),
+      texImage2D: vi.fn(),
+      deleteTexture: vi.fn(),
+      enable: vi.fn(),
+      blendFunc: vi.fn(),
+      getUniformLocation: vi.fn(() => ({})),
+      viewport: vi.fn(),
+      clearColor: vi.fn(),
+      clear: vi.fn(),
+      useProgram: vi.fn(),
+      uniform1i: vi.fn(),
+      uniform1f: vi.fn(),
+      uniform2f: vi.fn(),
+      uniform3f: vi.fn(),
+      drawArrays: vi.fn(),
+    };
+
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => mockGl as never);
+    let nextHandle = 1;
+    Object.defineProperty(HTMLVideoElement.prototype, "requestVideoFrameCallback", {
+      configurable: true,
+      value: vi.fn((cb: (now: number, meta: unknown) => void) => {
+        rvfcQueue.push(cb);
+        return nextHandle++;
+      }),
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, "cancelVideoFrameCallback", {
+      configurable: true,
+      value: vi.fn(),
+    });
+
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const glassContainer = container.querySelector(".rs-glass-container") as HTMLElement;
+    const video = container.querySelector("video")!;
+    Object.defineProperty(video, "readyState", { configurable: true, value: 4 });
+    Object.defineProperty(video, "videoWidth", { configurable: true, value: 1920 });
+    Object.defineProperty(video, "videoHeight", { configurable: true, value: 1080 });
+
+    let fakeVideoTime = 0.04;
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      get: () => fakeVideoTime,
+    });
+
+    // Fire initial canplay so loop binds rvfc cleanly
+    act(() => {
+      video.dispatchEvent(new Event("canplay"));
+    });
+
+    expect(glassContainer).toHaveAttribute("data-glass-fallback", "false");
+    expect(rvfcQueue.length).toBeGreaterThan(0);
+
+    // Simulate 16 slow decoded frames (>100ms frame intervals) -> triggers adaptive CSS fallback
+    act(() => {
+      let timestamp = 100;
+      for (let i = 0; i < 16 && rvfcQueue.length > 0; i += 1) {
+        const cb = rvfcQueue.shift()!;
+        fakeVideoTime += 0.0417;
+        timestamp += 110;
+        cb(timestamp, {});
+      }
+    });
+
+    expect(glassContainer).toHaveAttribute("data-glass-fallback", "true");
+    // Single video element remains intact without unmounting/restarting
+    expect(container.querySelectorAll("video")).toHaveLength(1);
   });
 });
