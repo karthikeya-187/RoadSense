@@ -62,3 +62,9 @@ tmp/
 *.p12
 *.pfx
 *.jwk
+
+# Local un-optimized landing source video and cancelled media experiments
+# (Deployment-ready copies live in public/assets/landing/videos/)
+/CL/
+/Clips/
+/Vid/
