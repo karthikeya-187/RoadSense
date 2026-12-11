@@ -1,16 +1,67 @@
 import { createClient } from "@supabase/supabase-js";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const DEFAULT_ALLOWED_ORIGINS = new Set([
+  "https://roadsense.pages.dev",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:4173",
+  "http://127.0.0.1:4173",
+]);
 
-function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+const PREVIEW_SUBDOMAIN_PATTERN = /^https:\/\/[a-z0-9-]+\.roadsense\.pages\.dev$/;
+
+function isOriginAllowed(origin: string): boolean {
+  const normalized = origin.trim().replace(/\/+$/, "");
+  if (DEFAULT_ALLOWED_ORIGINS.has(normalized) || PREVIEW_SUBDOMAIN_PATTERN.test(normalized)) {
+    return true;
+  }
+
+  const configured = [
+    Deno.env.get("ROADSENSE_ALLOWED_ORIGINS") ?? "",
+    Deno.env.get("SITE_URL") ?? "",
+  ]
+    .join(",")
+    .split(",")
+    .map((entry) => entry.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+  return configured.includes(normalized);
+}
+
+function buildCorsHeaders(req: Request): { headers: Record<string, string>; allowed: boolean } {
+  const origin = req.headers.get("Origin");
+  const baseHeaders: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+
+  if (!origin) {
+    return { headers: baseHeaders, allowed: true };
+  }
+
+  if (!isOriginAllowed(origin)) {
+    return { headers: baseHeaders, allowed: false };
+  }
+
+  return {
+    headers: {
+      ...baseHeaders,
+      "Access-Control-Allow-Origin": origin,
+    },
+    allowed: true,
+  };
+}
+
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200,
+  corsHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...CORS_HEADERS,
+      ...corsHeaders,
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
     },
@@ -28,12 +79,17 @@ interface StoragePathRow {
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  const { headers: corsHeaders, allowed: originAllowed } = buildCorsHeaders(req);
+  if (!originAllowed) {
+    return jsonResponse({ ok: false, error: "origin_not_allowed" }, 403, corsHeaders);
+  }
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { status: 200, headers: CORS_HEADERS });
+    return new Response("ok", { status: 200, headers: corsHeaders });
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ ok: false, error: "method_not_allowed" }, 405);
+    return jsonResponse({ ok: false, error: "method_not_allowed" }, 405, corsHeaders);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -41,19 +97,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
   if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey) {
-    return jsonResponse({ ok: false, error: "server_config_missing" }, 500);
+    return jsonResponse({ ok: false, error: "server_config_missing" }, 500, corsHeaders);
   }
 
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ") || authHeader.length < 24) {
-    return jsonResponse({ ok: false, error: "authentication_required" }, 401);
+    return jsonResponse({ ok: false, error: "authentication_required" }, 401, corsHeaders);
   }
 
   let payload: DeleteAccountPayload = {};
   try {
     payload = (await req.json()) as DeleteAccountPayload;
   } catch {
-    return jsonResponse({ ok: false, error: "invalid_json_payload" }, 400);
+    return jsonResponse({ ok: false, error: "invalid_json_payload" }, 400, corsHeaders);
   }
 
   if (
@@ -67,6 +123,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         message: "Acknowledge deletion terms and type DELETE to confirm.",
       },
       400,
+      corsHeaders,
     );
   }
 
@@ -82,7 +139,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } = await userClient.auth.getUser();
 
   if (userError || !user) {
-    return jsonResponse({ ok: false, error: "invalid_or_expired_session" }, 401);
+    return jsonResponse({ ok: false, error: "invalid_or_expired_session" }, 401, corsHeaders);
   }
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
@@ -99,6 +156,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse(
       { ok: false, error: "storage_lookup_failed", detail: listError.message.slice(0, 120) },
       500,
+      corsHeaders,
     );
   }
 
@@ -133,6 +191,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
               detail: removeErr.message.slice(0, 120),
             },
             500,
+            corsHeaders,
           );
         }
       }
@@ -158,6 +217,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         detail: purgeError.message.slice(0, 120),
       },
       500,
+      corsHeaders,
     );
   }
 
@@ -171,16 +231,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
         detail: deleteAuthErr.message.slice(0, 120),
       },
       500,
+      corsHeaders,
     );
   }
 
   const purgeRow = Array.isArray(purgeData) ? purgeData[0] : purgeData;
 
-  return jsonResponse({
-    ok: true,
-    purgedStorageObjects: purgedStorageCount,
-    deletedDraftReports: purgeRow?.deleted_draft_reports ?? 0,
-    anonymizedRecords: purgeRow?.anonymized_records ?? 0,
-    deletedAt: new Date().toISOString(),
-  });
+  return jsonResponse(
+    {
+      ok: true,
+      purgedStorageObjects: purgedStorageCount,
+      deletedDraftReports: purgeRow?.deleted_draft_reports ?? 0,
+      anonymizedRecords: purgeRow?.anonymized_records ?? 0,
+      deletedAt: new Date().toISOString(),
+    },
+    200,
+    corsHeaders,
+  );
 });

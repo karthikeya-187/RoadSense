@@ -19,8 +19,11 @@ export function GoogleSignInButton({
   variant = "default",
 }: GoogleSignInButtonProps) {
   const { t } = useTranslation("common");
-  const { isGoogleOAuthAvailable, isGoogleOAuthChecking } = useAuth();
+  const { isGoogleOAuthAvailable, isGoogleOAuthChecking, errorKey } = useAuth();
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const isClientConfigError =
+    errorKey === "auth.errors.configMissing" || errorKey === "auth.errors.configInvalid";
 
   const buttonClassName =
     variant === "cinema"
@@ -35,6 +38,15 @@ export function GoogleSignInButton({
   if (isGoogleOAuthChecking) {
     return (
       <button type="button" disabled aria-busy="true" className={loadingClassName}>
+        <GoogleBrandMark className="h-4 w-4 shrink-0" />
+        <span>{t("auth.google.continueButton")}</span>
+      </button>
+    );
+  }
+
+  if (isClientConfigError) {
+    return (
+      <button type="button" disabled className={buttonClassName}>
         <GoogleBrandMark className="h-4 w-4 shrink-0" />
         <span>{t("auth.google.continueButton")}</span>
       </button>

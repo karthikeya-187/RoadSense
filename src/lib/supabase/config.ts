@@ -1,6 +1,7 @@
 export type SupabaseConfigErrorCode = "missing_config" | "invalid_config" | null;
 
 const DEFAULT_LOCAL_APP_URL = "http://localhost:5173";
+const DEFAULT_PRODUCTION_APP_URL = "https://roadsense.pages.dev";
 
 const EAGER_AUTH_PATH_PREFIXES = [
   "/login",
@@ -86,25 +87,38 @@ export const supabaseConfigError: SupabaseConfigErrorCode = publicSupabaseConfig
 
 /**
  * Resolves the active application origin dynamically so email confirmation, OAuth,
- * and recovery redirects work on localhost during dev and the verified custom domain in production.
+ * and recovery redirects work on localhost during dev and the deployed Cloudflare Pages origin in production.
  */
-export function getAppOrigin(): string {
-  if (typeof window !== "undefined" && window.location?.origin) {
-    const { protocol, origin } = window.location;
-    if (protocol === "https:" || protocol === "http:") {
-      return origin;
-    }
+export function resolveAppOrigin(params?: {
+  windowOrigin?: string | null;
+  windowProtocol?: string | null;
+  configuredSiteUrl?: string | null;
+  isProd?: boolean;
+}): string {
+  const windowOrigin = params?.windowOrigin?.trim() ?? "";
+  const windowProtocol = params?.windowProtocol?.trim() ?? "";
+  if (windowOrigin && (windowProtocol === "https:" || windowProtocol === "http:")) {
+    return windowOrigin.replace(/\/+$/, "");
   }
 
-  const configuredSiteUrl =
-    typeof import.meta.env.VITE_APP_SITE_URL === "string"
-      ? import.meta.env.VITE_APP_SITE_URL.trim()
-      : "";
+  const configuredSiteUrl = params?.configuredSiteUrl?.trim() ?? "";
   if (configuredSiteUrl && isValidSupabaseHttpUrl(configuredSiteUrl)) {
     return configuredSiteUrl.replace(/\/+$/, "");
   }
 
-  return DEFAULT_LOCAL_APP_URL;
+  return params?.isProd ? DEFAULT_PRODUCTION_APP_URL : DEFAULT_LOCAL_APP_URL;
+}
+
+export function getAppOrigin(): string {
+  return resolveAppOrigin({
+    windowOrigin: typeof window !== "undefined" ? window.location?.origin : undefined,
+    windowProtocol: typeof window !== "undefined" ? window.location?.protocol : undefined,
+    configuredSiteUrl:
+      typeof import.meta.env.VITE_APP_SITE_URL === "string"
+        ? import.meta.env.VITE_APP_SITE_URL
+        : undefined,
+    isProd: Boolean(import.meta.env.PROD),
+  });
 }
 
 /**

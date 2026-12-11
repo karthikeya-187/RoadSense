@@ -28,7 +28,7 @@ import i18n from "@/i18n";
 import enCommon from "@/i18n/locales/en/common.json";
 import teCommon from "@/i18n/locales/te/common.json";
 import { initializeSupabaseClient } from "@/lib/supabase/client";
-import { shouldEagerLoadAuthClient } from "@/lib/supabase/config";
+import { resolveAppOrigin, shouldEagerLoadAuthClient } from "@/lib/supabase/config";
 import { AccountPage } from "@/pages/AccountPage";
 import { AuthCallbackPage } from "@/pages/AuthCallbackPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
@@ -903,5 +903,71 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     });
     expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
     expect(screen.getByText("Private Protected Body")).toBeInTheDocument();
+  });
+
+  it("resolves app origins across dev and production and suppresses false Google unavailable banner when client config is missing", () => {
+    expect(
+      resolveAppOrigin({
+        windowOrigin: "http://localhost:5173/",
+        windowProtocol: "http:",
+        configuredSiteUrl: "https://roadsense.pages.dev",
+        isProd: false,
+      }),
+    ).toBe("http://localhost:5173");
+
+    expect(
+      resolveAppOrigin({
+        windowOrigin: "https://roadsense.pages.dev/",
+        windowProtocol: "https:",
+        configuredSiteUrl: "http://localhost:5173",
+        isProd: true,
+      }),
+    ).toBe("https://roadsense.pages.dev");
+
+    expect(
+      resolveAppOrigin({
+        windowOrigin: "",
+        windowProtocol: "",
+        configuredSiteUrl: "https://roadsense.pages.dev/",
+        isProd: true,
+      }),
+    ).toBe("https://roadsense.pages.dev");
+
+    expect(
+      resolveAppOrigin({
+        windowOrigin: "",
+        windowProtocol: "",
+        configuredSiteUrl: "",
+        isProd: true,
+      }),
+    ).toBe("https://roadsense.pages.dev");
+
+    expect(
+      resolveAppOrigin({
+        windowOrigin: "",
+        windowProtocol: "",
+        configuredSiteUrl: "",
+        isProd: false,
+      }),
+    ).toBe("http://localhost:5173");
+
+    const { unmount } = renderWithProviders(<LoginPage />, {
+      route: "/login",
+      authValue: {
+        status: "error",
+        errorKey: "auth.errors.configMissing",
+        isGoogleOAuthAvailable: false,
+        isGoogleOAuthChecking: false,
+      },
+    });
+
+    expect(
+      screen.getByText("Authentication service configuration is missing in this environment."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Google Sign-In is not configured on the authentication provider yet."),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+    unmount();
   });
 });
