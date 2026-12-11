@@ -9,7 +9,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent } from "@/components/ui/Card";
 import type { AnalyticsOverviewMetrics } from "@/features/analytics/types";
 import { formatResolutionDuration } from "@/features/analytics/utils/formatters";
 import { cn } from "@/lib/cn";
@@ -121,29 +120,35 @@ export function AnalyticsMetricsGrid({ overview }: AnalyticsMetricsGridProps) {
         <p className="text-xs text-muted">{t("analytics.metrics.sectionSubtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((item) => {
+      <div className="grid grid-cols-1 divide-y divide-border border border-border bg-card sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
+        {items.map((item, index) => {
           const Icon = item.icon;
           return (
-            <Card key={item.id}>
-              <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold text-muted">{item.label}</span>
-                  <span
-                    className={cn(
-                      "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border",
-                      item.accentClass,
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-2xl font-bold tracking-tight text-foreground">{item.value}</p>
-                  <p className="text-xs leading-relaxed text-muted">{item.helper}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <div
+              key={item.id}
+              className={cn(
+                "flex h-full flex-col justify-between gap-3 p-4",
+                index >= 4 && "lg:border-t lg:border-border",
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs font-medium text-muted">{item.label}</span>
+                <span
+                  className={cn(
+                    "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border",
+                    item.accentClass,
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                  {item.value}
+                </p>
+                <p className="text-xs leading-relaxed text-muted">{item.helper}</p>
+              </div>
+            </div>
           );
         })}
       </div>

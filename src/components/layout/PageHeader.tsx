@@ -11,7 +11,7 @@ export interface PageHeaderProps {
 }
 
 export function PageHeader({
-  badge,
+  badge: _badge,
   title,
   description,
   meta,
@@ -20,19 +20,22 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div className={cn("flex flex-col items-start gap-3 border-b border-border pb-6", className)}>
-      {badge ? <div>{badge}</div> : null}
-      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-2.5">
-          <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+      <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-3xl lg:text-[2.125rem] lg:leading-[1.15]">
             {title}
           </h1>
           {description ? (
-            <p className="max-w-3xl text-base leading-relaxed text-muted">{description}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+              {description}
+            </p>
           ) : null}
         </div>
-        {actions ? <div className="shrink-0 pt-0.5">{actions}</div> : null}
+        {actions ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>
+        ) : null}
       </div>
-      {meta ? <div className="pt-1">{meta}</div> : null}
+      {meta ? <div className="w-full pt-1">{meta}</div> : null}
     </div>
   );
 }

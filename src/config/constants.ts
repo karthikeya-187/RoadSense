@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   theme: "roadsense.theme",
   language: "roadsense.language",
+  sidebarCollapsed: "roadsense.sidebar.collapsed",
   authReturnTo: "roadsense.auth.returnTo",
   authPendingEmail: "roadsense.auth.pendingEmail",
   offlineCategoriesCache: "roadsense.offline.categories.v1",

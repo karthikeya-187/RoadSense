@@ -6,7 +6,6 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { LEGAL_TERMS_VERSION } from "@/config/privacy";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -55,7 +54,6 @@ export function LegalOnboardingGate() {
   return (
     <PageContainer variant="reading">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("legal.onboarding.badge")} />}
         title={t("legal.onboarding.title")}
         description={t("legal.onboarding.description")}
       />

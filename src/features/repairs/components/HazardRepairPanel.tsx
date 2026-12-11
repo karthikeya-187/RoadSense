@@ -261,11 +261,11 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
   return (
     <section
       aria-label={t("repairs.panel.sectionTitle")}
-      className="flex flex-col gap-4 rounded-[6px] border border-border bg-surface p-3.5"
+      className="flex flex-col gap-4 rounded-[8px] border border-border bg-card p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Wrench className="h-4 w-4 text-primary" aria-hidden="true" />
+          <Wrench className="h-4 w-4 text-accent" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-foreground">
             {t("repairs.panel.sectionTitle")}
           </h2>
@@ -329,7 +329,7 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
           ) : null}
 
           {summary.activeClaimNotes ? (
-            <p className="rounded-[6px] border border-border bg-surface p-2 text-foreground">
+            <p className="rounded-[6px] border border-border bg-card p-2 text-foreground">
               {summary.activeClaimNotes}
             </p>
           ) : null}
@@ -372,26 +372,26 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
                 count: summary.requiredRepairConfirmations ?? 2,
               })}
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-[6px] border border-border bg-surface p-2">
+            <div className="grid grid-cols-2 divide-x divide-y divide-border border border-border bg-subtle/20 sm:grid-cols-4 sm:divide-y-0">
+              <div className="p-2.5">
                 <div className="text-muted">{t("repairs.outcomes.confirmed_repaired")}</div>
                 <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                   {summary.confirmedRepairedCount}
                 </div>
               </div>
-              <div className="rounded-[6px] border border-border bg-surface p-2">
+              <div className="p-2.5">
                 <div className="text-muted">{t("repairs.outcomes.incomplete_repair")}</div>
                 <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                   {summary.incompleteRepairCount}
                 </div>
               </div>
-              <div className="rounded-[6px] border border-border bg-surface p-2">
+              <div className="p-2.5">
                 <div className="text-muted">{t("repairs.outcomes.still_damaged")}</div>
                 <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                   {summary.stillDamagedCount}
                 </div>
               </div>
-              <div className="rounded-[6px] border border-border bg-surface p-2">
+              <div className="p-2.5">
                 <div className="text-muted">{t("repairs.outcomes.inconclusive")}</div>
                 <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                   {summary.inconclusiveCount}
@@ -401,14 +401,14 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
 
             <div className="flex flex-col gap-2.5 pt-1">
               {!isSignedIn ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-surface p-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-subtle/40 p-2.5">
                   <span className="text-muted">{t("repairs.verification.signInPrompt")}</span>
                   <Button asChild variant="outline" size="sm">
                     <Link to={ROUTE_PATHS.login}>{t("routes.login.label")}</Link>
                   </Button>
                 </div>
               ) : !summary.canVerifyRepair ? (
-                <p className="rounded-[6px] border border-border bg-surface p-2 text-muted">
+                <p className="rounded-[6px] border border-border bg-subtle/40 p-2.5 text-muted">
                   {t(`repairs.blockReasons.${summary.verifyBlockReason}`, {
                     defaultValue: t("repairs.blockReasons.no_open_repair_claim"),
                   })}
@@ -437,7 +437,7 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
                         setVerifyNoteDirty(true);
                       }}
                       placeholder={t("repairs.verification.notePlaceholder")}
-                      className="w-full rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      className="w-full rounded-[6px] border border-border-strong bg-card px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     />
                   </div>
 
@@ -588,7 +588,7 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
                   id={reopenReasonId}
                   value={reopenReason}
                   onChange={(e) => setReopenReason(e.target.value as ReopeningReasonCode)}
-                  className="rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
+                  className="rounded-[6px] border border-border-strong bg-card px-2.5 py-1.5 text-xs text-foreground"
                 >
                   <option value="recurring_damage">
                     {t("repairs.reopen.reasons.recurring_damage")}
@@ -612,7 +612,7 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
                   value={reopenNotes}
                   onChange={(e) => setReopenNotes(e.target.value)}
                   placeholder={t("repairs.reopen.notesPlaceholder")}
-                  className="rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted"
+                  className="rounded-[6px] border border-border-strong bg-card px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -652,28 +652,29 @@ export function HazardRepairPanel({ hazardId, onLifecycleChanged }: HazardRepair
       ) : null}
 
       {/* Sanitized Lifecycle History Timeline */}
-      <div className="flex flex-col gap-2 border-t border-border pt-3 text-xs">
+      <div className="flex flex-col gap-3 border-t border-border pt-4 text-xs">
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
-          <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <History className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           <span>{t("repairs.timeline.heading")}</span>
         </div>
 
         {events.length === 0 ? (
           <p className="text-muted">{t("repairs.timeline.empty")}</p>
         ) : (
-          <ol className="flex flex-col gap-2">
+          <ol className="relative ml-1.5 flex flex-col gap-4 border-l border-border pl-5">
             {events.map((ev) => (
-              <li
-                key={ev.eventId}
-                className="flex flex-col gap-1 rounded-[6px] border border-border bg-subtle/20 p-2.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium text-foreground">
+              <li key={ev.eventId} className="relative flex flex-col gap-1">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 -left-[25px] h-2 w-2 rounded-[2px] border border-border-strong bg-primary"
+                />
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-semibold text-foreground">
                     {t(`repairs.eventTypes.${ev.eventType}`, { defaultValue: ev.eventType })}
                   </span>
                   <span className="text-muted">{formatDateTime(ev.occurredAt, language)}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-muted">
+                <div className="flex flex-wrap items-center gap-2.5 text-muted">
                   <span>{t("repairs.panel.episodeBadge", { count: ev.lifecycleEpisode })}</span>
                   <span>{t("repairs.timeline.actorRole", { role: ev.actorRoleSnapshot })}</span>
                   {ev.newLifecycleStatus && ev.newLifecycleStatus !== "rejected" ? (

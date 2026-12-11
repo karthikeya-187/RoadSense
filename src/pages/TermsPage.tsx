@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { LegalDocumentMeta } from "@/features/privacy/components/LegalDocumentMeta";
 
 const TERMS_SECTION_KEYS = [
@@ -20,26 +18,20 @@ export function TermsPage() {
 
   return (
     <PageContainer variant="reading">
-      <PageHeader
-        badge={<StatusIndicator variant="info" label={t("legal.terms.badge")} />}
-        title={t("legal.terms.title")}
-        description={t("legal.terms.description")}
-      />
+      <PageHeader title={t("legal.terms.title")} description={t("legal.terms.description")} />
 
       <LegalDocumentMeta currentRoute="terms" />
 
-      <div className="flex flex-col gap-4">
+      <div className="divide-y divide-border border-y border-border">
         {TERMS_SECTION_KEYS.map((key) => (
-          <Card key={key}>
-            <CardHeader>
-              <CardTitle className="text-base">{t(`legal.terms.sections.${key}.title`)}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm leading-relaxed text-muted">
-                {t(`legal.terms.sections.${key}.body`)}
-              </p>
-            </CardContent>
-          </Card>
+          <section key={key} className="py-5">
+            <h2 className="text-base font-semibold text-foreground">
+              {t(`legal.terms.sections.${key}.title`)}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {t(`legal.terms.sections.${key}.body`)}
+            </p>
+          </section>
         ))}
       </div>
     </PageContainer>

@@ -5,10 +5,8 @@ import { Link } from "react-router";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { ROUTE_PATHS } from "@/config/routes";
 import { AnalyticsChartsSection } from "@/features/analytics/components/AnalyticsChartsSection";
 import { AnalyticsFiltersBar } from "@/features/analytics/components/AnalyticsFiltersBar";
@@ -86,7 +84,6 @@ export function AnalyticsPage() {
   return (
     <PageContainer variant="wide">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("analytics.headerBadge")} />}
         title={t("analytics.title")}
         description={t("analytics.description")}
         actions={
@@ -110,9 +107,9 @@ export function AnalyticsPage() {
         }
       />
 
-      <div className="flex items-start gap-2.5 rounded-[6px] border border-info-border bg-info-bg/60 p-3.5 text-xs text-muted">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <div className="flex flex-col gap-1">
+      <div className="flex items-start gap-2.5 border-b border-border pb-4 text-xs text-muted">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        <div className="flex flex-col gap-0.5">
           <p className="font-medium text-foreground">{t("analytics.disclaimers.title")}</p>
           <p>{t("analytics.disclaimers.body")}</p>
         </div>
@@ -127,11 +124,9 @@ export function AnalyticsPage() {
       />
 
       {status === "loading" && !dashboard ? (
-        <Card>
-          <CardContent className="py-10">
-            <LoadingIndicator label={t("analytics.loading")} />
-          </CardContent>
-        </Card>
+        <div className="py-10">
+          <LoadingIndicator label={t("analytics.loading")} />
+        </div>
       ) : status === "error" ? (
         <ErrorState
           title={
@@ -169,18 +164,20 @@ export function AnalyticsPage() {
             }}
           />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t("analytics.methodology.title")}</CardTitle>
-              <CardDescription>{t("analytics.methodology.description")}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 text-xs leading-relaxed text-muted">
+          <section className="flex flex-col gap-3 border-t border-border pt-6">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">
+                {t("analytics.methodology.title")}
+              </h2>
+              <p className="mt-1 text-xs text-muted">{t("analytics.methodology.description")}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 text-xs leading-relaxed text-muted md:grid-cols-2">
               <p>{t("analytics.methodology.deduplicationNote")}</p>
               <p>{t("analytics.methodology.resolutionNote")}</p>
               <p>{t("analytics.methodology.recurrenceNote")}</p>
               <p>{t("map.notices.absenceNotSafe")}</p>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </>
       ) : null}
     </PageContainer>

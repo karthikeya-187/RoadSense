@@ -17,7 +17,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { ROUTE_PATHS } from "@/config/routes";
 import { HazardStatusBadge } from "@/features/map/components/HazardStatusBadge";
 import { useBrowserGeolocation } from "@/features/map/hooks/useBrowserGeolocation";
@@ -249,12 +248,6 @@ export function RepairHazardPage() {
     return (
       <PageContainer variant="reading">
         <PageHeader
-          badge={
-            <StatusIndicator
-              variant="pending_verification"
-              label={t("repairs.submit.submittedBadge")}
-            />
-          }
           title={t("repairs.submit.successTitle")}
           description={t("repairs.submit.successDescription")}
         />
@@ -289,7 +282,6 @@ export function RepairHazardPage() {
   return (
     <PageContainer variant="reading">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("repairs.submit.badge")} />}
         title={t("repairs.submit.title")}
         description={t("repairs.submit.description", { category: categoryLabel })}
         actions={
@@ -432,7 +424,7 @@ export function RepairHazardPage() {
                   value={claimNotes}
                   onChange={(e) => setClaimNotes(e.target.value)}
                   placeholder={t("repairs.submit.notesPlaceholder")}
-                  className="w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-xs text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="w-full rounded-[6px] border border-border-strong bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted"
                 />
               </div>
 

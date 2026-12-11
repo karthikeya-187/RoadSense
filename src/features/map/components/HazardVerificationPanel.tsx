@@ -232,7 +232,7 @@ export function HazardVerificationPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+          <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
           <span>{t("map.verification.sectionTitle")}</span>
         </h3>
         <span className="font-semibold text-foreground tabular-nums">
@@ -249,7 +249,7 @@ export function HazardVerificationPanel({
         aria-valuemin={0}
         aria-valuemax={requiredConfirmations}
         aria-valuenow={Math.min(confirmationsCount, requiredConfirmations)}
-        className="h-2 w-full overflow-hidden rounded-[4px] border border-border bg-card"
+        className="h-2 w-full overflow-hidden rounded-[4px] border border-border bg-subtle"
       >
         <div
           className="h-full bg-primary transition-[width] duration-200"
@@ -257,20 +257,20 @@ export function HazardVerificationPanel({
         />
       </div>
 
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="rounded-[6px] border border-border bg-card p-2">
+      <dl className="grid grid-cols-3 divide-x divide-border border-y border-border">
+        <div className="py-2 pr-2">
           <dt className="text-muted">{t("map.verification.stillExistsLabel")}</dt>
           <dd className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
             {summary.stillExistsCount}
           </dd>
         </div>
-        <div className="rounded-[6px] border border-border bg-card p-2">
+        <div className="px-2 py-2">
           <dt className="text-muted">{t("map.verification.incorrectInfoLabel")}</dt>
           <dd className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
             {summary.incorrectInfoCount}
           </dd>
         </div>
-        <div className="rounded-[6px] border border-border bg-card p-2">
+        <div className="py-2 pl-2">
           <dt className="text-muted">{t("map.verification.trustedCountLabel")}</dt>
           <dd className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
             {t("map.verification.progressLabel", {

@@ -357,14 +357,14 @@ export function HotspotMapCanvas({
         className="h-[320px] w-full sm:h-[360px]"
       />
       {!styleLoaded && !tileError ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
           <LoadingIndicator label={t("map.loading.tiles")} />
         </div>
       ) : null}
       {tileError ? (
         <div
           role="alert"
-          className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text shadow-sm"
+          className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text"
         >
           <span>{t("map.errors.tilesUnavailable")}</span>
           <Button

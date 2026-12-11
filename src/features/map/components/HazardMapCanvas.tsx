@@ -579,22 +579,22 @@ export function HazardMapCanvas({
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-[6px] border border-border bg-subtle/40">
+    <div className="relative w-full overflow-hidden rounded-[8px] border border-border bg-subtle/40">
       <div
         ref={containerRef}
         role="region"
         aria-label={t("map.canvas.ariaLabel")}
-        className="h-[52vh] min-h-[340px] w-full sm:h-[480px] lg:h-[560px]"
+        className="h-[56vh] min-h-[360px] w-full sm:h-[520px] lg:h-[640px]"
       />
 
       {!styleLoaded && !tileOrStyleError ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
           <LoadingIndicator label={t("map.loading.tiles")} />
         </div>
       ) : null}
 
       {isFetchingHazards && styleLoaded ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
           <LoadingIndicator label={t("map.loading.hazards")} />
         </div>
       ) : null}
@@ -602,7 +602,7 @@ export function HazardMapCanvas({
       {tileOrStyleError ? (
         <div
           role="alert"
-          className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text shadow-sm"
+          className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text"
         >
           <span className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />

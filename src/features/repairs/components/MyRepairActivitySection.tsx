@@ -115,7 +115,7 @@ export function MyRepairActivitySection() {
     >
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <Wrench className="h-4 w-4 text-primary" aria-hidden="true" />
+          <Wrench className="h-4 w-4 text-accent" aria-hidden="true" />
           <span>{t("repairs.myActivity.sectionTitle")}</span>
         </h2>
         <p className="text-xs text-muted">{t("repairs.myActivity.sectionDescription")}</p>
@@ -136,15 +136,11 @@ export function MyRepairActivitySection() {
       ) : status === "error" ? (
         <p className="text-xs text-muted">{t("repairs.myActivity.loadError")}</p>
       ) : claims.length === 0 && requests.length === 0 ? (
-        <Card>
-          <CardContent className="py-6">
-            <EmptyState
-              icon={<Wrench className="h-5 w-5" aria-hidden="true" />}
-              title={t("repairs.myActivity.emptyTitle")}
-              description={t("repairs.myActivity.emptyDescription")}
-            />
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<Wrench className="h-5 w-5" aria-hidden="true" />}
+          title={t("repairs.myActivity.emptyTitle")}
+          description={t("repairs.myActivity.emptyDescription")}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {claims.length > 0 ? (

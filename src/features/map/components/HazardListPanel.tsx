@@ -80,7 +80,7 @@ export function HazardListPanel({
             }
           />
         ) : (
-          <ul className="flex max-h-[340px] flex-col gap-2 overflow-y-auto pr-1">
+          <ul className="max-h-[340px] divide-y divide-border overflow-y-auto border-y border-border">
             {hazards.map((hazard) => {
               const matchedCategory = categories.find((c) => c.id === hazard.categoryId);
               const categoryLabel = matchedCategory
@@ -99,10 +99,10 @@ export function HazardListPanel({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => onSelectHazard(hazard)}
-                    className={`flex w-full cursor-pointer flex-col gap-2 rounded-[6px] border p-3 text-left transition-colors ${
+                    className={`flex w-full cursor-pointer flex-col gap-2 border-l-2 px-3 py-3 text-left transition-colors ${
                       isSelected
-                        ? "border-primary bg-subtle"
-                        : "border-border bg-card hover:bg-subtle/60"
+                        ? "border-l-primary bg-subtle"
+                        : "border-l-transparent bg-transparent hover:bg-subtle/60"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -111,7 +111,7 @@ export function HazardListPanel({
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                       <span className="inline-flex items-center gap-1 font-mono">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                         <span>{formatCoordinates(hazard.latitude, hazard.longitude)}</span>
                       </span>
                       <span>

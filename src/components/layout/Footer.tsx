@@ -6,8 +6,8 @@ export function Footer() {
   const { t } = useTranslation("common");
 
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-3 px-4 py-5 text-xs text-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <footer className="border-t border-border bg-page">
+      <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-4 px-4 py-6 text-xs text-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-1">
           <p className="font-medium text-foreground">{t("footer.summary")}</p>
           <p>{t("footer.statusNote")}</p>

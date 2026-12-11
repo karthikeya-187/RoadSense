@@ -202,10 +202,9 @@ export function AccountPage() {
   return (
     <PageContainer className="flex flex-col gap-6">
       <PageHeader
-        badge={t("auth.account.badge")}
         title={t("auth.account.pageTitle")}
         description={t("auth.account.pageDescription")}
-        meta={
+        actions={
           <Button
             type="button"
             variant="outline"
@@ -482,7 +481,7 @@ export function AccountPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               <div className="flex flex-col gap-1 border-b border-border pb-3">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("auth.account.emailLabel")}
                 </span>
                 <span className="font-medium break-all text-foreground">
@@ -491,7 +490,7 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-1.5 border-b border-border pb-3">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("auth.account.verificationLabel")}
                 </span>
                 <div>
@@ -507,7 +506,7 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-1.5 border-b border-border pb-3">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("auth.account.roleLabel")}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -529,7 +528,7 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("auth.account.createdLabel")}
                 </span>
                 <span className="text-foreground">{createdAtDisplay}</span>
@@ -537,9 +536,11 @@ export function AccountPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t("auth.account.privacyRightsTitle")}</CardTitle>
+          <Card className="border-hazard-border">
+            <CardHeader className="border-hazard-border/60">
+              <CardTitle className="text-base text-hazard-text">
+                {t("auth.account.privacyRightsTitle")}
+              </CardTitle>
               <CardDescription>{t("legal.account.deletionCardDescription")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted">
@@ -660,7 +661,7 @@ export function AccountPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-3.5 text-sm">
               <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("offline.account.connectionLabel")}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
@@ -674,7 +675,7 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-2 border-b border-border pb-3">
-                <span className="text-xs font-medium text-muted uppercase">
+                <span className="text-xs font-medium text-muted">
                   {t("offline.account.savedDraftsLabel")}
                 </span>
                 <span className="text-foreground tabular-nums">
@@ -703,9 +704,7 @@ export function AccountPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-muted uppercase">
-                  {t("pwa.installTitle")}
-                </span>
+                <span className="text-xs font-medium text-muted">{t("pwa.installTitle")}</span>
                 {isStandalonePwa ? (
                   <StatusIndicator variant="verified_repair" label={t("pwa.installedBadge")} />
                 ) : canInstallApp ? (

@@ -250,21 +250,21 @@ export function MyReportDetailPage() {
   return (
     <PageContainer variant="reading">
       <PageHeader
-        badge={
-          <StatusIndicator
-            variant={getModerationBadgeVariant(report.moderationState)}
-            label={t(`myReports.moderationStates.${report.moderationState}`)}
-          />
-        }
         title={isTelugu ? report.categoryNameTe : report.categoryNameEn}
         description={t("myReports.submittedAtLabel", { date: submittedFormatted })}
         actions={
-          <Button asChild variant="outline" size="sm">
-            <Link to={ROUTE_PATHS.myReports}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{t("myReports.actions.backToList")}</span>
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <StatusIndicator
+              variant={getModerationBadgeVariant(report.moderationState)}
+              label={t(`myReports.moderationStates.${report.moderationState}`)}
+            />
+            <Button asChild variant="outline" size="sm">
+              <Link to={ROUTE_PATHS.myReports}>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>{t("myReports.actions.backToList")}</span>
+              </Link>
+            </Button>
+          </div>
         }
       />
 

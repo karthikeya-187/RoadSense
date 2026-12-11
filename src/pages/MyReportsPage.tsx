@@ -17,7 +17,6 @@ import { useConnectivity } from "@/features/offline/hooks/useConnectivity";
 import { MyRepairActivitySection } from "@/features/repairs/components/MyRepairActivitySection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
@@ -238,7 +237,6 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
   return (
     <PageContainer variant="standard">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("myReports.header.badge")} />}
         title={t("myReports.header.title")}
         description={t("myReports.header.description")}
         actions={
@@ -283,20 +281,16 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
           onRetry={loadReports}
         />
       ) : reports.length === 0 ? (
-        <Card>
-          <CardContent className="py-8">
-            <EmptyState
-              icon={<FileText className="h-5 w-5" aria-hidden="true" />}
-              title={t("myReports.empty.title")}
-              description={t("myReports.empty.description")}
-              action={
-                <Button asChild variant="primary" size="sm">
-                  <Link to={ROUTE_PATHS.report}>{t("myReports.actions.reportHazard")}</Link>
-                </Button>
-              }
-            />
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<FileText className="h-5 w-5" aria-hidden="true" />}
+          title={t("myReports.empty.title")}
+          description={t("myReports.empty.description")}
+          action={
+            <Button asChild variant="primary" size="sm">
+              <Link to={ROUTE_PATHS.report}>{t("myReports.actions.reportHazard")}</Link>
+            </Button>
+          }
+        />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between text-xs text-muted">
@@ -304,7 +298,7 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
             <span>{t("myReports.pageIndicator", { current: page + 1, total: totalPages })}</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul className="divide-y divide-border border-y border-border">
             {reports.map((report) => {
               const previewUrl = signedPreviewUrls[report.reportId];
               const isPreviewLoading = Boolean(loadingPreviewIds[report.reportId]);
@@ -315,70 +309,50 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
               }).format(new Date(report.submittedAt));
 
               return (
-                <Card key={report.reportId}>
-                  <CardHeader>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <CardTitle className="text-base">
-                        {isTelugu ? report.categoryNameTe : report.categoryNameEn}
-                      </CardTitle>
-                      <StatusIndicator
-                        variant={getModerationBadgeVariant(report.moderationState)}
-                        label={t(`myReports.moderationStates.${report.moderationState}`)}
-                      />
-                    </div>
-                    <CardDescription>
-                      {t("myReports.submittedAtLabel", { date: formattedDate })}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="flex flex-col gap-3 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusIndicator
-                        variant={getEvidenceAssessmentBadgeVariant(report.evidenceAssessmentStatus)}
-                        label={t(`myReports.assessmentStates.${report.evidenceAssessmentStatus}`)}
-                      />
-                      <StatusIndicator
-                        variant={getMatchingBadgeVariant(report.matchingStatus)}
-                        label={t(`myReports.matchingStates.${report.matchingStatus}`)}
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
-                      <span>{t(`report.location.sources.${report.locationSource}`)}</span>
-                      <span className="font-mono text-foreground tabular-nums">
-                        {formatCoordinates(report.reportedLatitude, report.reportedLongitude)}
-                      </span>
-                    </div>
-
-                    {report.landmarkNote ? (
-                      <p className="text-foreground">
-                        <span className="text-muted">{t("myReports.landmarkPrefix")}: </span>
-                        {report.landmarkNote}
-                      </p>
-                    ) : null}
-
-                    {report.description ? (
-                      <p className="line-clamp-2 text-muted">{report.description}</p>
-                    ) : null}
-
-                    {previewUrl ? (
-                      <div className="overflow-hidden rounded-[6px] border border-border bg-subtle/40">
-                        <img
-                          src={previewUrl}
-                          alt={t("myReports.photoAlt")}
-                          className="h-40 w-full object-cover"
+                <li key={report.reportId} className="flex flex-col gap-4 py-5 text-xs">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-base font-semibold text-foreground">
+                          {isTelugu ? report.categoryNameTe : report.categoryNameEn}
+                        </h2>
+                        <StatusIndicator
+                          variant={getModerationBadgeVariant(report.moderationState)}
+                          label={t(`myReports.moderationStates.${report.moderationState}`)}
+                        />
+                        <StatusIndicator
+                          variant={getEvidenceAssessmentBadgeVariant(
+                            report.evidenceAssessmentStatus,
+                          )}
+                          label={t(`myReports.assessmentStates.${report.evidenceAssessmentStatus}`)}
+                        />
+                        <StatusIndicator
+                          variant={getMatchingBadgeVariant(report.matchingStatus)}
+                          label={t(`myReports.matchingStates.${report.matchingStatus}`)}
                         />
                       </div>
-                    ) : null}
 
-                    {hasPreviewError ? (
-                      <div className="flex items-center gap-1.5 text-pending-text">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t("myReports.errors.previewUnavailable")}</span>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
+                        <span>{t("myReports.submittedAtLabel", { date: formattedDate })}</span>
+                        <span>{t(`report.location.sources.${report.locationSource}`)}</span>
+                        <span className="font-mono text-foreground tabular-nums">
+                          {formatCoordinates(report.reportedLatitude, report.reportedLongitude)}
+                        </span>
                       </div>
-                    ) : null}
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                      {report.landmarkNote ? (
+                        <p className="text-foreground">
+                          <span className="text-muted">{t("myReports.landmarkPrefix")}: </span>
+                          {report.landmarkNote}
+                        </p>
+                      ) : null}
+
+                      {report.description ? (
+                        <p className="line-clamp-2 max-w-3xl text-muted">{report.description}</p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
                       {!previewUrl && report.storageBucket && report.storageObjectPath ? (
                         <Button
                           type="button"
@@ -396,16 +370,7 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
                               : t("myReports.actions.loadPreview")}
                           </span>
                         </Button>
-                      ) : report.linkedPublicHazardId ? (
-                        <Link
-                          to={`/hazards/${report.linkedPublicHazardId}`}
-                          className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
-                        >
-                          {t("myReports.linkedToPublicHazard")}
-                        </Link>
-                      ) : (
-                        <span className="text-muted">{t("myReports.privateQueueOnly")}</span>
-                      )}
+                      ) : null}
 
                       <Button asChild variant="secondary" size="sm">
                         <Link to={`${ROUTE_PATHS.myReports}/${report.reportId}`}>
@@ -414,14 +379,44 @@ export function MyReportsPage({ devEmptyOverride = false }: MyReportsPageProps =
                         </Link>
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+
+                  {previewUrl ? (
+                    <div className="max-w-md overflow-hidden rounded-[8px] border border-border bg-subtle/40">
+                      <img
+                        src={previewUrl}
+                        alt={t("myReports.photoAlt")}
+                        className="h-44 w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+
+                  {hasPreviewError ? (
+                    <div className="flex items-center gap-1.5 text-pending-text">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t("myReports.errors.previewUnavailable")}</span>
+                    </div>
+                  ) : null}
+
+                  <div>
+                    {report.linkedPublicHazardId ? (
+                      <Link
+                        to={`/hazards/${report.linkedPublicHazardId}`}
+                        className="font-medium text-accent underline underline-offset-4 hover:opacity-80"
+                      >
+                        {t("myReports.linkedToPublicHazard")}
+                      </Link>
+                    ) : (
+                      <span className="text-muted">{t("myReports.privateQueueOnly")}</span>
+                    )}
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
           {totalPages > 1 ? (
-            <div className="flex items-center justify-between border-t border-border pt-4">
+            <div className="flex items-center justify-between pt-2">
               <Button
                 type="button"
                 variant="outline"

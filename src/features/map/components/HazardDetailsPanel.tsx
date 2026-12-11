@@ -86,10 +86,10 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
           </div>
         ) : null}
 
-        <dl className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+        <dl className="grid grid-cols-1 divide-y divide-border border-y border-border text-xs sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="py-2.5 sm:pr-3">
             <dt className="flex items-center gap-1.5 font-medium text-muted">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>{t("map.details.coordinatesLabel")}</span>
             </dt>
             <dd className="mt-1 font-mono text-foreground">
@@ -98,18 +98,18 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
           </div>
 
           {accuracyDisplay ? (
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+            <div className="py-2.5 sm:pl-3">
               <dt className="flex items-center gap-1.5 font-medium text-muted">
-                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                <Navigation className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>{t("map.details.accuracyLabel")}</span>
               </dt>
               <dd className="mt-1 text-foreground">{accuracyDisplay}</dd>
             </div>
           ) : null}
 
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+          <div className="py-2.5 sm:border-t sm:border-border sm:pr-3">
             <dt className="flex items-center gap-1.5 font-medium text-muted">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>{t("map.details.firstObservedLabel")}</span>
             </dt>
             <dd className="mt-1 text-foreground">
@@ -117,9 +117,9 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
             </dd>
           </div>
 
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+          <div className="py-2.5 sm:border-t sm:border-border sm:pl-3">
             <dt className="flex items-center gap-1.5 font-medium text-muted">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>{t("map.details.lastObservedLabel")}</span>
             </dt>
             <dd className="mt-1 text-foreground">
@@ -128,15 +128,15 @@ export function HazardDetailsPanel({ hazard, categories }: HazardDetailsPanelPro
           </div>
 
           {severityDisplay ? (
-            <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5">
+            <div className="py-2.5 sm:col-span-2 sm:border-t sm:border-border sm:border-r-0">
               <dt className="font-medium text-muted">{t("map.details.severityLabel")}</dt>
               <dd className="mt-1 text-foreground">{severityDisplay}</dd>
             </div>
           ) : null}
 
-          <div className="rounded-[6px] border border-border bg-subtle/30 p-2.5 sm:col-span-2">
+          <div className="py-2.5 sm:col-span-2 sm:border-t sm:border-border sm:border-r-0">
             <dt className="font-medium text-muted">{t("map.details.confirmationsLabel")}</dt>
-            <dd className="mt-1 text-foreground">
+            <dd className="mt-1 font-medium text-foreground">
               {t("map.details.confirmationsSummary", {
                 confirmations: hazard.independentConfirmationCount,
                 reports: hazard.reportCount,

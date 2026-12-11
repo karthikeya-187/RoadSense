@@ -12,22 +12,22 @@
 
 :root {
   color-scheme: light;
-  --rs-bg-page: #f8fafc;
+  --rs-bg-page: #fafafa;
   --rs-bg-card: #ffffff;
-  --rs-bg-subtle: #f1f5f9;
-  --rs-text-primary: #0f172a;
-  --rs-text-secondary: #475569;
-  --rs-border: #e2e8f0;
-  --rs-border-strong: #cbd5e1;
+  --rs-bg-subtle: #f4f4f5;
+  --rs-text-primary: #09090b;
+  --rs-text-secondary: #52525b;
+  --rs-border: #e4e4e7;
+  --rs-border-strong: #d4d4d8;
 
-  --rs-brand-primary: #142e4c;
-  --rs-brand-primary-hover: #0f233b;
-  --rs-brand-primary-foreground: #ffffff;
+  --rs-brand-primary: #ff681f;
+  --rs-brand-primary-hover: #ff7a38;
+  --rs-brand-primary-foreground: #0b0b0f;
   --rs-destructive-bg: #dc2626;
   --rs-destructive-hover: #b91c1c;
   --rs-destructive-foreground: #ffffff;
-  --rs-interactive-accent: #142e4c;
-  --rs-focus-ring: #142e4c;
+  --rs-interactive-accent: #b83d08;
+  --rs-focus-ring: #c2410c;
 
   --rs-status-hazard-accent: #dc2626;
   --rs-status-hazard-text: #b91c1c;
@@ -44,30 +44,30 @@
   --rs-status-verified-bg: #f0fdf4;
   --rs-status-verified-border: #bbf7d0;
 
-  --rs-status-info-accent: #142e4c;
-  --rs-status-info-text: #142e4c;
-  --rs-status-info-bg: #eff6ff;
-  --rs-status-info-border: #bfdbfe;
+  --rs-status-info-accent: #52525b;
+  --rs-status-info-text: #18181b;
+  --rs-status-info-bg: #f4f4f5;
+  --rs-status-info-border: #e4e4e7;
 }
 
 .dark {
   color-scheme: dark;
   --rs-bg-page: #0b0b0f;
-  --rs-bg-card: #121218;
-  --rs-bg-subtle: #18181f;
+  --rs-bg-card: #151519;
+  --rs-bg-subtle: #1c1c22;
   --rs-text-primary: #f2efe8;
   --rs-text-secondary: #a1a1aa;
   --rs-border: #26262e;
-  --rs-border-strong: #3a3a45;
+  --rs-border-strong: #383844;
 
-  --rs-brand-primary: #f2efe8;
-  --rs-brand-primary-hover: #ffffff;
+  --rs-brand-primary: #ff681f;
+  --rs-brand-primary-hover: #ff7a38;
   --rs-brand-primary-foreground: #0b0b0f;
   --rs-destructive-bg: #b91c1c;
   --rs-destructive-hover: #dc2626;
   --rs-destructive-foreground: #ffffff;
-  --rs-interactive-accent: #e4e4e7;
-  --rs-focus-ring: #f2efe8;
+  --rs-interactive-accent: #ff8547;
+  --rs-focus-ring: #ff681f;
 
   --rs-status-hazard-accent: #f87171;
   --rs-status-hazard-text: #fca5a5;
@@ -84,10 +84,10 @@
   --rs-status-verified-bg: #0d2618;
   --rs-status-verified-border: #14532d;
 
-  --rs-status-info-accent: #e4e4e7;
+  --rs-status-info-accent: #a1a1aa;
   --rs-status-info-text: #f2efe8;
-  --rs-status-info-bg: #18181f;
-  --rs-status-info-border: #32323d;
+  --rs-status-info-bg: #1c1c22;
+  --rs-status-info-border: #2c2c36;
 }
 
 @theme inline {

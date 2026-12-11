@@ -2,8 +2,6 @@ import { ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { LegalDocumentMeta } from "@/features/privacy/components/LegalDocumentMeta";
 import { PrivacyReportForm } from "@/features/privacy/components/PrivacyReportForm";
 
@@ -22,7 +20,6 @@ export function CommunityGuidelinesPage() {
   return (
     <PageContainer variant="reading">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("legal.guidelines.badge")} />}
         title={t("legal.guidelines.title")}
         description={t("legal.guidelines.description")}
       />
@@ -37,20 +34,16 @@ export function CommunityGuidelinesPage() {
 
       <LegalDocumentMeta currentRoute="communityGuidelines" />
 
-      <div className="flex flex-col gap-4">
+      <div className="divide-y divide-border border-y border-border">
         {GUIDELINE_SECTION_KEYS.map((key) => (
-          <Card key={key}>
-            <CardHeader>
-              <CardTitle className="text-base">
-                {t(`legal.guidelines.sections.${key}.title`)}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm leading-relaxed text-muted">
-                {t(`legal.guidelines.sections.${key}.body`)}
-              </p>
-            </CardContent>
-          </Card>
+          <section key={key} className="py-5">
+            <h2 className="text-base font-semibold text-foreground">
+              {t(`legal.guidelines.sections.${key}.title`)}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {t(`legal.guidelines.sections.${key}.body`)}
+            </p>
+          </section>
         ))}
       </div>
 

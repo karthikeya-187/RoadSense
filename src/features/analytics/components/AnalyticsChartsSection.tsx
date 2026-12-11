@@ -13,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type {
   AnalyticsCategoryBreakdownRow,
@@ -50,7 +49,7 @@ function AnalyticsChartTooltip({ active, label, payload }: ChartTooltipProps) {
   }
 
   return (
-    <div className="rounded-[6px] border border-border bg-card px-3 py-2 text-xs text-foreground shadow-sm">
+    <div className="rounded-[6px] border border-border-strong bg-card px-3 py-2 text-xs text-foreground">
       {label !== undefined && label !== "" ? (
         <p className="mb-1.5 font-semibold text-foreground">{String(label)}</p>
       ) : null}
@@ -59,7 +58,7 @@ function AnalyticsChartTooltip({ active, label, payload }: ChartTooltipProps) {
           <li key={`${String(entry.name)}-${idx}`} className="flex items-center gap-2">
             <span
               className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]"
-              style={{ backgroundColor: entry.color ?? "#142E4C" }}
+              style={{ backgroundColor: entry.color ?? "#FF681F" }}
               aria-hidden="true"
             />
             <span className="text-muted">{String(entry.name ?? "")}:</span>
@@ -82,15 +81,15 @@ export function AnalyticsChartsSection({
   const language = i18n.resolvedLanguage ?? "en";
 
   const palette = {
-    grid: isDark ? "#263548" : "#E2E8F0",
-    axis: isDark ? "#94A3B8" : "#475569",
-    primary: isDark ? "#93B4DE" : "#142E4C",
+    grid: isDark ? "#26262E" : "#E4E4E7",
+    axis: isDark ? "#A1A1AA" : "#52525B",
+    primary: isDark ? "#FF681F" : "#E0520F",
     hazard: isDark ? "#F87171" : "#DC2626",
     reopened: isDark ? "#FCA5A5" : "#B91C1C",
     pending: isDark ? "#FBBF24" : "#D97706",
-    info: isDark ? "#60A5FA" : "#2563EB",
+    info: isDark ? "#F2EFE8" : "#18181B",
     verified: isDark ? "#4ADE80" : "#15803D",
-    slate: isDark ? "#94A3B8" : "#64748B",
+    slate: isDark ? "#71717A" : "#71717A",
   };
 
   const hasPublishedHazards = overview.totalPublishedHazards > 0;
@@ -174,19 +173,19 @@ export function AnalyticsChartsSection({
         <p className="text-xs text-muted">{t("analytics.charts.sectionSubtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
         {/* 1. Hazard category distribution */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
+        <section className="flex flex-col gap-4 border-t border-border pt-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <BarChart3 className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{t("analytics.charts.categoryDistribution.title")}</span>
-            </CardTitle>
-            <CardDescription>
+            </h3>
+            <p className="mt-1 text-xs text-muted">
               {t("analytics.charts.categoryDistribution.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
+          </div>
+          <div>
             {hasPublishedHazards ? (
               <div className="h-[270px] w-full">
                 <ResponsiveContainer
@@ -235,19 +234,21 @@ export function AnalyticsChartsSection({
                 description={t("analytics.emptyStates.filteredDescription")}
               />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* 2. Reporting trends over time */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
+        <section className="flex flex-col gap-4 border-t border-border pt-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{t("analytics.charts.reportingTrends.title")}</span>
-            </CardTitle>
-            <CardDescription>{t("analytics.charts.reportingTrends.description")}</CardDescription>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <p className="mt-1 text-xs text-muted">
+              {t("analytics.charts.reportingTrends.description")}
+            </p>
+          </div>
+          <div>
             {hasReportingTrends ? (
               <div className="h-[270px] w-full">
                 <ResponsiveContainer
@@ -293,19 +294,21 @@ export function AnalyticsChartsSection({
                 description={t("analytics.emptyStates.filteredDescription")}
               />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* 3. Active vs resolved hazards */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
+        <section className="flex flex-col gap-4 border-t border-border pt-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <Layers className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{t("analytics.charts.activeVsResolved.title")}</span>
-            </CardTitle>
-            <CardDescription>{t("analytics.charts.activeVsResolved.description")}</CardDescription>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <p className="mt-1 text-xs text-muted">
+              {t("analytics.charts.activeVsResolved.description")}
+            </p>
+          </div>
+          <div>
             {hasPublishedHazards ? (
               <div className="h-[270px] w-full">
                 <ResponsiveContainer
@@ -342,19 +345,21 @@ export function AnalyticsChartsSection({
                 description={t("analytics.emptyStates.filteredDescription")}
               />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* 4. Repair resolution trends */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Wrench className="h-4 w-4 text-primary" aria-hidden="true" />
+        <section className="flex flex-col gap-4 border-t border-border pt-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <Wrench className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{t("analytics.charts.repairTrends.title")}</span>
-            </CardTitle>
-            <CardDescription>{t("analytics.charts.repairTrends.description")}</CardDescription>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <p className="mt-1 text-xs text-muted">
+              {t("analytics.charts.repairTrends.description")}
+            </p>
+          </div>
+          <div>
             {hasRepairTrends ? (
               <div className="h-[270px] w-full">
                 <ResponsiveContainer
@@ -396,20 +401,22 @@ export function AnalyticsChartsSection({
                 description={t("analytics.emptyStates.repairTrendsDescription")}
               />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </div>
 
       {/* 5. Frequently recurring hazard categories */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+      <section className="flex flex-col gap-4 border-t border-border pt-5">
+        <div>
+          <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
             <Repeat className="h-4 w-4 text-hazard-text" aria-hidden="true" />
             <span>{t("analytics.charts.recurringCategories.title")}</span>
-          </CardTitle>
-          <CardDescription>{t("analytics.charts.recurringCategories.description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
+          </h3>
+          <p className="mt-1 text-xs text-muted">
+            {t("analytics.charts.recurringCategories.description")}
+          </p>
+        </div>
+        <div>
           {recurringCategoryChartData.length > 0 ? (
             <div className="h-[260px] w-full">
               <ResponsiveContainer
@@ -451,8 +458,8 @@ export function AnalyticsChartsSection({
               description={t("analytics.emptyStates.recurringCategoriesDescription")}
             />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </section>
   );
 }

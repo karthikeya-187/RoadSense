@@ -26,6 +26,8 @@
     "menuButton": "Menu",
     "openMenuAria": "Open navigation menu",
     "closeMenuAria": "Close navigation menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
     "mobileDrawerDescription": "Navigate available RoadSense pages and inspect upcoming platform modules.",
     "sections": {
       "available": "Platform",
@@ -153,6 +155,29 @@
     "pilotRegionLabel": "Coverage",
     "pilotRegionValue": "All of India (initial field testing began in Nellore, Andhra Pradesh)",
     "independentNotice": "Independent civic technology project (not an official government portal)",
+    "dashboard": {
+      "greetingNamed": "Welcome back, {{name}}",
+      "greetingDefault": "Citizen Overview",
+      "subtitle": "Submit road hazard photographs, follow community confirmations across India, and track repairs from initial report to community verification.",
+      "metrics": {
+        "submittedLabel": "Submitted reports",
+        "draftsLabel": "Offline drafts",
+        "accessLabel": "Reporting access",
+        "coverageLabel": "Coverage scope",
+        "viewAll": "Open My Reports",
+        "manageDrafts": "Manage drafts",
+        "accessOpen": "Contributor access active",
+        "accessRestricted": "Pre-launch contributor access",
+        "accessPendingCheck": "Pre-launch controls active",
+        "coverageDetail": "India boundary with English and Telugu"
+      },
+      "recentTitle": "Your recent report activity",
+      "recentEmptyTitle": "No reports submitted from this account yet",
+      "recentEmptyDescription": "Start by capturing a road hazard photograph or explore published community reports across India on the interactive hazard map.",
+      "noLandmark": "Location recorded without a street landmark note",
+      "viewRecord": "View report",
+      "viewPublicHazard": "Public hazard"
+    },
     "intro": {
       "noticeBadge": "Civic Problem Addressed",
       "problemStatement": "Road damage complaints are frequently scattered, duplicated for the same pothole, closed without verifiable evidence, or left untracked when temporary patches fail again. RoadSense is built to organize structured, location-linked road evidence and transparent repair verification."
@@ -258,8 +283,13 @@
         "body": "Bilingual English and Telugu navigation, Light/Dark themes, authentication, interactive India mapping, live road analytics, offline reporting drafts, privacy and legal pages, automated evidence checks, and community repair consensus workflows are implemented and verified ahead of public launch."
       }
     },
+    "media": {
+      "surfaceCaption": "Road surface defect evidence shows the surrounding carriageway and roadside context without capturing faces or vehicle plates.",
+      "signCaption": "Damaged or obscured signage records help community contributors confirm unresolved roadside hazards accurately."
+    },
     "actions": {
       "guide": "Read Reporting Guide",
+      "map": "Open Hazard Map",
       "home": "Return to Overview"
     }
   },
@@ -320,6 +350,9 @@
     "privacy": {
       "title": "Privacy Considerations When Taking Photographs",
       "body": "Frame photographs downward toward the road surface wherever feasible and avoid capturing recognizable pedestrian faces, vehicle number plates, or private residential interiors. Upload pipelines strip unnecessary personal EXIF metadata and keep all submitted photographs strictly private."
+    },
+    "media": {
+      "framingCaption": "Capture clear roadside framing in daylight from a safe shoulder or footpath showing both the road structure and fixed lane landmarks."
     },
     "actions": {
       "report": "Report a Hazard",
@@ -731,14 +764,24 @@
       "eligibleNotice": "Account active for pre-launch hazard submissions anywhere in India.",
       "quotaSummary": "Hourly limit: {{hourly}}/{{maxHourly}} | Daily limit: {{daily}}/{{maxDaily}}"
     },
+    "progress": {
+      "ariaLabel": "Report preparation status",
+      "category": "Category",
+      "photo": "Photograph evidence",
+      "location": "Location",
+      "details": "Condition details",
+      "review": "Review and submit"
+    },
     "sections": {
-      "photoTitle": "1. Photograph",
+      "categoryTitle": "Hazard category",
+      "categoryDescription": "Choose the category that best describes the observed road defect or missing signage.",
+      "photoTitle": "Photograph evidence",
       "photoDescription": "Capture or select one clear daylight image showing the road defect and stationary road context.",
-      "locationTitle": "2. Hazard Location",
+      "locationTitle": "Location",
       "locationDescription": "Place or adjust the marker at the hazard location in India.",
-      "infoTitle": "3. Hazard Information",
-      "infoDescription": "Select the hazard category and add helpful location landmarks or physical damage notes.",
-      "reviewTitle": "4. Review and Submit",
+      "detailsTitle": "Condition details",
+      "detailsDescription": "Add an optional nearby landmark and description so community verifiers can recognize the road stretch.",
+      "reviewTitle": "Review and submission",
       "reviewDescription": "Review the summary below before sending your report."
     },
     "photo": {

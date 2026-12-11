@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   BookmarkPlus,
   CheckCircle2,
+  Circle,
   FilePlus2,
   FileWarning,
   Info,
@@ -16,12 +17,10 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/Input";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { Select, type SelectOption } from "@/components/ui/Select";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { Textarea } from "@/components/ui/Textarea";
 import { ROUTE_PATHS } from "@/config/routes";
 import { fetchHazardCategories } from "@/features/map/services/mapService";
@@ -645,12 +644,8 @@ export function ReportHazardPage({
 
   if (loadError) {
     return (
-      <PageContainer variant="reading">
-        <PageHeader
-          badge={<StatusIndicator variant="info" label={t("report.header.badge")} />}
-          title={t("report.header.title")}
-          description={t("report.header.description")}
-        />
+      <PageContainer variant="standard">
+        <PageHeader title={t("report.header.title")} description={t("report.header.description")} />
         <ErrorState
           title={t("report.errors.loadTitle")}
           description={loadError}
@@ -663,10 +658,23 @@ export function ReportHazardPage({
     );
   }
 
+  const workflowReadiness = [
+    { label: t("report.progress.category"), ready: Boolean(categoryId) },
+    { label: t("report.progress.photo"), ready: Boolean(image) },
+    { label: t("report.progress.location"), ready: Boolean(location && isInsideCoverage) },
+    {
+      label: t("report.progress.details"),
+      ready: Boolean(landmarkNote.trim() || description.trim()),
+    },
+    {
+      label: t("report.progress.review"),
+      ready: Boolean(categoryId && image && location && isInsideCoverage),
+    },
+  ];
+
   return (
-    <PageContainer variant="reading">
+    <PageContainer variant="standard">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("report.header.badge")} />}
         title={t("report.header.title")}
         description={t("report.header.description")}
         actions={
@@ -796,59 +804,43 @@ export function ReportHazardPage({
         </div>
       ) : null}
 
+      <div
+        role="region"
+        aria-label={t("report.progress.ariaLabel")}
+        className="grid grid-cols-2 divide-y divide-border border-y border-border sm:grid-cols-5 sm:divide-x sm:divide-y-0"
+      >
+        {workflowReadiness.map((stage) => (
+          <div key={stage.label} className="flex items-center gap-2 py-2.5 sm:px-3 first:sm:pl-0">
+            {stage.ready ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-verified-text" aria-hidden="true" />
+            ) : (
+              <Circle className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            )}
+            <span
+              className={`text-xs font-medium ${stage.ready ? "text-foreground" : "text-muted"}`}
+            >
+              {stage.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
       <form
         noValidate
         onSubmit={(e) => {
           void handleSubmit(e);
         }}
-        className="flex flex-col gap-6"
+        className="flex flex-col divide-y divide-border"
       >
-        {/* Step 1: Photograph */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("report.sections.photoTitle")}</CardTitle>
-            <CardDescription>{t("report.sections.photoDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PhotoEvidenceInput
-              image={image}
-              maxAllowedBytes={maxImageBytes}
-              disabled={isSubmitting || !isFormUnlocked}
-              onImageChange={(nextImg) => {
-                invalidatePendingRecoveryDraft();
-                setImage(nextImg);
-                setValidationError(null);
-              }}
-            />
-          </CardContent>
-        </Card>
+        <section className="flex flex-col gap-4 pb-8">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-foreground">
+              {t("report.sections.categoryTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("report.sections.categoryDescription")}</p>
+          </div>
 
-        {/* Step 2: Location */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("report.sections.locationTitle")}</CardTitle>
-            <CardDescription>{t("report.sections.locationDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <HazardLocationPicker
-              value={location}
-              disabled={isSubmitting || !isFormUnlocked}
-              onChange={(nextLoc) => {
-                invalidatePendingRecoveryDraft();
-                setLocation(nextLoc);
-                setValidationError(null);
-              }}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Step 3: Hazard Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("report.sections.infoTitle")}</CardTitle>
-            <CardDescription>{t("report.sections.infoDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <div className="max-w-xl">
             <Select
               label={t("report.fields.categoryLabel")}
               value={categoryId}
@@ -861,22 +853,70 @@ export function ReportHazardPage({
                 setValidationError(null);
               }}
             />
+          </div>
 
-            {selectedCategory?.code === "suspected_missing_road_sign" ? (
-              <div className="flex items-start gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs leading-relaxed text-pending-text">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{t("report.fields.missingSignGuidance")}</span>
-              </div>
-            ) : null}
+          {selectedCategory?.code === "suspected_missing_road_sign" ? (
+            <div className="flex items-start gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs leading-relaxed text-pending-text">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t("report.fields.missingSignGuidance")}</span>
+            </div>
+          ) : null}
 
-            {selectedCategory?.requires_manual_verification &&
-            selectedCategory.code !== "suspected_missing_road_sign" ? (
-              <div className="flex items-start gap-2 rounded-[6px] border border-border bg-subtle/50 px-3 py-2 text-xs leading-relaxed text-muted">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span>{t("report.fields.manualReviewGuidance")}</span>
-              </div>
-            ) : null}
+          {selectedCategory?.requires_manual_verification &&
+          selectedCategory.code !== "suspected_missing_road_sign" ? (
+            <div className="flex items-start gap-2 rounded-[6px] border border-border bg-subtle/50 px-3 py-2 text-xs leading-relaxed text-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span>{t("report.fields.manualReviewGuidance")}</span>
+            </div>
+          ) : null}
+        </section>
 
+        <section className="flex flex-col gap-4 py-8">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-foreground">
+              {t("report.sections.photoTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("report.sections.photoDescription")}</p>
+          </div>
+          <PhotoEvidenceInput
+            image={image}
+            maxAllowedBytes={maxImageBytes}
+            disabled={isSubmitting || !isFormUnlocked}
+            onImageChange={(nextImg) => {
+              invalidatePendingRecoveryDraft();
+              setImage(nextImg);
+              setValidationError(null);
+            }}
+          />
+        </section>
+
+        <section className="flex flex-col gap-4 py-8">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-foreground">
+              {t("report.sections.locationTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("report.sections.locationDescription")}</p>
+          </div>
+          <HazardLocationPicker
+            value={location}
+            disabled={isSubmitting || !isFormUnlocked}
+            onChange={(nextLoc) => {
+              invalidatePendingRecoveryDraft();
+              setLocation(nextLoc);
+              setValidationError(null);
+            }}
+          />
+        </section>
+
+        <section className="flex flex-col gap-4 py-8">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-foreground">
+              {t("report.sections.detailsTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("report.sections.detailsDescription")}</p>
+          </div>
+
+          <div className="flex max-w-2xl flex-col gap-4">
             <Input
               label={t("report.fields.landmarkLabel")}
               hint={t("report.fields.landmarkHint")}
@@ -906,20 +946,22 @@ export function ReportHazardPage({
                 setDescription(e.target.value);
               }}
             />
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        {/* Step 4: Review and Submit */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("report.sections.reviewTitle")}</CardTitle>
-            <CardDescription>{t("report.sections.reviewDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <dl className="grid grid-cols-1 gap-2 rounded-[6px] border border-border bg-subtle/30 p-3 text-xs sm:grid-cols-2">
+        <section className="flex flex-col gap-4 pt-8">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold text-foreground">
+              {t("report.sections.reviewTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("report.sections.reviewDescription")}</p>
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-[8px] border border-border bg-card p-5">
+            <dl className="grid grid-cols-1 gap-3 border-b border-border pb-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <dt className="text-muted">{t("report.review.category")}</dt>
-                <dd className="font-medium text-foreground">
+                <dd className="mt-1 font-medium text-foreground">
                   {selectedCategory
                     ? isTelugu
                       ? selectedCategory.name_te
@@ -929,7 +971,7 @@ export function ReportHazardPage({
               </div>
               <div>
                 <dt className="text-muted">{t("report.review.photo")}</dt>
-                <dd className="font-medium text-foreground">
+                <dd className="mt-1 font-medium text-foreground">
                   {image
                     ? `${image.widthPx}x${image.heightPx} px (${Math.round(image.byteSize / 1024)} KB)`
                     : t("report.review.notSet")}
@@ -937,7 +979,7 @@ export function ReportHazardPage({
               </div>
               <div>
                 <dt className="text-muted">{t("report.review.coordinates")}</dt>
-                <dd className="font-mono text-foreground tabular-nums">
+                <dd className="mt-1 font-mono text-foreground tabular-nums">
                   {location
                     ? formatCoordinates(location.latitude, location.longitude)
                     : t("report.review.notSet")}
@@ -945,7 +987,7 @@ export function ReportHazardPage({
               </div>
               <div>
                 <dt className="text-muted">{t("report.review.initialState")}</dt>
-                <dd className="font-medium text-foreground">
+                <dd className="mt-1 font-medium text-foreground">
                   {t("report.review.pendingReviewQueue")}
                 </dd>
               </div>
@@ -1034,8 +1076,8 @@ export function ReportHazardPage({
                 {t("offline.reportMode.offlineSubmitBlocked")}
               </p>
             ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </form>
     </PageContainer>
   );

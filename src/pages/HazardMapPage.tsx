@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { ROUTE_PATHS } from "@/config/routes";
 import { HazardDetailsPanel } from "@/features/map/components/HazardDetailsPanel";
 import { HazardListPanel } from "@/features/map/components/HazardListPanel";
@@ -71,7 +70,6 @@ export function HazardMapPage() {
   return (
     <PageContainer variant="wide" className="gap-4 sm:gap-5">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("map.header.badge")} />}
         title={t("map.header.title")}
         description={t("map.header.description")}
         actions={

@@ -64,15 +64,15 @@ export function MobileNavigation() {
           className="min-h-10 px-2.5 md:hidden"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
-          <span>{t("nav.menuButton")}</span>
+          <span className="sr-only min-[420px]:not-sr-only">{t("nav.menuButton")}</span>
         </Button>
       </Dialog.Trigger>
 
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-950/55 md:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 md:hidden" />
         <Dialog.Content
           id={drawerId}
-          className="fixed inset-y-0 left-0 z-50 flex w-[min(19rem,calc(100vw-2rem))] flex-col border-r border-border bg-card text-foreground shadow-sm focus:outline-none md:hidden"
+          className="fixed inset-y-0 left-0 z-50 flex w-[min(19rem,calc(100vw-2rem))] flex-col border-r border-border bg-card text-foreground focus:outline-none md:hidden"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -103,9 +103,7 @@ export function MobileNavigation() {
             className="flex flex-1 flex-col gap-5 overflow-y-auto p-4"
           >
             <div className="flex flex-col gap-1.5">
-              <p className="px-3 text-xs font-semibold tracking-wide text-muted uppercase">
-                {t("nav.sections.available")}
-              </p>
+              <p className="px-3 text-xs font-medium text-muted">{t("nav.sections.available")}</p>
               <ul className="flex flex-col gap-1">
                 {PRIMARY_NAV_ROUTES.map((route) => (
                   <li key={route.id}>
@@ -116,9 +114,7 @@ export function MobileNavigation() {
             </div>
 
             <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-              <p className="px-3 text-xs font-semibold tracking-wide text-muted uppercase">
-                {t("nav.sections.account")}
-              </p>
+              <p className="px-3 text-xs font-medium text-muted">{t("nav.sections.account")}</p>
               <ul className="flex flex-col gap-1">
                 {accountNavRoutes.map((route) => (
                   <li key={route.id}>
@@ -130,9 +126,7 @@ export function MobileNavigation() {
 
             {UPCOMING_NAV_ROUTES.length > 0 ? (
               <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-                <p className="px-3 text-xs font-semibold tracking-wide text-muted uppercase">
-                  {t("nav.sections.upcoming")}
-                </p>
+                <p className="px-3 text-xs font-medium text-muted">{t("nav.sections.upcoming")}</p>
                 <ul className="flex flex-col gap-1">
                   {UPCOMING_NAV_ROUTES.map((route) => (
                     <li key={route.id}>

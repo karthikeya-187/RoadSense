@@ -220,4 +220,29 @@ describe("Phase 2 Application Layout, Navigation, Pages, and Accessibility", () 
     expect(window.localStorage.getItem(STORAGE_KEYS.language)).toBe("te");
     expect(document.title).toBe("నివేదన మార్గదర్శి | RoadSense");
   });
+
+  it("collapses and expands the desktop sidebar and persists the preference", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+
+    const sidebar = screen.getByRole("complementary", { name: "Platform navigation sidebar" });
+    expect(sidebar).toHaveAttribute("data-collapsed", "false");
+
+    const collapseBtn = screen.getByRole("button", { name: "Collapse sidebar" });
+    expect(collapseBtn).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(collapseBtn);
+    expect(sidebar).toHaveAttribute("data-collapsed", "true");
+    expect(window.localStorage.getItem(STORAGE_KEYS.sidebarCollapsed)).toBe("1");
+
+    const expandBtn = screen.getByRole("button", { name: "Expand sidebar" });
+    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
+
+    const primaryNav = within(sidebar).getByRole("navigation", { name: "Primary navigation" });
+    expect(within(primaryNav).getByRole("link", { name: "Hazard Map" })).toBeInTheDocument();
+
+    await user.click(expandBtn);
+    expect(sidebar).toHaveAttribute("data-collapsed", "false");
+    expect(window.localStorage.getItem(STORAGE_KEYS.sidebarCollapsed)).toBe("0");
+  });
 });

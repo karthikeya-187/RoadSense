@@ -1,7 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { resolveDateWindowParams } from "@/features/analytics/services/analyticsService";
@@ -47,83 +46,81 @@ export function AnalyticsFiltersBar({
   const isFiltered = filters.preset !== "all" || filters.categoryId !== "";
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-3 p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-          <Select
-            label={t("analytics.filters.dateRangeLabel")}
-            value={filters.preset}
-            disabled={isLoading}
-            options={presetOptions}
-            onChange={(event) =>
-              onChange({
-                ...filters,
-                preset: event.target.value as AnalyticsDateRangePreset,
-              })
-            }
-          />
+    <div className="flex flex-col gap-3 border-b border-border pb-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+        <Select
+          label={t("analytics.filters.dateRangeLabel")}
+          value={filters.preset}
+          disabled={isLoading}
+          options={presetOptions}
+          onChange={(event) =>
+            onChange({
+              ...filters,
+              preset: event.target.value as AnalyticsDateRangePreset,
+            })
+          }
+        />
 
-          <Select
-            label={t("analytics.filters.categoryLabel")}
-            value={filters.categoryId}
-            disabled={isLoading}
-            options={categoryOptions}
-            onChange={(event) =>
-              onChange({
-                ...filters,
-                categoryId: event.target.value,
-              })
-            }
-          />
+        <Select
+          label={t("analytics.filters.categoryLabel")}
+          value={filters.categoryId}
+          disabled={isLoading}
+          options={categoryOptions}
+          onChange={(event) =>
+            onChange({
+              ...filters,
+              categoryId: event.target.value,
+            })
+          }
+        />
 
-          {filters.preset === "custom" ? (
-            <>
-              <Input
-                type="date"
-                label={t("analytics.filters.dateFromLabel")}
-                value={filters.dateFrom}
-                disabled={isLoading}
-                onChange={(event) =>
-                  onChange({
-                    ...filters,
-                    dateFrom: event.target.value,
-                  })
-                }
-              />
-              <Input
-                type="date"
-                label={t("analytics.filters.dateToLabel")}
-                value={filters.dateTo}
-                disabled={isLoading}
-                onChange={(event) =>
-                  onChange({
-                    ...filters,
-                    dateTo: event.target.value,
-                  })
-                }
-              />
-            </>
-          ) : null}
-        </div>
-
-        {!validation.valid && validation.validationReason ? (
-          <p role="alert" className="text-xs font-medium text-hazard-text">
-            {validation.validationReason === "inverted_range"
-              ? t("analytics.filters.errors.invertedRange")
-              : t("analytics.filters.errors.spanExceeded")}
-          </p>
+        {filters.preset === "custom" ? (
+          <>
+            <Input
+              type="date"
+              label={t("analytics.filters.dateFromLabel")}
+              value={filters.dateFrom}
+              disabled={isLoading}
+              onChange={(event) =>
+                onChange({
+                  ...filters,
+                  dateFrom: event.target.value,
+                })
+              }
+            />
+            <Input
+              type="date"
+              label={t("analytics.filters.dateToLabel")}
+              value={filters.dateTo}
+              disabled={isLoading}
+              onChange={(event) =>
+                onChange({
+                  ...filters,
+                  dateTo: event.target.value,
+                })
+              }
+            />
+          </>
         ) : null}
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted">
-          <span>{t("analytics.filters.cohortNote")}</span>
-          {isFiltered ? (
-            <Button type="button" variant="ghost" size="sm" onClick={onReset} disabled={isLoading}>
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("analytics.filters.reset")}</span>
-            </Button>
-          ) : null}
-        </div>
-      </CardContent>
-    </Card>
+      {!validation.valid && validation.validationReason ? (
+        <p role="alert" className="text-xs font-medium text-hazard-text">
+          {validation.validationReason === "inverted_range"
+            ? t("analytics.filters.errors.invertedRange")
+            : t("analytics.filters.errors.spanExceeded")}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted">
+        <span>{t("analytics.filters.cohortNote")}</span>
+        {isFiltered ? (
+          <Button type="button" variant="ghost" size="sm" onClick={onReset} disabled={isLoading}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("analytics.filters.reset")}</span>
+          </Button>
+        ) : null}
+      </div>
+    </div>
   );
 }

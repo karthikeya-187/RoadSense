@@ -5,11 +5,9 @@ import { Link } from "react-router";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { ROUTE_PATHS } from "@/config/routes";
 import { HazardStatusBadge } from "@/features/map/components/HazardStatusBadge";
 import {
@@ -98,7 +96,6 @@ export function RepairsPage() {
   return (
     <PageContainer variant="wide">
       <PageHeader
-        badge={<StatusIndicator variant="info" label={t("repairs.directory.badge")} />}
         title={t("repairs.directory.title")}
         description={t("repairs.directory.description")}
         actions={
@@ -119,44 +116,50 @@ export function RepairsPage() {
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("repairs.directory.workflowTitle")}</CardTitle>
-          <CardDescription>{t("repairs.directory.workflowDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-xs">
-          <div className="flex items-start gap-2 rounded-[6px] border border-border bg-subtle/40 p-2.5 text-muted">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>{t("map.notices.absenceNotSafe")}</span>
-          </div>
+      <section
+        aria-label={t("repairs.directory.filterAria")}
+        className="flex flex-col gap-3 border-y border-border py-4"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold text-foreground">
+            {t("repairs.directory.workflowTitle")}
+          </h2>
+          <p className="text-xs leading-relaxed text-muted">
+            {t("repairs.directory.workflowDescription")}
+          </p>
+        </div>
 
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="group"
-            aria-label={t("repairs.directory.filterAria")}
-          >
-            {(
-              [
-                "all_repair",
-                "repair_reported",
-                "awaiting_verification",
-                "repair_verified",
-                "reopened",
-              ] as const
-            ).map((option) => (
-              <Button
-                key={option}
-                type="button"
-                size="sm"
-                variant={filter === option ? "primary" : "outline"}
-                onClick={() => setFilter(option)}
-              >
-                <span>{t(`repairs.directory.filters.${option}`)}</span>
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={t("repairs.directory.filterAria")}
+        >
+          {(
+            [
+              "all_repair",
+              "repair_reported",
+              "awaiting_verification",
+              "repair_verified",
+              "reopened",
+            ] as const
+          ).map((option) => (
+            <Button
+              key={option}
+              type="button"
+              size="sm"
+              variant={filter === option ? "primary" : "outline"}
+              onClick={() => setFilter(option)}
+            >
+              <span>{t(`repairs.directory.filters.${option}`)}</span>
+            </Button>
+          ))}
+        </div>
+
+        <p className="flex items-start gap-2 text-xs text-muted">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <span>{t("map.notices.absenceNotSafe")}</span>
+        </p>
+      </section>
 
       {status === "loading" ? (
         <LoadingIndicator label={t("repairs.directory.loading")} />
@@ -170,22 +173,18 @@ export function RepairsPage() {
           onRetry={() => setRefreshTick((n) => n + 1)}
         />
       ) : hazards.length === 0 ? (
-        <Card>
-          <CardContent className="py-8">
-            <EmptyState
-              icon={<Wrench className="h-5 w-5" aria-hidden="true" />}
-              title={t("repairs.directory.emptyTitle")}
-              description={t("repairs.directory.emptyDescription")}
-              action={
-                <Button asChild variant="outline" size="sm">
-                  <Link to={ROUTE_PATHS.map}>{t("hazardDetail.actions.backToMap")}</Link>
-                </Button>
-              }
-            />
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<Wrench className="h-5 w-5" aria-hidden="true" />}
+          title={t("repairs.directory.emptyTitle")}
+          description={t("repairs.directory.emptyDescription")}
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link to={ROUTE_PATHS.map}>{t("hazardDetail.actions.backToMap")}</Link>
+            </Button>
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {hazards.map((hazard) => {
             const matchedCategory = categories.find((c) => c.id === hazard.categoryId);
             const categoryLabel = matchedCategory
@@ -198,45 +197,54 @@ export function RepairsPage() {
                 );
 
             return (
-              <Card key={hazard.id}>
-                <CardHeader>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-base">{categoryLabel}</CardTitle>
+              <li
+                key={hazard.id}
+                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-base font-semibold text-foreground">{categoryLabel}</span>
                     <HazardStatusBadge status={hazard.lifecycleStatus} />
                   </div>
-                  <CardDescription>
-                    {t("repairs.directory.lastUpdated", {
-                      date: formatDateTime(hazard.updatedAt, language),
-                    })}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3 text-xs">
-                  <div className="flex items-center gap-2 text-muted">
-                    {hazard.lifecycleStatus === "repair_verified" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-verified-text" aria-hidden="true" />
-                    ) : hazard.lifecycleStatus === "reopened" ? (
-                      <ShieldAlert className="h-3.5 w-3.5 text-hazard-text" aria-hidden="true" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-pending-text" aria-hidden="true" />
-                    )}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                     <span>
-                      {t("map.details.confirmationsSummary", {
-                        confirmations: hazard.independentConfirmationCount,
-                        reports: hazard.reportCount,
+                      {t("repairs.directory.lastUpdated", {
+                        date: formatDateTime(hazard.updatedAt, language),
                       })}
                     </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      {hazard.lifecycleStatus === "repair_verified" ? (
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-verified-text"
+                          aria-hidden="true"
+                        />
+                      ) : hazard.lifecycleStatus === "reopened" ? (
+                        <ShieldAlert className="h-3.5 w-3.5 text-hazard-text" aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle
+                          className="h-3.5 w-3.5 text-pending-text"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        {t("map.details.confirmationsSummary", {
+                          confirmations: hazard.independentConfirmationCount,
+                          reports: hazard.reportCount,
+                        })}
+                      </span>
+                    </span>
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2.5">
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={`/hazards/${hazard.id}`}>{t("map.details.openFullRecord")}</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <Link to={`/hazards/${hazard.id}`}>{t("map.details.openFullRecord")}</Link>
+                  </Button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </PageContainer>
   );

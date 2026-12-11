@@ -137,9 +137,17 @@ describe("Public Overview HomePage, Liquid Glass Landing Gate, and Recovery", ()
     ).not.toBeInTheDocument();
   });
 
-  it("renders required overview copy, landmarks, workflow steps, and safety disclaimers for authenticated users", () => {
+  it("renders required overview dashboard copy, landmarks, workflow steps, and safety disclaimers for authenticated users", () => {
     renderAtRoute("/", {
       status: "authenticated",
+      profile: {
+        id: "u-home-1",
+        displayName: "Ananya",
+        preferredLanguage: "en",
+        preferredTheme: "dark",
+        legalAcceptedAt: "2026-12-02T10:00:00Z",
+        legalAcceptedVersion: "v1",
+      } as never,
       user: {
         id: "u-home-1",
         email: "citizen@example.com",
@@ -157,22 +165,25 @@ describe("Public Overview HomePage, Liquid Glass Landing Gate, and Recovery", ()
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Report road hazards. Track verified repairs.",
+        name: "Welcome back, Ananya",
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Submit road hazard photographs/i)).toBeInTheDocument();
+    expect(screen.queryByText("India Civic Platform (Pre-Launch)")).not.toBeInTheDocument();
     expect(
-      screen.getByText(
-        "RoadSense is a crowdsourced road hazard reporting and repair verification platform for India that pairs photo evidence, location matching, and community verification to track road infrastructure problems.",
-      ),
+      screen.getByText("All of India (initial field testing began in Nellore, Andhra Pradesh)"),
     ).toBeInTheDocument();
-
-    expect(screen.getByText("India Civic Platform (Pre-Launch)")).toBeInTheDocument();
     expect(
-      within(screen.getByRole("main")).getByRole("link", { name: "Open Hazard Map" }),
-    ).toHaveAttribute("href", "/map");
+      within(screen.getByRole("main"))
+        .getAllByRole("link", { name: "Open Hazard Map" })
+        .some((link) => link.getAttribute("href") === "/map"),
+    ).toBe(true);
     expect(
-      within(screen.getByRole("main")).getByRole("link", { name: "Report Hazard" }),
-    ).toHaveAttribute("href", "/report");
+      within(screen.getByRole("main"))
+        .getAllByRole("link", { name: "Report Hazard" })
+        .some((link) => link.getAttribute("href") === "/report"),
+    ).toBe(true);
+    expect(screen.getByText("No reports submitted from this account yet")).toBeInTheDocument();
     expect(
       screen.getByText("The absence of reports does not mean a road is safe."),
     ).toBeInTheDocument();
