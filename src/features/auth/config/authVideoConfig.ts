@@ -17,12 +17,12 @@ export interface AuthVideoMeta {
 export const AUTH_VIDEO_META: AuthVideoMeta = authVideoManifest;
 
 /**
- * Total email auth transition duration stays ~2.4s (vapour dissolve + welcome hold).
+ * Smooth ~4.5s post-auth success cadence (1.75s vapour dissolve + 2.75s welcome reveal/hold).
  */
-export const AUTH_VAPOUR_DURATION_MS = 850;
-export const AUTH_WELCOME_HOLD_MS = 1550;
-export const AUTH_POST_CALLBACK_WELCOME_MS = 1900;
-export const AUTH_REDUCED_TOTAL_MS = 1200;
+export const AUTH_VAPOUR_DURATION_MS = 1750;
+export const AUTH_WELCOME_HOLD_MS = 2750;
+export const AUTH_POST_CALLBACK_WELCOME_MS = 2850;
+export const AUTH_REDUCED_TOTAL_MS = 1600;
 
 export interface AuthCinemaHardwareProfile {
   preferPosterOnly: boolean;

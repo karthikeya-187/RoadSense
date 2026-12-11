@@ -163,16 +163,16 @@ function AuthVapourParticles({
     const boxW = rect.width > 0 ? rect.width : 420;
     const boxH = rect.height > 0 ? rect.height : 480;
 
-    const particles: VapourParticle[] = Array.from({ length: 52 }, (_, index) => ({
+    const particles: VapourParticle[] = Array.from({ length: 56 }, (_, index) => ({
       x: boxLeft + Math.random() * boxW,
       y: boxTop + boxH * (0.12 + Math.random() * 0.88),
-      vx: (Math.random() - 0.5) * 18,
-      vy: -(28 + Math.random() * 48),
-      radius: 10 + Math.random() * 18,
-      growth: 14 + Math.random() * 20,
-      alpha: 0.08 + Math.random() * 0.16,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -(20 + Math.random() * 34),
+      radius: 11 + Math.random() * 19,
+      growth: 11 + Math.random() * 16,
+      alpha: 0.08 + Math.random() * 0.14,
       life: 0,
-      maxLife: 0.62 + Math.random() * 0.36,
+      maxLife: 1.25 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
       tintWarm: index % 4 === 0,
     }));

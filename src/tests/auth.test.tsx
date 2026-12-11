@@ -768,13 +768,22 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
       await Promise.resolve();
     });
 
+    expect(AUTH_VAPOUR_DURATION_MS).toBeGreaterThanOrEqual(1500);
+    expect(AUTH_WELCOME_HOLD_MS).toBeGreaterThanOrEqual(2500);
+    expect(AUTH_VAPOUR_DURATION_MS + AUTH_WELCOME_HOLD_MS).toBe(4500);
+
     const card = container.querySelector(".rs-auth-matte-card") as HTMLElement;
     expect(card).toHaveAttribute("data-auth-phase", "vapour");
     expect(card).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByText("Welcome to")).not.toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(AUTH_VAPOUR_DURATION_MS);
+      vi.advanceTimersByTime(1000);
+    });
+    expect(card).toHaveAttribute("data-auth-phase", "vapour");
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_VAPOUR_DURATION_MS - 1000);
     });
     expect(card).toHaveAttribute("data-auth-phase", "welcome");
     expect(screen.getByText("Welcome to")).toBeInTheDocument();
@@ -784,11 +793,71 @@ describe("Phase 4 Authentication Validation, Security & UI Workflows (Isolated U
     ).not.toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(AUTH_WELCOME_HOLD_MS);
+      vi.advanceTimersByTime(1400);
+    });
+    expect(screen.getByText("Welcome to")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Authenticated Account Target" }),
+    ).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_WELCOME_HOLD_MS - 1400);
     });
     expect(
       screen.getByRole("heading", { name: "Authenticated Account Target" }),
     ).toBeInTheDocument();
+  });
+
+  it("plays the ~4.5s vapour -> welcome transition after active-session signup without altering validation", async () => {
+    vi.spyOn(authService, "signUpWithEmailPassword").mockResolvedValue({
+      ok: true,
+      errorKey: null,
+      data: { requiresEmailVerification: false, session: { user: { id: "u-signup" } } as never },
+    });
+
+    vi.useFakeTimers();
+
+    const { container } = renderWithProviders(
+      <Routes>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/account" element={<h1>Signup Destination</h1>} />
+      </Routes>,
+      {
+        route: "/register",
+        authValue: { status: "unauthenticated" },
+      },
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "signup@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter at least 12 characters"), {
+      target: { value: "validpassword12" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter your password"), {
+      target: { value: "validpassword12" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /\[Required\]/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const card = container.querySelector(".rs-auth-matte-card") as HTMLElement;
+    expect(card).toHaveAttribute("data-auth-phase", "vapour");
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_VAPOUR_DURATION_MS);
+    });
+    expect(card).toHaveAttribute("data-auth-phase", "welcome");
+    expect(screen.getByText("Welcome to")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(AUTH_WELCOME_HOLD_MS);
+    });
+    expect(screen.getByRole("heading", { name: "Signup Destination" })).toBeInTheDocument();
   });
 
   it("defers post-callback Welcome to RoadSense overlay until legal onboarding completes and runs only once", () => {

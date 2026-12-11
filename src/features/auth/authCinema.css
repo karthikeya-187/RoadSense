@@ -315,22 +315,27 @@ html:lang(te) .rs-auth-heading {
     transform: translate3d(0, 0, 0);
     filter: blur(0px);
   }
-  42% {
-    opacity: 0.64;
-    transform: translate3d(0, -14px, 0);
-    filter: blur(3px);
+  35% {
+    opacity: 0.78;
+    transform: translate3d(0, -10px, 0);
+    filter: blur(2px);
+  }
+  70% {
+    opacity: 0.34;
+    transform: translate3d(0, -26px, 0);
+    filter: blur(6px);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -34px, 0);
-    filter: blur(9px);
+    transform: translate3d(0, -44px, 0);
+    filter: blur(11px);
   }
 }
 
 .rs-auth-matte-card[data-auth-phase="vapour"] {
   pointer-events: none;
   user-select: none;
-  animation: rsAuthVapourDissolve 840ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rsAuthVapourDissolve 1750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .rs-auth-matte-card[data-auth-phase="welcome"] {
@@ -351,7 +356,7 @@ html:lang(te) .rs-auth-heading {
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -24px, 0);
+    transform: translate3d(0, -28px, 0);
   }
 }
 
@@ -401,7 +406,7 @@ html:lang(te) .rs-auth-heading {
   text-transform: uppercase;
   color: #e4e2dc;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
-  animation: rsAuthWelcomeReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rsAuthWelcomeReveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rs-auth-welcome-brand {
@@ -418,7 +423,7 @@ html:lang(te) .rs-auth-heading {
   letter-spacing: -0.035em;
   color: #f2efe8;
   text-shadow: 0 6px 28px rgba(0, 0, 0, 0.78);
-  animation: rsAuthWelcomeReveal 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: rsAuthWelcomeReveal 1050ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 html:lang(te) .rs-auth-welcome-eyebrow,

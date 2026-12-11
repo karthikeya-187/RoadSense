@@ -1136,7 +1136,7 @@ html:lang(te) .rs-map-preview-heading {
 .rs-fan-backdrop-wordmark {
   position: absolute;
   left: 50%;
-  top: calc(50% - var(--rs-fan-card-w) * 0.75);
+  top: calc(50% - var(--rs-fan-card-w) * 0.5 - 0.7em);
   z-index: 0;
   pointer-events: none;
   user-select: none;
@@ -1148,14 +1148,17 @@ html:lang(te) .rs-map-preview-heading {
     system-ui,
     -apple-system,
     sans-serif;
-  font-size: clamp(3.3rem, 7.6vw, 6.9rem);
+  font-size: clamp(5.2rem, 11.2vw, 10.75rem);
   font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: #eae7e0;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  color: #ece6dc;
+  text-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(255, 104, 31, 0.11);
   will-change: transform, opacity;
-  opacity: calc(var(--rs-fan-wordmark, 0) * 0.92);
-  transform: translate3d(-50%, calc(42px * (1 - var(--rs-fan-wordmark, 0))), 0)
+  opacity: calc(var(--rs-fan-wordmark, 0) * 0.84);
+  transform: translate3d(-50%, calc(48px * (1 - var(--rs-fan-wordmark, 0))), 0)
     scale(calc(0.92 + 0.08 * var(--rs-fan-wordmark, 0)));
 }
 
@@ -1209,6 +1212,8 @@ html:lang(te) .rs-map-preview-heading {
 }
 
 .rs-fan-cta-slot {
+  position: relative;
+  z-index: 4;
   flex-shrink: 0;
   opacity: var(--rs-fan-cta, 0);
   pointer-events: none;
@@ -1240,8 +1245,8 @@ html:lang(te) .rs-map-preview-heading {
   }
 
   .rs-fan-backdrop-wordmark {
-    top: calc(50% - var(--rs-fan-card-w) * 0.74);
-    font-size: clamp(2.5rem, 6.2vw, 4.1rem);
+    top: calc(50% - var(--rs-fan-card-w) * 0.5 - 0.68em);
+    font-size: clamp(3.6rem, 9.6vw, 6.4rem);
   }
 }
 
@@ -1256,15 +1261,15 @@ html:lang(te) .rs-map-preview-heading {
     --rs-fan-rise-px: clamp(95px, 18svh, 160px);
     --rs-fan-side-drop: clamp(8px, 2vw, 14px);
 
-    padding-top: 2rem;
+    padding-top: clamp(2.5rem, 6svh, 3.5rem);
     flex-wrap: wrap;
     column-gap: 0.75rem;
     row-gap: clamp(1.5rem, 4svh, 2.25rem);
   }
 
   .rs-fan-backdrop-wordmark {
-    top: calc(50% - var(--rs-fan-card-w) * 0.76);
-    font-size: clamp(2.15rem, 11vw, 3.6rem);
+    top: calc(50% - var(--rs-fan-card-w) * 0.5 - 0.68em);
+    font-size: clamp(2.75rem, 15.2vw, 4.6rem);
   }
 
   .rs-fan-triad {
