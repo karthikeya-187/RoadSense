@@ -49,11 +49,20 @@ function ensureTurnstileScriptLoaded(): Promise<void> {
         resolve();
         return;
       }
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Turnstile script load failed")), {
-        once: true,
-      });
-      return;
+      if (existing.dataset.loadState === "loading") {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener(
+          "error",
+          () => {
+            scriptLoadPromise = null;
+            reject(new Error("Turnstile script load failed"));
+          },
+          { once: true },
+        );
+        return;
+      }
+      // Remove stale/failed script elements before inserting a clean retry
+      existing.remove();
     }
 
     const script = document.createElement("script");
@@ -61,8 +70,13 @@ function ensureTurnstileScriptLoaded(): Promise<void> {
     script.src = TURNSTILE_SCRIPT_SRC;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
+    script.dataset.loadState = "loading";
+    script.onload = () => {
+      script.dataset.loadState = "ready";
+      resolve();
+    };
     script.onerror = () => {
+      script.dataset.loadState = "error";
       scriptLoadPromise = null;
       reject(new Error("Turnstile script load failed"));
     };
@@ -79,23 +93,20 @@ interface TurnstileWidgetProps {
   onTokenChange: (token: string | null) => void;
 }
 
-export function TurnstileWidget({
-  siteKey,
-  resetNonce,
-  disabled = false,
-  onTokenChange,
-}: TurnstileWidgetProps) {
+export function TurnstileWidget({ siteKey, resetNonce, onTokenChange }: TurnstileWidgetProps) {
   const { t, i18n } = useTranslation("common");
   const { resolvedTheme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   const onTokenChangeRef = useRef(onTokenChange);
-  const isDisabledRef = useRef(disabled);
+  const resetNonceRef = useRef(resetNonce);
+  const renderSeqRef = useRef(0);
+  const activeWidgetSeqRef = useRef<number | null>(null);
 
   useEffect(() => {
     onTokenChangeRef.current = onTokenChange;
-    isDisabledRef.current = disabled;
-  }, [onTokenChange, disabled]);
+    resetNonceRef.current = resetNonce;
+  }, [onTokenChange, resetNonce]);
 
   const [failedSiteKey, setFailedSiteKey] = useState<string | null>(null);
   const [statusState, setStatusState] = useState<{
@@ -105,61 +116,82 @@ export function TurnstileWidget({
 
   const loadFailed = siteKey !== null && failedSiteKey === siteKey;
   const challengeStatus = statusState.nonce === resetNonce ? statusState.value : "idle";
+  const mountFnRef = useRef<(() => void) | null>(null);
+  const prevResetNonceRef = useRef(resetNonce);
 
   useEffect(() => {
     if (!siteKey) {
+      mountFnRef.current = null;
       return;
     }
 
     let cancelled = false;
 
-    void ensureTurnstileScriptLoaded()
-      .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) {
-          return;
-        }
-        setFailedSiteKey(null);
-        if (widgetIdRef.current) {
-          try {
-            window.turnstile.remove(widgetIdRef.current);
-          } catch {
-            // Ignore cleanup failure for replaced widget
-          }
-          widgetIdRef.current = null;
-        }
+    const mountWidget = () => {
+      const seq = ++renderSeqRef.current;
 
-        const activeNonce = resetNonce;
-        const widgetId = window.turnstile.render(containerRef.current, {
-          sitekey: siteKey,
-          theme: resolvedTheme,
-          // Cloudflare Turnstile does not support 'te'; use 'auto' when UI is Telugu
-          language: i18n.resolvedLanguage === "te" ? "auto" : "en",
-          callback: (token: string) => {
-            if (!isDisabledRef.current) {
-              setStatusState({ nonce: activeNonce, value: "verified" });
-              onTokenChangeRef.current(token);
+      void ensureTurnstileScriptLoaded()
+        .then(() => {
+          if (cancelled || !containerRef.current || !window.turnstile) {
+            return;
+          }
+          setFailedSiteKey(null);
+          if (widgetIdRef.current) {
+            try {
+              window.turnstile.remove(widgetIdRef.current);
+            } catch {
+              // Ignore cleanup failure for replaced widget
             }
-          },
-          "expired-callback": () => {
-            setStatusState({ nonce: activeNonce, value: "expired" });
+            widgetIdRef.current = null;
+          }
+          containerRef.current.replaceChildren();
+          activeWidgetSeqRef.current = seq;
+
+          const widgetId = window.turnstile.render(containerRef.current, {
+            sitekey: siteKey,
+            theme: resolvedTheme,
+            // Cloudflare Turnstile does not support 'te'; use 'auto' when UI is Telugu
+            language: i18n.resolvedLanguage === "te" ? "auto" : "en",
+            callback: (token: string) => {
+              if (cancelled || activeWidgetSeqRef.current !== seq) {
+                return;
+              }
+              setFailedSiteKey(null);
+              setStatusState({ nonce: resetNonceRef.current, value: "verified" });
+              onTokenChangeRef.current(token);
+            },
+            "expired-callback": () => {
+              if (cancelled || activeWidgetSeqRef.current !== seq) {
+                return;
+              }
+              setStatusState({ nonce: resetNonceRef.current, value: "expired" });
+              onTokenChangeRef.current(null);
+            },
+            "error-callback": () => {
+              if (cancelled || activeWidgetSeqRef.current !== seq) {
+                return;
+              }
+              setStatusState({ nonce: resetNonceRef.current, value: "error" });
+              onTokenChangeRef.current(null);
+            },
+          });
+          widgetIdRef.current = widgetId;
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setFailedSiteKey(siteKey);
             onTokenChangeRef.current(null);
-          },
-          "error-callback": () => {
-            setStatusState({ nonce: activeNonce, value: "error" });
-            onTokenChangeRef.current(null);
-          },
+          }
         });
-        widgetIdRef.current = widgetId;
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setFailedSiteKey(siteKey);
-          onTokenChangeRef.current(null);
-        }
-      });
+    };
+
+    mountFnRef.current = mountWidget;
+    mountWidget();
 
     return () => {
       cancelled = true;
+      mountFnRef.current = null;
+      activeWidgetSeqRef.current = null;
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
@@ -169,20 +201,23 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, resolvedTheme, i18n.resolvedLanguage, resetNonce]);
+  }, [siteKey, resolvedTheme, i18n.resolvedLanguage]);
 
   useEffect(() => {
-    if (resetNonce === 0) {
+    if (prevResetNonceRef.current === resetNonce) {
       return;
     }
+    prevResetNonceRef.current = resetNonce;
     onTokenChangeRef.current(null);
     if (widgetIdRef.current && window.turnstile) {
       try {
         window.turnstile.reset(widgetIdRef.current);
+        return;
       } catch {
-        // Ignore widget reset race during unmount
+        widgetIdRef.current = null;
       }
     }
+    mountFnRef.current?.();
   }, [resetNonce]);
 
   if (!siteKey) {

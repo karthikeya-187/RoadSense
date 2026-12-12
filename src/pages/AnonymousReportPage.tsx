@@ -92,6 +92,7 @@ export function AnonymousReportPage({ turnstileSiteKeyOverride }: AnonymousRepor
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [submittedResult, setSubmittedResult] = useState<SubmittedAnonymousReportResult | null>(
     null,
   );
@@ -219,6 +220,7 @@ export function AnonymousReportPage({ turnstileSiteKeyOverride }: AnonymousRepor
     setIdempotencyKey(createUuidV4());
     setValidationError(null);
     setSubmitError(null);
+    setSubmitErrorCode(null);
     setSubmittedResult(null);
     setCopiedRef(false);
     setTurnstileToken(null);
@@ -250,6 +252,7 @@ export function AnonymousReportPage({ turnstileSiteKeyOverride }: AnonymousRepor
 
     setValidationError(null);
     setSubmitError(null);
+    setSubmitErrorCode(null);
 
     if (!isOnline) {
       setValidationError(t("anonymousReport.errors.offline"));
@@ -308,6 +311,7 @@ export function AnonymousReportPage({ turnstileSiteKeyOverride }: AnonymousRepor
     if (!result.ok || !result.data) {
       setTurnstileToken(null);
       setTurnstileResetNonce((prev) => prev + 1);
+      setSubmitErrorCode(result.errorCode);
 
       if (result.errorCode === "daily_limit_reached") {
         setSubmitError(t("anonymousReport.errors.dailyLimitReached"));
@@ -724,6 +728,10 @@ export function AnonymousReportPage({ turnstileSiteKeyOverride }: AnonymousRepor
                 setTurnstileToken(nextToken);
                 if (nextToken) {
                   setValidationError(null);
+                  if (submitErrorCode === "turnstile_failed") {
+                    setSubmitError(null);
+                    setSubmitErrorCode(null);
+                  }
                 }
               }}
             />

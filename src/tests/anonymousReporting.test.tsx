@@ -321,4 +321,176 @@ describe("Phase 18 Anonymous Reporting UI & Landing Navigation", () => {
       ),
     ).toBeInTheDocument();
   }, 25_000);
+
+  it("clears stale Turnstile errors on retry/recovery, ignores replaced widget callbacks, and resets without duplicate renders", async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(mapService, "fetchHazardCategories").mockResolvedValue({
+      ok: true,
+      categories: SAMPLE_CATEGORIES as never,
+      errorType: null,
+    });
+    vi.spyOn(anonymousService, "fetchAnonymousReportingStatus").mockResolvedValue({
+      ok: true,
+      errorCode: null,
+      errorMessage: null,
+      data: {
+        isEnabled: true,
+        maxReportsPerIpPerDay: 3,
+        maxImageBytes: 1_048_576,
+        resetTimezone: "UTC",
+        nextResetAt: "2026-12-13T00:00:00Z",
+      },
+    });
+    vi.spyOn(imageProcessor, "prepareEvidenceImage").mockResolvedValue({
+      blob: new Blob([MINIMAL_VALID_PNG], { type: "image/png" }),
+      mimeType: "image/webp",
+      fileExtension: "webp",
+      widthPx: 1200,
+      heightPx: 900,
+      byteSize: 42_000,
+      originalSizeBytes: 300_000,
+      sha256Checksum: "a".repeat(64),
+      perceptualHash: "0123456789abcdef",
+      perceptualHashAlgorithm: "dhash_v2",
+      previewUrl: "blob:mock-preview",
+      captureSource: "camera_capture",
+      originalFileName: "hazard.jpg",
+    });
+
+    vi.spyOn(anonymousService, "submitAnonymousHazardReport").mockResolvedValueOnce({
+      ok: false,
+      data: null,
+      errorCode: "turnstile_failed",
+      errorMessage: "Security verification did not pass. Please complete the check again.",
+      nextResetAt: "2026-12-13T00:00:00Z",
+    });
+
+    const renderedCallbacks: Array<{
+      callback?: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: (code?: string) => void;
+    }> = [];
+    const renderSpy = vi.fn((_el: HTMLElement, opts: (typeof renderedCallbacks)[number]) => {
+      renderedCallbacks.push(opts);
+      return `widget-${renderedCallbacks.length}`;
+    });
+    const resetSpy = vi.fn();
+    const removeSpy = vi.fn();
+
+    window.turnstile = {
+      render: renderSpy,
+      reset: resetSpy,
+      remove: removeSpy,
+    };
+
+    const { rerender } = render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider value={buildAuthValue()}>
+            <ConnectivityContext.Provider value={buildConnectivityValue(true)}>
+              <MemoryRouter initialEntries={["/report-anonymous"]}>
+                <AnonymousReportPage turnstileSiteKeyOverride="1x00000000000000000000AA" />
+              </MemoryRouter>
+            </ConnectivityContext.Provider>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Report a Hazard Without an Account" }),
+    ).toBeInTheDocument();
+    expect(renderSpy).toHaveBeenCalledTimes(1);
+
+    // 1. Transient error followed by widget success clears the error cleanly
+    const firstWidget = renderedCallbacks[0]!;
+    firstWidget["error-callback"]?.("timeout");
+    expect(
+      await screen.findByText(
+        "Security check failed to complete. Refresh the challenge and try again.",
+      ),
+    ).toBeInTheDocument();
+
+    firstWidget.callback?.("token-recovered");
+    expect(await screen.findByText("Security verification completed.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Security check failed to complete. Refresh the challenge and try again."),
+    ).not.toBeInTheDocument();
+
+    // 2. Expiration transitions to expired and re-solving restores verified status
+    firstWidget["expired-callback"]?.();
+    expect(
+      await screen.findByText(
+        "Verification challenge expired. Please complete it again before submitting.",
+      ),
+    ).toBeInTheDocument();
+    firstWidget.callback?.("token-refreshed");
+    expect(await screen.findByText("Security verification completed.")).toBeInTheDocument();
+
+    // 3. Submit failure resets via turnstile.reset() without duplicate render(), and solving clears submitError
+    const fileInput = screen.getByLabelText("Choose an existing JPEG, PNG, or WebP photograph");
+    await user.upload(fileInput, new File([MINIMAL_VALID_PNG], "road.png", { type: "image/png" }));
+    await user.clear(screen.getByLabelText("Latitude"));
+    await user.type(screen.getByLabelText("Latitude"), "17.385000");
+    await user.clear(screen.getByLabelText("Longitude"));
+    await user.type(screen.getByLabelText("Longitude"), "78.486700");
+    await user.click(screen.getByRole("button", { name: "Set Coordinates" }));
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Submit Report" }));
+
+    expect(
+      await screen.findByText(
+        "Security verification did not pass. Please complete the check again.",
+      ),
+    ).toBeInTheDocument();
+    expect(resetSpy).toHaveBeenCalledWith("widget-1");
+    expect(renderSpy).toHaveBeenCalledTimes(1);
+
+    firstWidget.callback?.("token-after-retry");
+    expect(await screen.findByText("Security verification completed.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Security verification did not pass. Please complete the check again."),
+    ).not.toBeInTheDocument();
+
+    // 4. Stale widget callback after language change / re-render cannot overwrite active verified state
+    await i18n.changeLanguage("te");
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider value={buildAuthValue()}>
+            <ConnectivityContext.Provider value={buildConnectivityValue(true)}>
+              <MemoryRouter initialEntries={["/report-anonymous"]}>
+                <AnonymousReportPage turnstileSiteKeyOverride="1x00000000000000000000AA" />
+              </MemoryRouter>
+            </ConnectivityContext.Provider>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+    await i18n.changeLanguage("en");
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AuthContext.Provider value={buildAuthValue()}>
+            <ConnectivityContext.Provider value={buildConnectivityValue(true)}>
+              <MemoryRouter initialEntries={["/report-anonymous"]}>
+                <AnonymousReportPage turnstileSiteKeyOverride="1x00000000000000000000AA" />
+              </MemoryRouter>
+            </ConnectivityContext.Provider>
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </I18nextProvider>,
+    );
+
+    const latestWidget = renderedCallbacks[renderedCallbacks.length - 1]!;
+    latestWidget.callback?.("token-latest");
+    expect(await screen.findByText("Security verification completed.")).toBeInTheDocument();
+
+    firstWidget["error-callback"]?.("stale-error");
+    expect(screen.getByText("Security verification completed.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Security check failed to complete. Refresh the challenge and try again."),
+    ).not.toBeInTheDocument();
+  });
 });
