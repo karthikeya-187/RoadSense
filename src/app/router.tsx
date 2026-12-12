@@ -33,6 +33,9 @@ const RepairHazardPage = lazy(() =>
 const ReportHazardPage = lazy(() =>
   import("@/pages/ReportHazardPage").then((m) => ({ default: m.ReportHazardPage })),
 );
+const AnonymousReportPage = lazy(() =>
+  import("@/pages/AnonymousReportPage").then((m) => ({ default: m.AnonymousReportPage })),
+);
 const MyReportsPage = lazy(() =>
   import("@/pages/MyReportsPage").then((m) => ({ default: m.MyReportsPage })),
 );
@@ -155,6 +158,7 @@ export function AppRoutes() {
             <Route path={ROUTE_PATHS.hazardDetail} element={<HazardDetailPage />} />
             <Route path={ROUTE_PATHS.repairs} element={<RepairsPage />} />
             <Route path={ROUTE_PATHS.analytics} element={<AnalyticsPage />} />
+            <Route path={ROUTE_PATHS.reportAnonymous} element={<AnonymousReportPage />} />
             <Route
               path={ROUTE_PATHS.repairHazard}
               element={

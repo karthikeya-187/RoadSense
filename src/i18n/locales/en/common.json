@@ -64,6 +64,11 @@
       "title": "Report Hazard | RoadSense",
       "description": "Authenticated hazard submission workflow with photo compression and India coverage verification."
     },
+    "reportAnonymous": {
+      "label": "Report a Hazard",
+      "title": "Report a Hazard Anonymously | RoadSense",
+      "description": "Submit a road hazard photograph and location in India without creating an account."
+    },
     "hazardDetail": {
       "label": "Hazard Details",
       "title": "Hazard Details | RoadSense",
@@ -1514,8 +1519,8 @@
           "body": "RoadSense operates in India and aligns its engineering design with the Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025 notified by MeitY in November 2025 (staggered commencement: definitions and Data Protection Board setup effective November 2025; Consent Manager provisions effective November 2026; core Data Fiduciary notice, erasure, security safeguard, and grievance obligations reaching full commencement on May 13, 2027). Because RoadSense is a pre-launch civic project, formal external legal review has not yet been completed and complete statutory compliance is not claimed until pre-launch review concludes."
         },
         "dataCollected": {
-          "title": "2. Personal Data We Collect and Why",
-          "body": "We collect your account email address, optional public or internal display name, preferred language (English or Telugu), authentication method metadata, legal consent version/timestamp, optional research consent toggle, road hazard coordinates and structured descriptions, verification and repair votes, and any privacy or content violation complaint you choose to file. Authentication credentials are processed only to secure citizen participation and enforce anti-spam rate limits."
+          "title": "2. Data We Collect and Why",
+          "body": "For registered citizens, we collect your account email address, optional display name, preferred language (English or Telugu), authentication method metadata, legal consent version and timestamp, optional research consent toggle, hazard coordinates and structured descriptions, verification and repair votes, and any privacy or content complaint you submit. Anonymous road hazard reporting requires no name, email address, phone number, password, or account, collecting only the selected category, coordinates within India, optional road condition note, mandatory private photograph, and anti-abuse security verification."
         },
         "privatePhotos": {
           "title": "3. Evidence Photographs Are Strictly Private",
@@ -1523,23 +1528,27 @@
         },
         "locationHandling": {
           "title": "4. Location Coordinates and Public Map Safety",
-          "body": "Road hazard reports capture latitude and longitude coordinates within India coverage boundaries so community members can verify road conditions on the public map. Never infer road safety from missing markers on the map: absence of hazard reports never proves a road is safe."
+          "body": "Both registered and anonymous road hazard reports capture latitude and longitude coordinates within India coverage boundaries so community members can verify road conditions on the public map. Never infer road safety from missing markers on the map: absence of hazard reports never proves a road is safe."
+        },
+        "anonymousReporting": {
+          "title": "5. Anonymous Reporting, Keyed IP Hashes, and Daily Quota",
+          "body": "When you submit anonymously on /report-anonymous, no citizen profile or guest account is created, your photograph and optional description stay strictly private, and eligible submissions publish only as Unconfirmed map telemetry after automated evidence checks pass. To prevent spam and protect free infrastructure limits without storing plaintext IP addresses, our server edge handler derives a privacy-preserving HMAC-SHA256 keyed hash from your trusted network IP to enforce up to 3 accepted anonymous reports per public IP per UTC day (resetting daily at 00:00 UTC, which is 05:30 IST) and short-window request burst limits. Cloudflare Turnstile protects the submission form against automated bots."
         },
         "offlineAndCookies": {
-          "title": "5. Offline Browser Drafts and No Ad Trackers",
+          "title": "6. Offline Browser Drafts and No Ad Trackers",
           "body": "When drafting reports offline, compressed photographs and form fields are scoped to your authenticated user ID inside browser IndexedDB (maximum 10 drafts and 12 MiB total per account, automatically pruned after 7 days, and deleted immediately once server submission succeeds or when you delete your account or sign-out copies). LocalStorage retains only language, light/dark theme preference, and Supabase PKCE auth tokens. RoadSense uses zero advertising cookies and zero behavioral analytics trackers."
         },
         "thirdPartyProcessors": {
-          "title": "6. Infrastructure Service Providers (Zero-Budget Stack)",
-          "body": "RoadSense relies on free-tier infrastructure providers strictly to deliver core civic workflows: Supabase (PostgreSQL/PostGIS database, authentication, private file storage, Edge Functions), Brevo SMTP (transactional verification and password reset emails under daily free-tier limits), Google OAuth (optional sign-in via PKCE), OpenFreeMap and OpenStreetMap tile infrastructure via MapLibre for map rendering, and Cloudflare Pages (planned static frontend hosting). No data is sold to advertisers or third-party AI training services."
+          "title": "7. Infrastructure Service Providers (Zero-Budget Stack)",
+          "body": "RoadSense relies on free-tier infrastructure providers strictly to deliver core civic workflows: Supabase (PostgreSQL/PostGIS database, authentication, private file storage, Edge Functions), Cloudflare Turnstile (server-verified human check on anonymous reporting), Brevo SMTP (transactional verification and password reset emails under daily free-tier limits), Google OAuth (optional sign-in via PKCE), OpenFreeMap and OpenStreetMap tile infrastructure via MapLibre for map rendering, and Cloudflare Pages static frontend hosting. No data is sold to advertisers or third-party AI training services."
         },
         "retentionAndDeletion": {
-          "title": "7. Retention Schedule and Self-Service Account Deletion",
-          "body": "Automated daily retention maintenance prunes transient duplicate evaluation records and closed complaint metadata according to documented retention windows. From your Account page, you may permanently delete your account at any time by confirming DELETE: your authentication record and private storage photographs are purged immediately, browser drafts for your account are cleared, and historical civic hazard telemetry is irreversibly detached from your identity (uploader references set to null and storage paths marked purged) to preserve non-personal road statistics."
+          "title": "8. Retention Schedule and Self-Service Account Deletion",
+          "body": "Automated daily retention maintenance prunes transient duplicate evaluation records, closed complaint metadata, short-window anonymous attempt logs (pruned after 7 days), and daily anonymous IP-hash counters and report IP-hash references (purged after 30 days while retaining anonymized non-personal hazard statistics). From your Account page, registered citizens may permanently delete their account at any time by confirming DELETE: authentication records and private storage photographs are purged immediately, browser drafts for that account are cleared, and historical telemetry is irreversibly detached from user identity."
         },
         "rightsAndGrievances": {
-          "title": "8. Your Rights and How to File a Privacy Grievance",
-          "body": "Under Indian privacy principles, you can review your stored account profile, update optional display settings, withdraw optional consent, request erasure via self-service deletion, or file a privacy/personal-data complaint using the tracked form below. Automated platform governance handles routine community consensus; urgent harmful content or privacy grievances submitted through this channel are routed for restricted infrastructure-owner containment review."
+          "title": "9. Your Rights and How to File a Privacy Grievance",
+          "body": "Under Indian privacy principles, you can review your stored account profile, update optional display settings, withdraw optional consent, request erasure via self-service deletion, or file a privacy or personal-data complaint using the tracked form below. Automated platform governance handles routine community consensus; urgent harmful content or privacy grievances submitted through this channel are routed for restricted infrastructure-owner containment review."
         }
       }
     },
@@ -1687,7 +1696,8 @@
       "description": "Report road hazards, verify them together, and track repairs across India.",
       "aboutLabel": "About RoadSense",
       "aboutText": "RoadSense is an independent, community-driven platform that connects citizens through shared observations of road conditions. From potholes and damaged dividers to unsafe road infrastructure, every report helps make problems visible.",
-      "primaryAction": "Get Started",
+      "primaryAction": "Report a Hazard",
+      "primarySupportingNote": "No account required.",
       "secondaryAction": "Explore Hazard Map"
     },
     "c2": {
@@ -1763,6 +1773,75 @@
     "footer": {
       "disclaimer": "Independent citizen-driven civic platform across India. Not affiliated with or endorsed by any government authority, and not an emergency service.",
       "preLaunchStatus": "Submitted observations remain community-contributed records and never guarantee physical road repair or road safety."
+    }
+  },
+  "anonymousReport": {
+    "loading": "Loading anonymous reporting form...",
+    "header": {
+      "title": "Report a Hazard Without an Account",
+      "description": "Submit a road hazard photograph and India location privately without signing in.",
+      "mapCta": "Explore Hazard Map"
+    },
+    "availability": {
+      "disabledTitle": "Anonymous reporting is temporarily unavailable",
+      "disabledBody": "Public anonymous reporting remains disabled until anti-abuse verification configuration is enabled on the server. Registered citizens can sign in or browse public maps anytime.",
+      "enabledNotice": "No name, email, phone number, or account is required.",
+      "dailyLimitSummary": "Up to {{limit}} anonymous reports per network IP per day (resets at 00:00 UTC / 05:30 IST)."
+    },
+    "progress": {
+      "verification": "Privacy & check"
+    },
+    "sections": {
+      "descriptionTitle": "Condition details (optional)",
+      "descriptionSubtitle": "Describe road damage or visibility issues without sharing names, phone numbers, or personal details.",
+      "privacyAndSubmitTitle": "Privacy acknowledgement and submission",
+      "privacyAndSubmitSubtitle": "Review how RoadSense handles photographs, locations, and daily anti-spam protections before submitting."
+    },
+    "review": {
+      "unconfirmedPendingNote": "Checking report before Unconfirmed publication"
+    },
+    "privacySummary": "Your photograph stays strictly private and is never published. Category and coordinates appear as Unconfirmed on the public hazard map only after automated quality and duplicate screening completes. A keyed hash of your public network IP is used to enforce daily anti-spam limits.",
+    "privacyCheckboxLabel": "I confirm this photograph avoids identifiable people or private interiors, understand photographs remain strictly private, and accept the limit of {{limit}} anonymous reports per day (resetting at 00:00 UTC / 05:30 IST).",
+    "turnstile": {
+      "label": "Security verification",
+      "notConfigured": "Security verification key is not configured for this environment yet.",
+      "loadFailed": "Unable to load security verification widget. Check your network connection and reload.",
+      "expired": "Verification challenge expired. Please complete it again before submitting.",
+      "challengeError": "Security check failed to complete. Refresh the challenge and try again.",
+      "verified": "Security verification completed."
+    },
+    "validation": {
+      "privacyRequired": "Please review and accept the privacy acknowledgement before submitting.",
+      "turnstileRequired": "Please complete the security verification check before submitting."
+    },
+    "submitButton": "Submit Report",
+    "submitting": "Submitting report securely...",
+    "communityVerificationNote": "Eligible registered citizens handle community verification and repair confirmation.",
+    "errors": {
+      "loadTitle": "Unable to load reporting form",
+      "loadFailed": "Hazard categories could not be loaded right now. Check your connection and try again.",
+      "offline": "Internet connectivity is required to submit an anonymous hazard report.",
+      "disabled": "Anonymous hazard reporting is currently disabled.",
+      "dailyLimitReached": "You have reached the daily limit of 3 anonymous reports. Please try again tomorrow.",
+      "rate_limit_burst": "Too many submission attempts in a short period. Please wait a few minutes before retrying.",
+      "global_cap": "Daily anonymous reporting capacity has been reached. Please try again tomorrow.",
+      "turnstile_failed": "Security verification did not pass. Please complete the check again.",
+      "out_of_coverage": "Selected coordinates fall outside supported India reporting coverage.",
+      "image_too_large": "Compressed photograph exceeds the 1 MiB server limit.",
+      "network": "Network interruption occurred while submitting your report. You can safely retry without losing progress.",
+      "submitFailed": "Unable to complete anonymous submission right now."
+    },
+    "confirmation": {
+      "title": "Report received",
+      "subtitle": "Your hazard photograph and coordinates have been securely received for automated checks.",
+      "referenceLabel": "Report reference number",
+      "initialStatusBadge": "Checking your report",
+      "copyLabel": "Copy reference",
+      "copiedLabel": "Copied",
+      "verificationClarification": "This submission is not community-confirmed. Clean reports enter the public hazard map only as Unconfirmed while independent registered citizens perform community confirmation or repair checks. Uploaded photographs remain strictly private.",
+      "quotaRemainingNote": "Remaining anonymous allowance today: {{remaining}} of {{limit}} reports. Daily allowance resets at 00:00 UTC (05:30 IST).",
+      "submitAnother": "Submit another hazard",
+      "exploreMap": "Explore Hazard Map"
     }
   }
 }

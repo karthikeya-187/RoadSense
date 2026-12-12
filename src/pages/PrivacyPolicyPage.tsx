@@ -9,6 +9,7 @@ const PRIVACY_SECTION_KEYS = [
   "dataCollected",
   "privatePhotos",
   "locationHandling",
+  "anonymousReporting",
   "offlineAndCookies",
   "thirdPartyProcessors",
   "retentionAndDeletion",

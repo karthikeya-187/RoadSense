@@ -339,6 +339,9 @@ export type Database = {
       };
       hazard_reports: {
         Row: {
+          anonymous_ip_hash: string | null;
+          anonymous_ip_hash_purged_at: string | null;
+          anonymous_reference_code: string | null;
           category_id: string;
           citizen_moderation_note: string | null;
           client_captured_at: string | null;
@@ -354,6 +357,7 @@ export type Database = {
           hazard_id: string | null;
           id: string;
           info_requested_at: string | null;
+          is_anonymous: boolean;
           landmark_note: string | null;
           location_source: string;
           matching_algorithm_version: string | null;
@@ -364,6 +368,7 @@ export type Database = {
           moderation_state: Database["public"]["Enums"]["moderation_publication_status"];
           needs_additional_info: boolean;
           pilot_area_id: string | null;
+          privacy_acknowledged_at: string | null;
           reported_latitude: number;
           reported_location: unknown;
           reported_longitude: number;
@@ -375,6 +380,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          anonymous_ip_hash?: string | null;
+          anonymous_ip_hash_purged_at?: string | null;
+          anonymous_reference_code?: string | null;
           category_id: string;
           citizen_moderation_note?: string | null;
           client_captured_at?: string | null;
@@ -390,6 +398,7 @@ export type Database = {
           hazard_id?: string | null;
           id?: string;
           info_requested_at?: string | null;
+          is_anonymous?: boolean;
           landmark_note?: string | null;
           location_source?: string;
           matching_algorithm_version?: string | null;
@@ -400,6 +409,7 @@ export type Database = {
           moderation_state?: Database["public"]["Enums"]["moderation_publication_status"];
           needs_additional_info?: boolean;
           pilot_area_id?: string | null;
+          privacy_acknowledged_at?: string | null;
           reported_latitude: number;
           reported_location: unknown;
           reported_longitude: number;
@@ -1277,6 +1287,16 @@ export type Database = {
       };
     };
     Functions: {
+      get_anonymous_reporting_public_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          is_enabled: boolean;
+          max_image_bytes: number;
+          max_reports_per_ip_per_day: number;
+          next_reset_at: string;
+          reset_timezone: string;
+        }[];
+      };
       begin_verification_evidence_upload: {
         Args: { p_target_id: string; p_target_kind: string };
         Returns: {

@@ -22,6 +22,7 @@ export type RouteId =
   | "guide"
   | "map"
   | "report"
+  | "reportAnonymous"
   | "hazardDetail"
   | "repairHazard"
   | "repairs"
@@ -62,6 +63,7 @@ export const ROUTE_PATHS = {
   guide: "/guide",
   map: "/map",
   report: "/report",
+  reportAnonymous: "/report-anonymous",
   hazardDetail: "/hazards/:hazardId",
   repairHazard: "/hazards/:hazardId/repair",
   repairs: "/repairs",
@@ -139,6 +141,18 @@ export const APP_ROUTES: readonly AppRouteConfig[] = [
     plannedPhase: 6,
     accessLevel: "authenticated",
     navGroup: "primary",
+    icon: AlertTriangle,
+  },
+  {
+    id: "reportAnonymous",
+    path: ROUTE_PATHS.reportAnonymous,
+    labelKey: "routes.reportAnonymous.label",
+    titleKey: "routes.reportAnonymous.title",
+    descriptionKey: "routes.reportAnonymous.description",
+    status: "available",
+    plannedPhase: 18,
+    accessLevel: "public",
+    navGroup: "hidden",
     icon: AlertTriangle,
   },
   {

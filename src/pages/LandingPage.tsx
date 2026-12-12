@@ -488,24 +488,29 @@ export function LandingPage() {
                     <div
                       onPointerMove={handleCtaGroupPointerMove}
                       onPointerLeave={handleCtaGroupPointerLeave}
-                      className="mt-6 flex flex-wrap items-center gap-3"
+                      className="mt-6 flex flex-col items-start gap-2"
                     >
-                      <Link
-                        to={ROUTE_PATHS.register}
-                        className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-landing-btn-primary"
-                      >
-                        <span>{t("landing.c1.primaryAction")}</span>
-                      </Link>
-                      <a
-                        href={`#${LANDING_CHAPTER_ANCHORS.mapPreview}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleNavigateChapter(LANDING_CHAPTER_ANCHORS.mapPreview);
-                        }}
-                        className="rs-lg-surface rs-lg-surface--interactive rs-landing-btn-secondary"
-                      >
-                        <span>{t("landing.c1.secondaryAction")}</span>
-                      </a>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                          to={ROUTE_PATHS.reportAnonymous}
+                          className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-landing-btn-primary"
+                        >
+                          <span>{t("landing.c1.primaryAction")}</span>
+                        </Link>
+                        <a
+                          href={`#${LANDING_CHAPTER_ANCHORS.mapPreview}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigateChapter(LANDING_CHAPTER_ANCHORS.mapPreview);
+                          }}
+                          className="rs-lg-surface rs-lg-surface--interactive rs-landing-btn-secondary"
+                        >
+                          <span>{t("landing.c1.secondaryAction")}</span>
+                        </a>
+                      </div>
+                      <p className="text-xs font-medium tracking-wide text-[#F2EFE8]/80">
+                        {t("landing.c1.primarySupportingNote")}
+                      </p>
                     </div>
                   </article>
 

@@ -183,10 +183,11 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
       ),
     ).toBeInTheDocument();
 
-    // Hero CTAs match ignite-orange and neutral-dark liquid glass styling
-    const getStarted = within(glassContainer).getByRole("link", { name: "Get Started" });
-    expect(getStarted).toHaveAttribute("href", "/register");
-    expect(getStarted.className).toContain("rs-lg-surface--orange");
+    // Hero CTAs match ignite-orange and neutral-dark liquid glass styling, pointing Report a Hazard to /report-anonymous
+    const reportHazardCta = within(glassContainer).getByRole("link", { name: "Report a Hazard" });
+    expect(reportHazardCta).toHaveAttribute("href", "/report-anonymous");
+    expect(reportHazardCta.className).toContain("rs-lg-surface--orange");
+    expect(within(glassContainer).getByText("No account required.")).toBeInTheDocument();
 
     const exploreMap = within(glassContainer).getByRole("link", { name: "Explore Hazard Map" });
     expect(exploreMap).toHaveAttribute("href", `#${LANDING_CHAPTER_ANCHORS.mapPreview}`);
