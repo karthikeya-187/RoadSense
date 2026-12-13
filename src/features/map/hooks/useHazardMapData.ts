@@ -18,6 +18,26 @@ import type {
 
 const DEFAULT_INITIAL_BOUNDS: MapBoundingBox = INDIA_OVERVIEW_BOUNDS;
 
+function coversOverviewBounds(bounds: MapBoundingBox): boolean {
+  const epsilon = 0.25;
+  return (
+    bounds.minLng <= INDIA_OVERVIEW_BOUNDS.minLng + epsilon &&
+    bounds.minLat <= INDIA_OVERVIEW_BOUNDS.minLat + epsilon &&
+    bounds.maxLng >= INDIA_OVERVIEW_BOUNDS.maxLng - epsilon &&
+    bounds.maxLat >= INDIA_OVERVIEW_BOUNDS.maxLat - epsilon
+  );
+}
+
+function areBoundsEquivalent(a: MapBoundingBox, b: MapBoundingBox): boolean {
+  const epsilon = 0.002;
+  return (
+    Math.abs(a.minLng - b.minLng) <= epsilon &&
+    Math.abs(a.minLat - b.minLat) <= epsilon &&
+    Math.abs(a.maxLng - b.maxLng) <= epsilon &&
+    Math.abs(a.maxLat - b.maxLat) <= epsilon
+  );
+}
+
 export function useHazardMapData() {
   const [categories, setCategories] = useState<HazardCategoryRow[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
@@ -38,6 +58,8 @@ export function useHazardMapData() {
   const requestCounterRef = useRef(0);
   const debounceTimerRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isTruncatedRef = useRef(false);
+  const activeBoundsRef = useRef<MapBoundingBox>(DEFAULT_INITIAL_BOUNDS);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +117,8 @@ export function useHazardMapData() {
       }
 
       const loaded = result.data.hazards;
+      isTruncatedRef.current = result.data.isTruncated;
+      activeBoundsRef.current = nextBounds;
       setHazards(loaded);
       setTotalMatching(result.data.totalMatching);
       setIsTruncated(result.data.isTruncated);
@@ -126,7 +150,21 @@ export function useHazardMapData() {
   }, [bounds, filters, refreshTick, executeHazardQuery]);
 
   const handleViewportBoundsChange = useCallback((nextBounds: MapBoundingBox) => {
-    setBounds(nextBounds);
+    setBounds((prevBounds) => {
+      if (areBoundsEquivalent(prevBounds, nextBounds)) {
+        return prevBounds;
+      }
+      // Avoid aborting or repeating the national query when initial container aspect adjustments
+      // still span all of India and the previous fetch was not truncated.
+      if (
+        !isTruncatedRef.current &&
+        coversOverviewBounds(activeBoundsRef.current) &&
+        coversOverviewBounds(nextBounds)
+      ) {
+        return prevBounds;
+      }
+      return nextBounds;
+    });
   }, []);
 
   const setCategoryFilter = useCallback((categoryId: string) => {

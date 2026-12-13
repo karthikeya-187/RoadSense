@@ -91,7 +91,7 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
       onPointerLeave={handleHeaderPointerLeave}
       className="rs-landing-header"
     >
-      <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
+      <div className="rs-landing-header-inner mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
         <Link
           to={ROUTE_PATHS.home}
           onClick={() => {
@@ -99,10 +99,10 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="inline-flex shrink-0 items-center gap-1.5 text-[#F2EFE8] transition-opacity hover:opacity-90 sm:gap-2.5"
+          className="rs-landing-brand-link inline-flex min-w-0 items-center gap-1.5 text-[#F2EFE8] transition-opacity hover:opacity-90 sm:gap-2.5 lg:shrink-0"
         >
-          <RoadSenseMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-          <span className="rs-landing-wordmark">{t("app.brand")}</span>
+          <RoadSenseMark className="rs-landing-brand-mark h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+          <span className="rs-landing-wordmark truncate">{t("app.brand")}</span>
         </Link>
 
         {/* Dark Velvet Crystal Liquid Glass cluster + language capsule outside video stage */}
@@ -143,10 +143,10 @@ export function LandingHeader({ onNavigateChapter, activeChapter = null }: Landi
         </div>
 
         {/* Dark Sign In + Ignite Orange Create Account liquid glass buttons */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="rs-landing-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
           <nav
             aria-label={t("nav.accountAriaLabel")}
-            className="flex items-center gap-1.5 sm:gap-2.5"
+            className="rs-landing-header-account-nav flex items-center gap-1.5 sm:gap-2.5"
           >
             <Link
               to={ROUTE_PATHS.login}

@@ -19,8 +19,13 @@ import {
   INDIA_MAX_ZOOM,
   INDIA_MIN_ZOOM,
   INDIA_OVERVIEW_BOUNDS,
-  OPENFREEMAP_STYLES,
 } from "@/features/map/config/mapConfig";
+import {
+  attachMapReadinessLifecycle,
+  getOptimizedMapLibreOptions,
+  invalidateOpenFreeMapStyleCache,
+  resolveOpenFreeMapStyle,
+} from "@/features/map/utils/openFreeMapStyle";
 import type {
   BrowserLocationReading,
   MapBoundingBox,
@@ -148,10 +153,14 @@ export function HazardMapCanvas({
 
   const [webglSupported] = useState(() => isWebGLAvailable());
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [styleReadyKey, setStyleReadyKey] = useState<string | null>(null);
   const [loadedStyleKey, setLoadedStyleKey] = useState<string | null>(null);
   const [failedStyleKey, setFailedStyleKey] = useState<string | null>(null);
+  const themeSwitchSeqRef = useRef(0);
+  const readinessCleanupRef = useRef<(() => void) | null>(null);
 
   const activeStyleKey = `${reloadNonce}:${themeMode}`;
+  const isStyleReady = styleReadyKey === activeStyleKey;
   const styleLoaded = loadedStyleKey === activeStyleKey;
   const tileOrStyleError = failedStyleKey === activeStyleKey;
 
@@ -365,144 +374,208 @@ export function HazardMapCanvas({
 
     ensureMapLibreWorkerUrl();
     styleReadyRef.current = false;
+    let cancelled = false;
     const initTheme = latestThemeRef.current;
     appliedThemeRef.current = initTheme;
     const initKey = `${reloadNonce}:${initTheme}`;
-
-    let map: maplibregl.Map;
-    try {
-      map = new maplibregl.Map({
-        container,
-        style: OPENFREEMAP_STYLES[initTheme],
-        center: [INDIA_CAMERA_CENTER[0], INDIA_CAMERA_CENTER[1]],
-        bounds: [
-          [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
-          [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
-        ],
-        fitBoundsOptions: { padding: 18 },
-        minZoom: INDIA_MIN_ZOOM,
-        maxZoom: INDIA_MAX_ZOOM,
-        attributionControl: false,
-      });
-    } catch {
-      queueMicrotask(() => {
-        setFailedStyleKey(initKey);
-      });
-      return;
-    }
-
-    mapRef.current = map;
-    map.addControl(
-      new maplibregl.NavigationControl({
-        showCompass: true,
-        showZoom: true,
-        visualizePitch: false,
-      }),
-      "top-right",
-    );
-    map.addControl(new maplibregl.FullscreenControl(), "top-right");
-    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "top-left");
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
-
-    const emitBounds = () => {
-      const b = map.getBounds();
-      onBoundsChangeRef.current(
-        clampBoundsToSafeSpan({
-          minLng: b.getWest(),
-          minLat: b.getSouth(),
-          maxLng: b.getEast(),
-          maxLat: b.getNorth(),
-        }),
-      );
-    };
-
-    const handleLoad = () => {
-      styleReadyRef.current = true;
-      setFailedStyleKey(null);
-      setLoadedStyleKey(`${reloadNonce}:${latestThemeRef.current}`);
-      syncCustomSourcesAndLayers(map);
-      emitBounds();
-    };
-
-    const handleMoveEnd = () => {
-      emitBounds();
-    };
-
-    const handleClusterClick = async (event: maplibregl.MapLayerMouseEvent) => {
-      const feature = event.features?.[0];
-      if (!feature || feature.geometry.type !== "Point" || !feature.properties) {
-        return;
-      }
-      const rawClusterId: unknown = feature.properties.cluster_id;
-      if (typeof rawClusterId !== "number") {
-        return;
-      }
-      const source = map.getSource<maplibregl.GeoJSONSource>(SOURCE_HAZARDS);
-      if (!source) {
-        return;
-      }
-      try {
-        const expansionZoom = await source.getClusterExpansionZoom(rawClusterId);
-        const coords = feature.geometry.coordinates as [number, number];
-        map.easeTo({
-          center: coords,
-          zoom: Math.min(expansionZoom + 0.5, INDIA_MAX_ZOOM),
-          duration: 400,
-        });
-      } catch {
-        // Safely ignore cluster click lookup race when map data refreshes mid-click
-      }
-    };
-
-    const handlePointClick = (event: maplibregl.MapLayerMouseEvent) => {
-      const feature = event.features?.[0];
-      if (!feature?.properties) {
-        return;
-      }
-      const rawId: unknown = feature.properties.id;
-      if (typeof rawId === "string" && rawId.length > 0) {
-        onSelectHazardRef.current(rawId);
-      }
-    };
-
-    const setPointer = () => {
-      map.getCanvas().style.cursor = "pointer";
-    };
-    const resetPointer = () => {
-      map.getCanvas().style.cursor = "";
-    };
-
-    const handleError = () => {
-      if (!styleReadyRef.current) {
-        setFailedStyleKey(`${reloadNonce}:${latestThemeRef.current}`);
-      }
-    };
-
-    map.on("load", handleLoad);
-    map.on("moveend", handleMoveEnd);
-    map.on("error", handleError);
-    map.on("click", LAYER_CLUSTERS, (e: maplibregl.MapLayerMouseEvent) => {
-      void handleClusterClick(e);
-    });
-    map.on("click", LAYER_UNCLUSTERED_POINT, handlePointClick);
-    map.on("mouseenter", LAYER_CLUSTERS, setPointer);
-    map.on("mouseleave", LAYER_CLUSTERS, resetPointer);
-    map.on("mouseenter", LAYER_UNCLUSTERED_POINT, setPointer);
-    map.on("mouseleave", LAYER_UNCLUSTERED_POINT, resetPointer);
-
     let resizeObserver: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(() => {
-        map.resize();
+    let activeMap: maplibregl.Map | null = null;
+
+    void resolveOpenFreeMapStyle(initTheme, { forceFresh: reloadNonce > 0 })
+      .then((resolvedStyle) => {
+        if (cancelled) {
+          return;
+        }
+
+        const effectiveTheme = latestThemeRef.current;
+        const effectiveKey = `${reloadNonce}:${effectiveTheme}`;
+        appliedThemeRef.current = effectiveTheme;
+
+        const finishMount = (styleSpec: maplibregl.StyleSpecification | string) => {
+          if (cancelled) {
+            return;
+          }
+
+          let map: maplibregl.Map;
+          try {
+            map = new maplibregl.Map({
+              ...getOptimizedMapLibreOptions(),
+              container,
+              style: styleSpec,
+              center: [INDIA_CAMERA_CENTER[0], INDIA_CAMERA_CENTER[1]],
+              bounds: [
+                [INDIA_OVERVIEW_BOUNDS.minLng, INDIA_OVERVIEW_BOUNDS.minLat],
+                [INDIA_OVERVIEW_BOUNDS.maxLng, INDIA_OVERVIEW_BOUNDS.maxLat],
+              ],
+              fitBoundsOptions: { padding: 18 },
+              minZoom: INDIA_MIN_ZOOM,
+              maxZoom: INDIA_MAX_ZOOM,
+            });
+          } catch {
+            setFailedStyleKey(effectiveKey);
+            return;
+          }
+
+          activeMap = map;
+          mapRef.current = map;
+          map.addControl(
+            new maplibregl.NavigationControl({
+              showCompass: true,
+              showZoom: true,
+              visualizePitch: false,
+            }),
+            "top-right",
+          );
+          map.addControl(new maplibregl.FullscreenControl(), "top-right");
+          map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "top-left");
+          map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+          const emitBounds = () => {
+            const b = map.getBounds();
+            onBoundsChangeRef.current(
+              clampBoundsToSafeSpan({
+                minLng: b.getWest(),
+                minLat: b.getSouth(),
+                maxLng: b.getEast(),
+                maxLat: b.getNorth(),
+              }),
+            );
+          };
+
+          readinessCleanupRef.current?.();
+          readinessCleanupRef.current = attachMapReadinessLifecycle({
+            map,
+            onStyleReady: () => {
+              if (cancelled) {
+                return;
+              }
+              styleReadyRef.current = true;
+              const currentKey = `${reloadNonce}:${latestThemeRef.current}`;
+              setFailedStyleKey(null);
+              setStyleReadyKey(currentKey);
+              syncCustomSourcesAndLayers(map);
+              emitBounds();
+            },
+            onBaseTilesReady: () => {
+              if (cancelled) {
+                return;
+              }
+              const currentKey = `${reloadNonce}:${latestThemeRef.current}`;
+              setFailedStyleKey(null);
+              setLoadedStyleKey(currentKey);
+            },
+            onFailure: () => {
+              if (cancelled) {
+                return;
+              }
+              invalidateOpenFreeMapStyleCache(latestThemeRef.current);
+              setFailedStyleKey(`${reloadNonce}:${latestThemeRef.current}`);
+            },
+          });
+
+          const handleMoveEnd = () => {
+            emitBounds();
+          };
+
+          const handleClusterClick = async (event: maplibregl.MapLayerMouseEvent) => {
+            const feature = event.features?.[0];
+            if (!feature || feature.geometry.type !== "Point" || !feature.properties) {
+              return;
+            }
+            const rawClusterId: unknown = feature.properties.cluster_id;
+            if (typeof rawClusterId !== "number") {
+              return;
+            }
+            const source = map.getSource<maplibregl.GeoJSONSource>(SOURCE_HAZARDS);
+            if (!source) {
+              return;
+            }
+            try {
+              const expansionZoom = await source.getClusterExpansionZoom(rawClusterId);
+              const coords = feature.geometry.coordinates as [number, number];
+              map.easeTo({
+                center: coords,
+                zoom: Math.min(expansionZoom + 0.5, INDIA_MAX_ZOOM),
+                duration: 400,
+              });
+            } catch {
+              // Safely ignore cluster click lookup race when map data refreshes mid-click
+            }
+          };
+
+          const handlePointClick = (event: maplibregl.MapLayerMouseEvent) => {
+            const feature = event.features?.[0];
+            if (!feature?.properties) {
+              return;
+            }
+            const rawId: unknown = feature.properties.id;
+            if (typeof rawId === "string" && rawId.length > 0) {
+              onSelectHazardRef.current(rawId);
+            }
+          };
+
+          const setPointer = () => {
+            map.getCanvas().style.cursor = "pointer";
+          };
+          const resetPointer = () => {
+            map.getCanvas().style.cursor = "";
+          };
+
+          map.on("moveend", handleMoveEnd);
+          map.on("click", LAYER_CLUSTERS, (e: maplibregl.MapLayerMouseEvent) => {
+            void handleClusterClick(e);
+          });
+          map.on("click", LAYER_UNCLUSTERED_POINT, handlePointClick);
+          map.on("mouseenter", LAYER_CLUSTERS, setPointer);
+          map.on("mouseleave", LAYER_CLUSTERS, resetPointer);
+          map.on("mouseenter", LAYER_UNCLUSTERED_POINT, setPointer);
+          map.on("mouseleave", LAYER_UNCLUSTERED_POINT, resetPointer);
+
+          if (typeof ResizeObserver !== "undefined") {
+            let lastWidth = container.clientWidth;
+            let lastHeight = container.clientHeight;
+            resizeObserver = new ResizeObserver((entries) => {
+              const rect = entries[0]?.contentRect;
+              const nextW = rect ? Math.round(rect.width) : container.clientWidth;
+              const nextH = rect ? Math.round(rect.height) : container.clientHeight;
+              if (Math.abs(nextW - lastWidth) < 2 && Math.abs(nextH - lastHeight) < 2) {
+                return;
+              }
+              lastWidth = nextW;
+              lastHeight = nextH;
+              map.resize();
+            });
+            resizeObserver.observe(container);
+          }
+        };
+
+        if (effectiveTheme !== initTheme) {
+          void resolveOpenFreeMapStyle(effectiveTheme, { forceFresh: reloadNonce > 0 })
+            .then(finishMount)
+            .catch(() => {
+              if (!cancelled) {
+                setFailedStyleKey(`${reloadNonce}:${effectiveTheme}`);
+              }
+            });
+          return;
+        }
+
+        finishMount(resolvedStyle);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFailedStyleKey(initKey);
+        }
       });
-      resizeObserver.observe(container);
-    }
 
     return () => {
+      cancelled = true;
+      readinessCleanupRef.current?.();
+      readinessCleanupRef.current = null;
       resizeObserver?.disconnect();
       mapRef.current = null;
       styleReadyRef.current = false;
-      map.remove();
+      activeMap?.remove();
     };
   }, [webglSupported, reloadNonce, syncCustomSourcesAndLayers]);
 
@@ -515,19 +588,56 @@ export function HazardMapCanvas({
     appliedThemeRef.current = themeMode;
     styleReadyRef.current = false;
     const nextKey = `${reloadNonce}:${themeMode}`;
+    const switchSeq = themeSwitchSeqRef.current + 1;
+    themeSwitchSeqRef.current = switchSeq;
+    let cancelled = false;
 
-    const handleStyleLoad = () => {
-      styleReadyRef.current = true;
-      setFailedStyleKey(null);
-      setLoadedStyleKey(nextKey);
-      syncCustomSourcesAndLayers(map);
+    void resolveOpenFreeMapStyle(themeMode)
+      .then((resolvedStyle) => {
+        if (cancelled || themeSwitchSeqRef.current !== switchSeq || mapRef.current !== map) {
+          return;
+        }
+        readinessCleanupRef.current?.();
+        readinessCleanupRef.current = attachMapReadinessLifecycle({
+          map,
+          onStyleReady: () => {
+            if (cancelled || themeSwitchSeqRef.current !== switchSeq) {
+              return;
+            }
+            styleReadyRef.current = true;
+            setFailedStyleKey(null);
+            setStyleReadyKey(nextKey);
+            syncCustomSourcesAndLayers(map);
+          },
+          onBaseTilesReady: () => {
+            if (cancelled || themeSwitchSeqRef.current !== switchSeq) {
+              return;
+            }
+            setFailedStyleKey(null);
+            setLoadedStyleKey(nextKey);
+          },
+          onFailure: () => {
+            if (cancelled || themeSwitchSeqRef.current !== switchSeq) {
+              return;
+            }
+            invalidateOpenFreeMapStyleCache(themeMode);
+            setFailedStyleKey(nextKey);
+          },
+        });
+        map.setStyle(resolvedStyle);
+      })
+      .catch(() => {
+        if (!cancelled && themeSwitchSeqRef.current === switchSeq) {
+          setFailedStyleKey(nextKey);
+        }
+      });
+
+    return () => {
+      cancelled = true;
     };
-
-    map.once("style.load", handleStyleLoad);
-    map.setStyle(OPENFREEMAP_STYLES[themeMode]);
   }, [themeMode, reloadNonce, syncCustomSourcesAndLayers]);
 
-  // Sync loaded hazards into GeoJSON source without reinitializing style
+  // Sync loaded hazards into GeoJSON source immediately once style is ready (without waiting for all tiles)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) {
@@ -537,7 +647,7 @@ export function HazardMapCanvas({
     if (source) {
       void source.setData(buildHazardsFeatureCollection(hazards));
     }
-  }, [hazards, styleLoaded]);
+  }, [hazards, isStyleReady]);
 
   // Update selected hazard highlight filter cleanly
   useEffect(() => {
@@ -550,7 +660,7 @@ export function HazardMapCanvas({
       ["!", ["has", "point_count"]],
       ["==", ["get", "id"], selectedHazardId ?? ""],
     ]);
-  }, [selectedHazardId, styleLoaded]);
+  }, [selectedHazardId, isStyleReady]);
 
   // Update browser Locate Me marker & accuracy radius sources
   useEffect(() => {
@@ -562,7 +672,7 @@ export function HazardMapCanvas({
     const accuracySource = map.getSource<maplibregl.GeoJSONSource>(SOURCE_USER_ACCURACY);
     void pointSource?.setData(buildUserPointFeatureCollection(userLocation));
     void accuracySource?.setData(buildAccuracyCircleFeatureCollection(userLocation));
-  }, [userLocation, styleLoaded]);
+  }, [userLocation, isStyleReady]);
 
   if (!webglSupported) {
     return (
@@ -580,29 +690,10 @@ export function HazardMapCanvas({
 
   return (
     <div className="relative w-full overflow-hidden rounded-[8px] border border-border bg-subtle/40">
-      <div
-        ref={containerRef}
-        role="region"
-        aria-label={t("map.canvas.ariaLabel")}
-        className="h-[56vh] min-h-[360px] w-full sm:h-[520px] lg:h-[640px]"
-      />
-
-      {!styleLoaded && !tileOrStyleError ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
-          <LoadingIndicator label={t("map.loading.tiles")} />
-        </div>
-      ) : null}
-
-      {isFetchingHazards && styleLoaded ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
-          <LoadingIndicator label={t("map.loading.hazards")} />
-        </div>
-      ) : null}
-
       {tileOrStyleError ? (
         <div
           role="alert"
-          className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-pending-border bg-pending-bg px-3 py-2 text-xs text-pending-text"
         >
           <span className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -612,6 +703,10 @@ export function HazardMapCanvas({
             variant="outline"
             size="sm"
             onClick={() => {
+              invalidateOpenFreeMapStyleCache(themeMode);
+              setFailedStyleKey(null);
+              setLoadedStyleKey(null);
+              setStyleReadyKey(null);
               setReloadNonce((n) => n + 1);
             }}
           >
@@ -620,6 +715,27 @@ export function HazardMapCanvas({
           </Button>
         </div>
       ) : null}
+
+      <div className="relative w-full">
+        <div
+          ref={containerRef}
+          role="region"
+          aria-label={t("map.canvas.ariaLabel")}
+          className="h-[56vh] min-h-[360px] w-full sm:h-[520px] lg:h-[640px]"
+        />
+
+        {!styleLoaded && !tileOrStyleError ? (
+          <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
+            <LoadingIndicator label={t("map.loading.tiles")} />
+          </div>
+        ) : null}
+
+        {isFetchingHazards && styleLoaded ? (
+          <div className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-border bg-card/95 px-3 py-1.5">
+            <LoadingIndicator label={t("map.loading.hazards")} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -498,4 +498,37 @@ describe("Liquid Glass Landing Configuration, Mirrored Video, Motion Prefs, Adap
       expect(fanStage.style.getPropertyValue("--rs-fan-wordmark")).toBe("1");
     });
   });
+
+  it("adapts the mobile hero naturally without viewport height locks or hidden CTA notes", () => {
+    mockNavigatorCapabilities({
+      cores: 8,
+      deviceMemory: 8,
+      innerWidth: 390,
+      coarsePointer: true,
+    });
+
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const scrollWrapper = container.querySelector(".rs-glass-scroll-wrapper") as HTMLElement;
+    const glassContainer = container.querySelector(".rs-glass-container") as HTMLElement;
+    const textFlow = container.querySelector(".rs-glass-chapters-flow") as HTMLElement;
+
+    expect(scrollWrapper).not.toBeNull();
+    expect(scrollWrapper.style.height).toBe("");
+    expect(textFlow.style.transform).toBe("");
+    expect(glassContainer).toHaveAttribute("data-glass-fallback", "true");
+
+    expect(within(glassContainer).getByRole("link", { name: "Report a Hazard" })).toHaveAttribute(
+      "href",
+      "/report-anonymous",
+    );
+    expect(within(glassContainer).getByText("No account required.")).toBeInTheDocument();
+    expect(within(glassContainer).getByRole("link", { name: "Explore Hazard Map" })).toBeVisible();
+  });
 });

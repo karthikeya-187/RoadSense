@@ -606,7 +606,7 @@
       "clearLocation": "Clear pin",
       "clearLocationAria": "Clear browser location marker",
       "refresh": "Refresh results",
-      "retryMap": "Reload map",
+      "retryMap": "Retry Map",
       "retryQuery": "Retry hazard query",
       "accessibleControlsAria": "Accessible map viewport controls",
       "zoomIn": "Zoom in",

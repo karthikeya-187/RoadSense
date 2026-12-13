@@ -29,6 +29,10 @@ function getPrefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function isMobileLandingViewport(): boolean {
+  return typeof window !== "undefined" && window.innerWidth < 768;
+}
+
 const HOW_IT_WORKS_STEPS = [
   {
     number: "01",
@@ -114,8 +118,32 @@ export function LandingPage() {
     if (!flowEl) {
       return;
     }
-    if (reducedMotion) {
-      flowEl.style.transform = "none";
+    if (reducedMotion || isMobileLandingViewport()) {
+      flowEl.style.transform = isMobileLandingViewport() ? "" : "none";
+
+      const mapPreviewEl = document.getElementById(LANDING_CHAPTER_ANCHORS.mapPreview);
+      if (mapPreviewEl) {
+        const mapRect = mapPreviewEl.getBoundingClientRect();
+        if (mapRect.top <= window.innerHeight * 0.45 && mapRect.bottom >= 140) {
+          setActiveChapter((prev) => (prev === "mapPreview" ? prev : "mapPreview"));
+          return;
+        }
+      }
+
+      const navThreshold = 156;
+      const communityEl = document.getElementById(LANDING_CHAPTER_ANCHORS.community);
+      const howEl = document.getElementById(LANDING_CHAPTER_ANCHORS.howItWorks);
+      const aboutEl = document.getElementById(LANDING_CHAPTER_ANCHORS.about);
+
+      let nextChapter: LandingActiveChapter = "intro";
+      if (communityEl && communityEl.getBoundingClientRect().top <= navThreshold) {
+        nextChapter = "community";
+      } else if (howEl && howEl.getBoundingClientRect().top <= navThreshold) {
+        nextChapter = "howItWorks";
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= navThreshold) {
+        nextChapter = "about";
+      }
+      setActiveChapter((prev) => (prev === nextChapter ? prev : nextChapter));
       return;
     }
     const { wrapperTop, travelPx } = metricsRef.current;
@@ -158,15 +186,6 @@ export function LandingPage() {
       return;
     }
     const wrapperEl = scrollWrapperRef.current;
-    const mapPreviewEl = document.getElementById(LANDING_CHAPTER_ANCHORS.mapPreview);
-    if (mapPreviewEl) {
-      const mapRect = mapPreviewEl.getBoundingClientRect();
-      if (mapRect.top <= window.innerHeight * 0.45 && mapRect.bottom >= 140) {
-        setActiveChapter((prev) => (prev === "mapPreview" ? prev : "mapPreview"));
-        return;
-      }
-    }
-
     const viewportEl = textViewportRef.current;
     const flowEl = textFlowRef.current;
     const glassEl = glassContainerRef.current;
@@ -175,7 +194,7 @@ export function LandingPage() {
       return;
     }
 
-    if (reducedMotion) {
+    if (reducedMotion || isMobileLandingViewport()) {
       setWrapperHeightPx(null);
       metricsRef.current = { wrapperTop: 0, travelPx: 0, stickyBandHeight: 0 };
       applyScrollTransform();
@@ -323,9 +342,11 @@ export function LandingPage() {
       const isInsideScrubFlow = Boolean(
         textFlowRef.current && textFlowRef.current.contains(targetEl),
       );
-      if (!isInsideScrubFlow) {
+      if (!isInsideScrubFlow || isMobileLandingViewport()) {
         const navHeight = 64;
-        const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
+        const mobileOffset = isMobileLandingViewport() && isInsideScrubFlow ? 16 : 0;
+        const targetTop =
+          targetEl.getBoundingClientRect().top + window.scrollY - navHeight - mobileOffset;
         window.scrollTo({
           top: Math.max(0, targetTop),
           behavior: reducedMotion ? "auto" : "smooth",
@@ -424,42 +445,46 @@ export function LandingPage() {
               className="rs-glass-container"
               data-glass-fallback={!webglActive || reducedMotion ? "true" : "false"}
             >
-              {/* Static mirrored poster fallback (rendered when reduced-motion, error, or buffering initial frame) */}
-              {showStaticPoster ? (
-                <img
-                  ref={posterImgRef}
-                  src={LANDING_VIDEO_META.posterSrc}
-                  alt=""
-                  aria-hidden="true"
-                  onError={() => setHasPosterError(true)}
-                  className="rs-glass-video-media z-0"
-                />
-              ) : null}
+              <div className="rs-glass-media-stage" aria-hidden="true">
+                <div className="rs-glass-media-sticky">
+                  {/* Static mirrored poster fallback (rendered when reduced-motion, error, or buffering initial frame) */}
+                  {showStaticPoster ? (
+                    <img
+                      ref={posterImgRef}
+                      src={LANDING_VIDEO_META.posterSrc}
+                      alt=""
+                      aria-hidden="true"
+                      onError={() => setHasPosterError(true)}
+                      className="rs-glass-video-media z-0"
+                    />
+                  ) : null}
 
-              {/* Single continuous horizontally mirrored video without visible playback controls */}
-              {renderVideoElement ? (
-                <video
-                  ref={videoRef}
-                  src={videoSrc}
-                  poster={!hasPosterError ? LANDING_VIDEO_META.posterSrc : undefined}
-                  muted
-                  loop
-                  playsInline
-                  autoPlay={!effectivePaused}
-                  controls={false}
-                  disablePictureInPicture
-                  disableRemotePlayback
-                  preload="auto"
-                  aria-hidden="true"
-                  onCanPlay={() => setIsVideoReady(true)}
-                  onPlaying={() => setIsVideoReady(true)}
-                  onError={() => setHasVideoError(true)}
-                  className="rs-glass-video-media z-[1]"
-                />
-              ) : null}
+                  {/* Single continuous horizontally mirrored video without visible playback controls */}
+                  {renderVideoElement ? (
+                    <video
+                      ref={videoRef}
+                      src={videoSrc}
+                      poster={!hasPosterError ? LANDING_VIDEO_META.posterSrc : undefined}
+                      muted
+                      loop
+                      playsInline
+                      autoPlay={!effectivePaused}
+                      controls={false}
+                      disablePictureInPicture
+                      disableRemotePlayback
+                      preload="auto"
+                      aria-hidden="true"
+                      onCanPlay={() => setIsVideoReady(true)}
+                      onPlaying={() => setIsVideoReady(true)}
+                      onError={() => setHasVideoError(true)}
+                      className="rs-glass-video-media z-[1]"
+                    />
+                  ) : null}
+                </div>
 
-              {/* Left-side atmospheric fog blur extending flush past left/top/bottom-left corners */}
-              <div className="rs-glass-fog-overlay" aria-hidden="true" />
+                {/* Left-side atmospheric fog blur extending flush past left/top/bottom-left corners */}
+                <div className="rs-glass-fog-overlay" aria-hidden="true" />
+              </div>
 
               {/* Left-side vertically scrolling narrative chapters (~49% desktop width) */}
               <div ref={textViewportRef} className="rs-glass-text-viewport">
@@ -490,7 +515,7 @@ export function LandingPage() {
                       onPointerLeave={handleCtaGroupPointerLeave}
                       className="mt-6 flex flex-col items-start gap-2"
                     >
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="rs-landing-cta-pair flex flex-wrap items-center gap-3">
                         <Link
                           to={ROUTE_PATHS.reportAnonymous}
                           className="rs-lg-surface rs-lg-surface--interactive rs-lg-surface--orange rs-landing-btn-primary"
@@ -508,7 +533,7 @@ export function LandingPage() {
                           <span>{t("landing.c1.secondaryAction")}</span>
                         </a>
                       </div>
-                      <p className="text-xs font-medium tracking-wide text-[#F2EFE8]/80">
+                      <p className="rs-landing-supporting-note text-xs font-medium tracking-wide text-[#F2EFE8]/85">
                         {t("landing.c1.primarySupportingNote")}
                       </p>
                     </div>

@@ -216,7 +216,13 @@ export function LiquidGlassCanvas({
     const container = containerRef.current;
     const hwProfile = resolveLandingHardwareProfile();
 
-    if (!canvas || !container || reducedMotion || hwProfile.startInLightweightGlass) {
+    if (
+      !canvas ||
+      !container ||
+      reducedMotion ||
+      hwProfile.startInLightweightGlass ||
+      window.innerWidth < 768
+    ) {
       onWebglStateChange(false);
       return;
     }

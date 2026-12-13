@@ -34,6 +34,24 @@ export type VerificationErrorCode =
   | "unknown";
 
 const RETRY_DELAY_MS = 350;
+const METADATA_CACHE_TTL_MS = 10 * 60 * 1000;
+
+const categoriesCacheByClient = new WeakMap<
+  object,
+  { expiresAt: number; categories: HazardCategoryRow[] }
+>();
+const pendingCategoriesByClient = new WeakMap<
+  object,
+  Promise<{ ok: boolean; categories: HazardCategoryRow[]; errorType: MapQueryErrorType | null }>
+>();
+const pilotCacheByClient = new WeakMap<
+  object,
+  { expiresAt: number; pilot: PilotCoverageMetadata }
+>();
+const pendingPilotByClient = new WeakMap<
+  object,
+  Promise<{ ok: boolean; pilot: PilotCoverageMetadata | null }>
+>();
 
 function isAbortError(error: unknown): boolean {
   if (error instanceof DOMException && error.name === "AbortError") {
@@ -95,35 +113,60 @@ export async function fetchHazardCategories(): Promise<{
     return { ok: false, categories: [], errorType: "config" };
   }
 
-  try {
-    const { data, error } = await client
-      .from("hazard_categories")
-      .select(
-        "id, code, translation_key, name_en, name_te, display_order, requires_baseline_evidence, requires_manual_verification",
-      )
-      .eq("is_active", true)
-      .order("display_order", { ascending: true });
+  const cached = categoriesCacheByClient.get(client);
+  if (cached && cached.expiresAt > Date.now()) {
+    return { ok: true, categories: cached.categories, errorType: null };
+  }
 
-    if (error) {
+  const inflight = pendingCategoriesByClient.get(client);
+  if (inflight) {
+    return inflight;
+  }
+
+  const request: Promise<{
+    ok: boolean;
+    categories: HazardCategoryRow[];
+    errorType: MapQueryErrorType | null;
+  }> = (async () => {
+    try {
+      const { data, error } = await client
+        .from("hazard_categories")
+        .select(
+          "id, code, translation_key, name_en, name_te, display_order, requires_baseline_evidence, requires_manual_verification",
+        )
+        .eq("is_active", true)
+        .order("display_order", { ascending: true });
+
+      if (error) {
+        return {
+          ok: false,
+          categories: [],
+          errorType: isTransientNetworkOrServerError(error.message) ? "network" : "database",
+        };
+      }
+
+      const rows = data ?? [];
+      if (rows.length > 0) {
+        categoriesCacheByClient.set(client, {
+          expiresAt: Date.now() + METADATA_CACHE_TTL_MS,
+          categories: rows,
+        });
+        saveCachedHazardCategories(rows);
+      }
+      return { ok: true, categories: rows, errorType: null };
+    } catch (error) {
       return {
         ok: false,
         categories: [],
-        errorType: isTransientNetworkOrServerError(error.message) ? "network" : "database",
+        errorType: isAbortError(error) ? "aborted" : "network",
       };
+    } finally {
+      pendingCategoriesByClient.delete(client);
     }
+  })();
 
-    const rows = data ?? [];
-    if (rows.length > 0) {
-      saveCachedHazardCategories(rows);
-    }
-    return { ok: true, categories: rows, errorType: null };
-  } catch (error) {
-    return {
-      ok: false,
-      categories: [],
-      errorType: isAbortError(error) ? "aborted" : "network",
-    };
-  }
+  pendingCategoriesByClient.set(client, request);
+  return request;
 }
 
 export async function fetchPilotCoverageMetadata(): Promise<{
@@ -135,22 +178,31 @@ export async function fetchPilotCoverageMetadata(): Promise<{
     return { ok: false, pilot: null };
   }
 
-  try {
-    const { data, error } = await client
-      .from("pilot_areas")
-      .select(
-        "id, code, name_en, name_te, is_active, reporting_enabled, boundary_enforcement_active, coverage_mode, coverage_center_latitude, coverage_center_longitude, coverage_radius_meters",
-      )
-      .eq("code", "india_in")
-      .maybeSingle();
+  const cached = pilotCacheByClient.get(client);
+  if (cached && cached.expiresAt > Date.now()) {
+    return { ok: true, pilot: cached.pilot };
+  }
 
-    if (error || !data) {
-      return { ok: false, pilot: null };
-    }
+  const inflight = pendingPilotByClient.get(client);
+  if (inflight) {
+    return inflight;
+  }
 
-    return {
-      ok: true,
-      pilot: {
+  const request = (async () => {
+    try {
+      const { data, error } = await client
+        .from("pilot_areas")
+        .select(
+          "id, code, name_en, name_te, is_active, reporting_enabled, boundary_enforcement_active, coverage_mode, coverage_center_latitude, coverage_center_longitude, coverage_radius_meters",
+        )
+        .eq("code", "india_in")
+        .maybeSingle();
+
+      if (error || !data) {
+        return { ok: false, pilot: null };
+      }
+
+      const pilot: PilotCoverageMetadata = {
         id: data.id,
         code: data.code,
         nameEn: data.name_en,
@@ -162,11 +214,22 @@ export async function fetchPilotCoverageMetadata(): Promise<{
         coverageCenterLat: data.coverage_center_latitude,
         coverageCenterLng: data.coverage_center_longitude,
         coverageRadiusMeters: data.coverage_radius_meters,
-      },
-    };
-  } catch {
-    return { ok: false, pilot: null };
-  }
+      };
+      pilotCacheByClient.set(client, {
+        expiresAt: Date.now() + METADATA_CACHE_TTL_MS,
+        pilot,
+      });
+
+      return { ok: true, pilot };
+    } catch {
+      return { ok: false, pilot: null };
+    } finally {
+      pendingPilotByClient.delete(client);
+    }
+  })();
+
+  pendingPilotByClient.set(client, request);
+  return request;
 }
 
 export async function fetchPublishedHazardsInBbox(params: {

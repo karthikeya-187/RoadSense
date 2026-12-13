@@ -10,6 +10,7 @@ import {
   OPENFREEMAP_STYLES,
 } from "@/features/map/config/mapConfig";
 import { useBrowserGeolocation } from "@/features/map/hooks/useBrowserGeolocation";
+import { useHazardMapData } from "@/features/map/hooks/useHazardMapData";
 import type {
   HazardCategoryRow,
   PilotCoverageMetadata,
@@ -20,6 +21,11 @@ import {
   buildHazardsFeatureCollection,
   clampBoundsToSafeSpan,
 } from "@/features/map/utils/geo";
+import {
+  attachMapReadinessLifecycle,
+  invalidateOpenFreeMapStyleCache,
+  resolveOpenFreeMapStyle,
+} from "@/features/map/utils/openFreeMapStyle";
 import type {
   fetchHazardCategories,
   fetchHazardVerificationSummary,
@@ -407,5 +413,182 @@ describe("Phase 5 Interactive Hazard Map", () => {
     await user.selectOptions(screen.getByLabelText("Language"), "te");
     expect(await screen.findByRole("heading", { level: 1, name: "ప్రమాదాల మ్యాప్" })).toBeInTheDocument();
     expect(screen.getByText("ఈ ప్రాంతంలో ప్రచురించిన ప్రమాదాలు కనుగొనబడలేదు.")).toBeInTheDocument();
+  });
+
+  it("caches OpenFreeMap styles with parallel planet TileJSON inlining and enforces timeout readiness", async () => {
+    invalidateOpenFreeMapStyleCache();
+    const fetchSpy = vi.spyOn(window, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (url === "https://tiles.openfreemap.org/styles/fiord") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              version: 8,
+              sources: {
+                openmaptiles: {
+                  type: "vector",
+                  url: "https://tiles.openfreemap.org/planet",
+                },
+              },
+              layers: [{ id: "background", type: "background" }],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        );
+      }
+      if (url === "https://tiles.openfreemap.org/planet") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              tiles: ["https://tiles.openfreemap.org/planet/test/{z}/{x}/{y}.pbf"],
+              minzoom: 0,
+              maxzoom: 14,
+              bounds: [-180, -85, 180, 85],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        );
+      }
+      return Promise.resolve(new Response("{}", { status: 404 }));
+    });
+
+    const firstStyle = await resolveOpenFreeMapStyle("dark");
+    expect(typeof firstStyle).toBe("object");
+    if (typeof firstStyle === "object") {
+      const vec = firstStyle.sources.openmaptiles as { url?: string; tiles?: string[] };
+      expect(vec.url).toBeUndefined();
+      expect(vec.tiles).toEqual(["https://tiles.openfreemap.org/planet/test/{z}/{x}/{y}.pbf"]);
+    }
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    // Second call uses in-memory cache without network fetches until invalidated on Retry Map
+    await resolveOpenFreeMapStyle("dark");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    invalidateOpenFreeMapStyleCache("dark");
+    await resolveOpenFreeMapStyle("dark");
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+    fetchSpy.mockRestore();
+
+    // Readiness watchdog separates style.load -> content sourcedata and fails on stall timeout
+    vi.useFakeTimers();
+    const listeners = new Map<string, Set<(arg?: unknown) => void>>();
+    const fakeMap = {
+      on: (evt: string, fn: (arg?: unknown) => void) => {
+        if (!listeners.has(evt)) listeners.set(evt, new Set());
+        listeners.get(evt)!.add(fn);
+      },
+      off: (evt: string, fn: (arg?: unknown) => void) => {
+        listeners.get(evt)?.delete(fn);
+      },
+      isSourceLoaded: () => true,
+      areTilesLoaded: () => false,
+    };
+
+    const onStyleReady = vi.fn();
+    const onBaseTilesReady = vi.fn();
+    const onFailure = vi.fn();
+    const cleanup = attachMapReadinessLifecycle({
+      map: fakeMap as never,
+      timeoutMs: 5000,
+      onStyleReady,
+      onBaseTilesReady,
+      onFailure,
+    });
+
+    for (const fn of listeners.get("style.load") ?? []) fn();
+    expect(onStyleReady).toHaveBeenCalledTimes(1);
+    expect(onBaseTilesReady).not.toHaveBeenCalled();
+
+    // Metadata sourcedata event alone must not dismiss loading overlay before actual content tiles
+    for (const fn of listeners.get("sourcedata") ?? []) {
+      fn({ sourceId: "openmaptiles", sourceDataType: "metadata", isSourceLoaded: true });
+    }
+    expect(onBaseTilesReady).not.toHaveBeenCalled();
+
+    for (const fn of listeners.get("sourcedata") ?? []) {
+      fn({ sourceId: "openmaptiles", sourceDataType: "content", isSourceLoaded: true });
+    }
+    expect(onBaseTilesReady).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(6000);
+    expect(onFailure).not.toHaveBeenCalled();
+    cleanup();
+
+    // Stall without base tiles triggers failure callback at timeout
+    const onTimeoutFailure = vi.fn();
+    const cleanup2 = attachMapReadinessLifecycle({
+      map: fakeMap as never,
+      timeoutMs: 5000,
+      onStyleReady: vi.fn(),
+      onBaseTilesReady: vi.fn(),
+      onFailure: onTimeoutFailure,
+    });
+    vi.advanceTimersByTime(5100);
+    expect(onTimeoutFailure).toHaveBeenCalledTimes(1);
+    cleanup2();
+
+    // Two decoded openmaptiles vector tiles clear loading cleanly even before edge glyph sets finish
+    const onDecodedBaseReady = vi.fn();
+    const onDecodedFailure = vi.fn();
+    const cleanup3 = attachMapReadinessLifecycle({
+      map: fakeMap as never,
+      timeoutMs: 5000,
+      onStyleReady: vi.fn(),
+      onBaseTilesReady: onDecodedBaseReady,
+      onFailure: onDecodedFailure,
+    });
+    for (const fn of listeners.get("style.load") ?? []) fn();
+    for (const fn of listeners.get("sourcedata") ?? []) {
+      fn({ sourceId: "openmaptiles", sourceDataType: "content", isSourceLoaded: false, tile: {} });
+    }
+    expect(onDecodedBaseReady).not.toHaveBeenCalled();
+    for (const fn of listeners.get("sourcedata") ?? []) {
+      fn({ sourceId: "openmaptiles", sourceDataType: "content", isSourceLoaded: false, tile: {} });
+    }
+    vi.advanceTimersByTime(50);
+    expect(onDecodedBaseReady).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(5100);
+    expect(onDecodedFailure).not.toHaveBeenCalled();
+    cleanup3();
+    vi.useRealTimers();
+  });
+
+  it("avoids redundant national hazard queries while still querying on sub-region zoom", async () => {
+    mockFetchPublishedHazardsInBbox.mockResolvedValue({
+      ok: true,
+      data: { hazards: ISOLATED_HAZARD_FIXTURES, totalMatching: 3, isTruncated: false },
+      errorType: null,
+    });
+
+    const { result } = renderHook(() => useHazardMapData());
+    await waitFor(() => {
+      expect(result.current.dataStatus).toBe("ready");
+    });
+    expect(mockFetchPublishedHazardsInBbox).toHaveBeenCalledTimes(1);
+
+    // Wide aspect ratio still enclosing all India overview bounds must not re-query DB
+    act(() => {
+      result.current.handleViewportBoundsChange({
+        minLng: 58.0,
+        minLat: 4.5,
+        maxLng: 102.0,
+        maxLat: 39.0,
+      });
+    });
+    await new Promise((r) => setTimeout(r, 420));
+    expect(mockFetchPublishedHazardsInBbox).toHaveBeenCalledTimes(1);
+
+    // Zooming cleanly into Bengaluru corridor triggers a fresh bounded query
+    act(() => {
+      result.current.handleViewportBoundsChange({
+        minLng: 77.4,
+        minLat: 12.8,
+        maxLng: 77.8,
+        maxLat: 13.1,
+      });
+    });
+    await waitFor(() => {
+      expect(mockFetchPublishedHazardsInBbox).toHaveBeenCalledTimes(2);
+    });
   });
 });
